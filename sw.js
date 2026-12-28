@@ -1,8 +1,8 @@
 /* ============================================================
-   Service worker — بورصة مصر
+   Service worker — Scope
    القاعدة: ارفع VERSION مع كل نشر، وإلا النسخة القديمة تفضل معلّقة.
    ============================================================ */
-const VERSION = 'egx-v14-2026-12-29';
+const VERSION = 'scope-v16-2026-12-29';
 const SHELL_CACHE = 'shell-' + VERSION;
 const DATA_CACHE = 'data-' + VERSION;
 
@@ -13,6 +13,9 @@ const SHELL = [
   './manifest.webmanifest',
   './offline.html',
   './favicon.ico',
+  './icons/favicon-16.png',
+  './icons/favicon-32.png',
+  './icons/favicon-48.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
