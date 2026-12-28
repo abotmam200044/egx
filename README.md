@@ -55,3 +55,9 @@
 - أي رقم ناقص في البيانات لازم يظهر «غير متاح»، ممنوع يتكمّل بقيمة افتراضية.
 - الأرقام لاتينية في كل حاجة.
 - كاش السيرفس وركر: `scope-v16-2026-12-29` — غيّره مع كل نشر.
+
+## Decision log
+
+Every verdict the terminal reaches is recorded on the device: type, score, entry price, target, stop, and the movement after it. Hit and stop rates stay hidden until at least 20 decisions resolve, and the page states its own limits (same-day prices, first price of the day as entry, movement is not realised return).
+
+Decision types are مناسبة / بشروط / انتظار / مش وقته rather than buy/sell wording, so nothing reads as an order.
