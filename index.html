@@ -1903,14 +1903,6 @@ function viewStock(t) {
   ${newsBlock(o)}
 
   <div class="sec">
-    <div class="chartbox">
-      <div class="chd"><b>شارت ${esc(o.t)}</b> — فريمات حقيقية من TradingView (يومي/أسبوعي/شهري + داخل اليوم)</div>
-      <div id="tvchart" class="tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>
-      <a class="tvlink" href="https://www.tradingview.com/symbols/EGX-${esc(tv)}/" target="_blank" rel="noopener">افتح الشارت على TradingView لو مش بيظهر عندك ↗</a>
-    </div>
-  </div>
-
-  <div class="sec">
     <div class="sechd"><h2>ليه السهم ده كده؟</h2><span class="hint">كل سطر رقم حقيقي من بيانات الجلسة</span></div>
     <div class="reasons">
       ${rc.slice(0, 10).map(([k, t]) => `<div class="reason ${k}"><span class="ic">${k === 'pos' ? '▲' : k === 'neg' ? '▼' : '●'}</span><div>${t}</div></div>`).join('') || '<div class="reason neu"><span class="ic">●</span><div>بيانات السهم ناقصة في الجلسة دي، التحليل محدود.</div></div>'}
@@ -2240,22 +2232,6 @@ function viewWatch() {
   </div>`;
 }
 
-/* ================== شارت TradingView ================== */
-function tvChart(sym) {
-  const box = $('#tvchart');
-  if (!box) return;
-  const tick = (sym || '').replace(/[^A-Z0-9]/gi, '');
-  const sc = document.createElement('script');
-  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-  sc.async = true;
-  sc.innerHTML = JSON.stringify({
-    autosize: true, symbol: 'EGX:' + tick, interval: 'D', timezone: 'Africa/Cairo',
-    theme: 'dark', style: '1', locale: 'ar_AE', hide_side_toolbar: false,
-    allow_symbol_change: false, withdateranges: true, details: false,
-    studies: ['STD;RSI', 'STD;SMA'], support_host: 'https://www.tradingview.com'
-  });
-  box.appendChild(sc);
-}
 
 /* ================== محفظتي ================== */
 function posBox(o) {
@@ -2858,7 +2834,6 @@ function render() {
       setWatch(l); render();
     };
   }
-  if (parts[0] === 's' && parts[1]) tvChart(decodeURIComponent(parts[1]));
 }
 
 /* ================== التشغيل ================== */
