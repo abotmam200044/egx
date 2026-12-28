@@ -964,6 +964,32 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
   .tbl-main td:first-child .stk b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
 }
 
+/* ===== سجل القرارات ===== */
+.logstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin:16px 0}
+.lgs{background:var(--card);border-radius:12px;padding:11px 13px}
+.lgs .k{font-size:11px;color:var(--mut2);font-weight:600}
+.lgs .v{font-size:19px;font-weight:700;margin-top:5px}
+.lgk{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--mut)}
+.lgk.k-g{color:#0d1219;background:var(--gold)}
+.lgk.k-a{color:var(--gold2);background:rgba(212,175,55,.15)}
+.lgk.k-r{color:var(--dn);background:rgba(240,72,72,.13)}
+.lgstate{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.lgstate.t{color:var(--up);background:rgba(38,199,106,.13)}
+.lgstate.s{color:var(--dn);background:rgba(240,72,72,.13)}
+.lgstate.o{color:var(--mut2);background:rgba(255,255,255,.06)}
+.tbl-log{min-width:0!important;width:100%}
+.tbl-log td,.tbl-log th{padding:8px 7px;font-size:var(--fs-xs);white-space:nowrap}
+.tbl-log .nm{max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+.tbl-log a{color:var(--txt);font-weight:700}
+.logwarn{border-color:rgba(212,175,55,.35)}
+.lognote ul{margin:10px 0 0;padding-inline-start:18px;font-size:var(--fs-xs);color:var(--mut);line-height:1.9}
+.lognote li{margin-bottom:4px}
+html[data-theme="light"] .lgs{background:#F3F4F6}
+html[data-theme="light"] .lgstate.o{background:rgba(11,12,14,.07)}
+@media(max-width:760px){.tbl-log .c-d,.tbl-log .c-g,.tbl-log .c-t,.tbl-log .c-sl,.tbl-log .c-s{display:none}}
+@media(max-width:430px){.tbl-log .c-cur{display:none}.tbl-log td,.tbl-log th{padding:6px 4px;font-size:11px}}
+@media(max-width:380px){.tbl-log td,.tbl-log th{padding:6px 3px;font-size:10.5px}.tbl-log .nm{max-width:30vw}}
+
 </style>
 </head>
 <body>
@@ -978,6 +1004,7 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
       <a href="#/alerts" data-nav="alerts">تنبيهات<span class="badge navbadge" id="navalerts" hidden></span></a>
       <a href="#/watch" data-nav="watch">قائمتي</a>
       <a href="#/screen" data-nav="screen">الفلترة</a>
+      <a href="#/log" data-nav="log">السجل</a>
     </nav>
     <button class="themetog" id="themetog" type="button" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
     
@@ -1001,6 +1028,7 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
   <a href="#/picks" data-nav="picks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.4v1.6A3 3 0 0 0 7.4 10"/><path d="M17 5.5h2.6v1.6a3 3 0 0 1-3 2.9"/><path d="M12 14v3.4M8.6 20.4h6.8"/></svg><span>الصفقات</span></a>
   <a href="#/screen" data-nav="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>الفلترة</span></a>
   <a href="#/gold" data-nav="gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v8.4M9.4 10.2h5.2M9.4 13.8h5.2"/></svg><span>الذهب</span></a>
+  <a href="#/log" data-nav="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h8.6L19 8v12.4H6z"/><path d="M14.4 3.6V8H19"/><path d="M9 12.2h7M9 15.6h5"/></svg><span>السجل</span></a>
   <a href="#/watch" data-nav="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.8 2.6 5.3 5.9.85-4.25 4.14 1 5.86L12 17.2l-5.25 2.75 1-5.86L3.5 9.95l5.9-.85z"/></svg><span>قائمتي</span></a>
   <a href="#/alerts" data-nav="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.2V11a6 6 0 1 0-12 0v5.2L4.4 18.7h15.2z"/><path d="M9.8 21a2.4 2.4 0 0 0 4.4 0"/></svg><span>تنبيهات</span><span class="badge navbadge" hidden></span></a>
 </nav>
@@ -3353,6 +3381,7 @@ async function livePull() {
     recomputeAggregates();
     liveIdx();
     LIVE.ok = true; LIVE.err = null;
+    logRecord();
   } catch (e) {
     LIVE.ok = false; LIVE.err = (e && e.name === 'AbortError') ? 'اتأخر' : ((e && e.message) || 'خطأ');
   }
@@ -3396,6 +3425,7 @@ function render() {
   else if (parts[0] === 'alerts') { nav = 'alerts'; html = viewAlerts(); }
   else if (parts[0] === 'gold') { nav = 'gold'; html = viewGold(); }
   else if (parts[0] === 'movers') { nav = 'movers'; html = viewMovers(); }
+  else if (parts[0] === 'log') { nav = 'log'; html = viewLog(); }
   else { html = viewHome(); }
 
   app.innerHTML = (parts[0] === 'gold' ? '' : statusStrip()) + html;
@@ -3432,6 +3462,15 @@ function render() {
     paintScr();
   }; });
   document.querySelectorAll('[data-sec]').forEach((el) => { el.onclick = () => { S.scrSec = el.dataset.sec; S.scrMin = 0; S.scrHor = 'all'; location.hash = '#/screen'; }; });
+  document.querySelectorAll('[data-logk]').forEach((el) => { el.onclick = () => { LOGF = el.dataset.logk; render(); }; });
+  const lgc = document.getElementById('logclear');
+  if (lgc) lgc.onclick = () => {
+    if (!confirm('هيتشال كل القرارات المسجلة على الجهاز نهائي. متأكد؟')) return;
+    LOG_SKIP = logDay();
+    try { localStorage.removeItem(LOG_KEY); } catch (e) { }
+    toast('اتمسح السجل');
+    render();
+  };
   document.querySelectorAll('.mv[data-t],.row2[data-t]').forEach((el) => { el.onclick = () => (location.hash = '#/s/' + el.dataset.t); });
   const hs = $('#hsearch');
   if (hs) {
@@ -3532,6 +3571,195 @@ function tvChart(sym) {
 }
 
 /* ================== التشغيل ================== */
+/* ================== سجل القرارات ==================
+   كل قرار بيحسبه الموقع بيتسجل مرة واحدة لكل سهم في اليوم، على الجهاز (localStorage).
+   مفيش سيرفر، ومفيش رقم متوقع: أي حاجة مش معروفة بتتكتب «مش معروف». */
+const LOG_KEY = 'scope:log:v1';
+const LOG_DAYS = 150;          /* أقصى عدد جلسات محفوظة */
+const LOG_MIN_N = 20;          /* أقل عدد قرارات محسومة قبل ما نطلع نسبة */
+const LOG_KIND = { g: 'مناسبة', a: 'بشروط', w: 'انتظار', r: 'مش وقته' };
+
+function logStore() {
+  const v = loadJ(LOG_KEY, null);
+  if (!v || !Array.isArray(v.rows)) return { v: 1, rows: [] };
+  return v;
+}
+/* يوم التداول بتوقيت القاهرة — الجمعة والسبت إجازة، مش بنسجل فيهم صف */
+function logDay() {
+  const c = cairoClock();
+  if (!c) return null;
+  if (['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].indexOf(c.wd) < 0) return null;
+  try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); } catch (e) { return null; }
+}
+function logKindOf(D) {
+  if (!D || !D.lbl) return null;
+  const t = D.lbl.t;
+  if (t === 'لحظة مناسبة') return 'g';
+  if (t === 'مناسبة بشروط') return 'a';
+  if (t === 'الأفضل انتظار') return 'w';
+  if (t === 'مش وقته') return 'r';
+  return null;
+}
+const r2 = (v) => (num(v) ? Math.round(v * 100) / 100 : null);
+const logDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m ? Number(m[3]) + ' ' + AR_MON[Number(m[2]) - 1] : String(d || '—'); };
+/* بيسجل قرارات النهاردة اللي لسه مش مسجلة. بيرجع عدد الصفوف اللي اتضافت. */
+let LOG_SKIP = null;      /* اليوم اللي المستخدم مسح سجله — مش بنرجع نسجله في نفس الجلسة */
+function logRecord() {
+  const d = logDay();
+  if (!d || LOG_SKIP === d || !S.d || !S.d.stocks) return 0;
+  const st = logStore();
+  const have = {};
+  st.rows.forEach((r) => { if (r.d === d) have[r.c] = 1; });
+  const sd = S.d.built ? cairoDay(Date.parse(String(S.d.built).replace(' ', 'T') + ':00+02:00')) : null;
+  const src = LIVE.ok ? 'live' : 'snap';
+  let n = 0;
+  S.d.stocks.forEach((o) => {
+    if (!o.t || have[o.t]) return;
+    if (!num(o.p) || o.p <= 0) return;
+    const D = decision(o);
+    const k = logKindOf(D);
+    if (!k) return;                       /* مفيش قرار محسوب = مفيش صف، مش صف فاضي */
+    st.rows.push({ d: d, c: o.t, p: r2(o.p), k: k, s: num(D.final) ? Math.round(D.final) : null,
+      t: num(D.t1) ? r2(D.t1) : null, sl: num(D.stop) ? r2(D.stop) : null, sd: sd || d, src: src });
+    n++;
+  });
+  if (!n) return 0;
+  const days = [...new Set(st.rows.map((r) => r.d))].sort();
+  if (days.length > LOG_DAYS) {
+    const min = days[days.length - LOG_DAYS];
+    st.rows = st.rows.filter((r) => r.d >= min);
+  }
+  st.v = 1; st.upd = new Date().toISOString();
+  if (!saveJ(LOG_KEY, st)) {              /* المساحة امتلت: نقصّر السجل ونجرب تاني */
+    const keep = [...new Set(st.rows.map((r) => r.d))].sort().slice(-45);
+    if (keep.length) st.rows = st.rows.filter((r) => r.d >= keep[0]);
+    saveJ(LOG_KEY, st);
+  }
+  return n;
+}
+/* الحالة بتتحسب من الصفوف المسجلة نفسها: أول صف لاحق يعدّي الهدف أو يكسر الستوب */
+function logRows() {
+  const st = logStore();
+  const rows = st.rows.slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+  const dates = [...new Set(rows.map((r) => r.d))].sort();
+  const by = {};
+  rows.forEach((r) => { (by[r.c] = by[r.c] || []).push(r); });
+  Object.keys(by).forEach((k) => by[k].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)));
+  return rows.map((r) => {
+    const list = by[r.c] || [r];
+    const i = list.indexOf(r);
+    let hit = null, hr = null;
+    for (let j = i + 1; j < list.length; j++) {
+      const x = list[j];
+      if (num(r.t) && x.p >= r.t) { hit = 't'; hr = x; break; }
+      if (num(r.sl) && x.p <= r.sl) { hit = 's'; hr = x; break; }
+    }
+    const last = list[list.length - 1] || r;
+    const endP = hr ? hr.p : last.p;
+    const endD = hr ? hr.d : last.d;
+    const sess = dates.filter((x) => x > r.d && x <= endD).length;
+    return Object.assign({}, r, {
+      hit: hit, endP: endP, endD: endD, sess: sess, open: !hit,
+      ret: num(r.p) && r.p > 0 && num(endP) ? ((endP - r.p) / r.p) * 100 : null,
+      act: r.k === 'g' || r.k === 'a'
+    });
+  });
+}
+function logStats(rows) {
+  const act = rows.filter((r) => r.act);
+  const res = act.filter((r) => r.hit);
+  const open = act.filter((r) => !r.hit);
+  const avg = (a) => { const v = a.filter(num); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  return {
+    total: rows.length, act: act.length, res: res.length, open: open.length,
+    hitT: res.filter((r) => r.hit === 't').length, hitS: res.filter((r) => r.hit === 's').length,
+    avgSess: avg(res.map((r) => r.sess)), avgRet: avg(res.map((r) => r.ret)), avgOpen: avg(open.map((r) => r.ret)),
+    days: new Set(rows.map((r) => r.d)).size, stocks: new Set(rows.map((r) => r.c)).size,
+    first: rows.length ? rows[0].d : null, last: rows.length ? rows[rows.length - 1].d : null,
+    older: rows.filter((r) => r.sd && r.sd !== r.d).length
+  };
+}
+function logState(r) {
+  if (!r.act) return '<span class="lgstate o">مش مركز</span>';
+  if (r.hit === 't') return '<span class="lgstate t">ضرب الهدف</span>';
+  if (r.hit === 's') return '<span class="lgstate s">ضرب الستوب</span>';
+  if (!num(r.t) || !num(r.sl)) return '<span class="lgstate o">مستويات غير محسوبة</span>';
+  return '<span class="lgstate o">مفتوح</span>';
+}
+let LOGF = 'all';
+function viewLog() {
+  logRecord();          /* لو المستخدم فتح الشاشة قبل ما التسجيل يشتغل */
+  const rows = logRows();
+  const st = logStats(rows);
+  const shown = (LOGF === 'all' ? rows : rows.filter((r) => r.k === LOGF)).slice().reverse().slice(0, 250);
+  const enough = st.res >= LOG_MIN_N;
+  const pctOf = (n) => (st.res ? (n / st.res) * 100 : null);
+
+  if (!rows.length) {
+    return `<div class="dhead"><div class="ttl"><h1>السجل</h1>
+      <p class="muted">كل قرار بيحسبه الموقع بيتسجل هنا مرة واحدة لكل سهم في الجلسة — على جهازك انت بس.</p></div></div>
+      <div class="card empty"><b>لسه مفيش قرارات مسجلة.</b>
+      <div class="muted" style="margin-top:6px">السجل بيبدأ من أول ما الصفحة تفتح في يوم تداول، وبيكبر لوحده مع كل يوم بتستخدم فيه الموقع. لو مسحت السجل، بيفضل فاضي لحد ما تفتح الصفحة من جديد.</div></div>`;
+  }
+
+  const chips = [['all', 'الكل'], ['g', 'مناسبة'], ['a', 'بشروط'], ['w', 'انتظار'], ['r', 'مش وقته']]
+    .map(([k, t]) => `<button class="chip${LOGF === k ? ' on' : ''}" data-logk="${k}" type="button">${t}</button>`).join('');
+
+  const statCards = [
+    ['قرارات مسجلة', bidi(st.total), bidi(st.stocks) + ' سهم · ' + bidi(st.days) + ' جلسة'],
+    ['قرارات دخول', bidi(st.act), 'مناسبة + بشروط'],
+    ['ضرب الهدف', bidi(st.hitT), !st.res ? 'مفيش محسوم لسه' : enough ? bidi(nf(pctOf(st.hitT), 1)) + '% من المحسوم' : 'من ' + bidi(st.res) + ' محسوم'],
+    ['ضرب الستوب', bidi(st.hitS), !st.res ? 'مفيش محسوم لسه' : enough ? bidi(nf(pctOf(st.hitS), 1)) + '% من المحسوم' : 'من ' + bidi(st.res) + ' محسوم'],
+    ['لسه مفتوح', bidi(st.open), 'لسه ما وصلش هدف ولا ستوب'],
+    ['متوسط المدة', st.avgSess == null ? '—' : bidi(nf(st.avgSess, 1)), st.avgSess == null ? 'مش معروف' : 'جلسة للمحسوم'],
+    ['متوسط العائد', st.avgRet == null ? '—' : pct(st.avgRet, 2), st.avgRet == null ? 'مش معروف' : 'للقرارات المحسومة'],
+    ['العائد الحالي للمفتوح', st.avgOpen == null ? '—' : pct(st.avgOpen, 2), st.avgOpen == null ? 'مش معروف' : 'على الورق، مش محقق']
+  ].map(([k, v, s]) => `<div class="lgs"><div class="k">${k}</div><div class="v">${v}</div><div class="k" style="margin:4px 0 0">${s}</div></div>`).join('');
+
+  const trs = shown.map((r) => `<tr>
+    <td class="c-d">${esc(logDate(r.d))}</td>
+    <td class="nm"><a href="#/s/${esc(r.c)}">${esc(r.c)}</a></td>
+    <td class="c-k"><span class="lgk k-${r.k}">${LOG_KIND[r.k] || '—'}</span></td>
+    <td class="c-g">${r.s == null ? '—' : bidi(r.s)}</td>
+    <td class="c-p">${bidi(nf(r.p))}</td>
+    <td class="c-t">${r.t == null ? '—' : bidi(nf(r.t))}</td>
+    <td class="c-sl">${r.sl == null ? '—' : bidi(nf(r.sl))}</td>
+    <td class="c-cur">${r.endP == null ? '—' : bidi(nf(r.endP))}</td>
+    <td class="c-st">${logState(r)}</td>
+    <td class="c-s">${r.act ? bidi(r.sess) : '—'}</td>
+    <td class="c-r ${cls(r.ret)}">${r.ret == null ? '—' : pct(r.ret, 2)}</td></tr>`).join('');
+
+  return `<div class="dhead"><div class="ttl"><h1>السجل</h1>
+      <p class="muted">كل قرار بيحسبه الموقع بيتسجل هنا مرة واحدة لكل سهم في الجلسة — على جهازك انت بس، مفيش سيرفر ومفيش حساب.</p></div></div>
+
+  <div class="logstats">${statCards}</div>
+
+  ${enough ? '' : `<div class="card logwarn"><b>البيانات لسه قليلة.</b>
+    <div class="muted" style="margin-top:6px">عندنا ${bidi(st.res)} قرار محسوم (هدف أو ستوب) من ${bidi(st.act)} قرار دخول. مش بنطلع نسبة نجاح قبل ${bidi(LOG_MIN_N)} قرار محسوم، لأن نسبة على ٣–٤ قرارات بتضلل أكتر ما بتوضح. الأرقام اللي فوق أعداد حقيقية، مش تقديرات.</div></div>`}
+
+  <div class="ctrl" style="margin-top:16px">${chips}</div>
+  <div class="tablewrap"><table class="tbl-log">
+    <thead><tr><th class="c-d">التاريخ</th><th>السهم</th><th class="c-k">القرار</th><th class="c-g">الدرجة</th>
+      <th class="c-p">التسجيل</th><th class="c-t">الهدف</th><th class="c-sl">الستوب</th>
+      <th class="c-cur">آخر سعر</th><th class="c-st">الحالة</th><th class="c-s">جلسات</th><th class="c-r">الحركة</th></tr></thead>
+    <tbody>${trs || '<tr><td colspan="11" class="muted" style="text-align:center;padding:18px">مفيش قرارات بالنوع ده لسه</td></tr>'}</tbody>
+  </table></div>
+  <div class="muted" style="margin-top:8px;font-size:var(--fs-xs)">${shown.length < (LOGF === 'all' ? rows.length : rows.filter((r) => r.k === LOGF).length) ? 'معروض آخر ' + bidi(shown.length) + ' قرار — السجل كله ' + bidi(rows.length) + ' قرار.' : 'كل القرارات معروضة.'}</div>
+
+  <div class="card lognote">
+    <b>إيه اللي السجل بيسجله وإيه اللي لأ</b>
+    <ul>
+      <li>بيسجّل بس الأيام اللي فتحت فيها الصفحة. يوم مقفول = مفيش صف، وممكن هدف أو ستوب يتحقق في يوم مش مسجل — فالحالة بتوصف الأرقام المسجلة، مش كل حركة السهم.</li>
+      <li>سعر التسجيل = أول سعر ظهر على الصفحة في اليوم ده، مش أعلى ولا أقل سعر في الجلسة.${st.older ? ' فيه ' + bidi(st.older) + ' قرار سعره من جلسة أقدم من تاريخ التسجيل (التحديث اللايف كان واقف) — التاريخ بيقول امتى القرار اتاخد، والسعر بيقول هو من أنهي جلسة.' : ''}</li>
+      <li>الهدف والستوب هما اللي الموقع حسبهم وقت القرار (دعم − 1.5×ATR / 3×ATR أو أعلى 52 أسبوع) — مسجلين وقتها ومش بيتغيروا بعد كده.</li>
+      <li>قرارات «انتظار» و«مش وقته» بتتسجل للمراجعة، بس مش بتدخل إحصائيات النجاح لأنها مش مراكز.</li>
+      <li>الحركة من التسجيل = (آخر سعر − سعر التسجيل) ÷ سعر التسجيل. مش عائد محقق، ومش خصم عمولة ولا ضرائب.</li>
+      <li>مفيش رقم متوقع ولا مكمّل في الشاشة دي. أي خانة مش معروفة مكتوب فيها «—» أو «مش معروف».</li>
+    </ul>
+    <button class="btn ghost" id="logclear" type="button" style="margin-top:10px">مسح السجل من الجهاز</button>
+  </div>`;
+}
+
 function ready() {
   S.d.stocks.forEach((o) => { o.a = analyze(o); S.byT[o.t] = o; });
   const vols = S.d.stocks.map((o) => o.vola).filter((v) => num(v) && v > 0).sort((a, b) => a - b);
@@ -3548,6 +3776,7 @@ function ready() {
   S.d.stocks.forEach((o) => { o.f = forecast(o, o.a); });
   head(); render();
   liveStamp(); liveStart();
+  setTimeout(() => { const n = logRecord(); if (n) { const r = document.querySelector('#logbadge'); if (r) r.textContent = ''; } }, 1400);
   const h = alertsHit();
   if (h.length) setTimeout(() => toast(h.length === 1 ? 'تنبيه اتحقق: ' + h[0].t : h.length + ' تنبيهات اتحققت'), 700);
 }
