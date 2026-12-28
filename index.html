@@ -699,6 +699,93 @@ a.tile:hover{background:var(--card2)}
 }
 .tile-usd{margin-top:0}
 
+
+/* ============================================================
+   9) شريط عمر البيانات · 11) شرح التقييم · 8) سكيلتون وأخطاء
+   ============================================================ */
+.stalebar{
+  display:flex;gap:11px;align-items:flex-start;margin:10px 0 0;padding:11px 14px;
+  border:1px solid rgba(240,163,43,.42);border-radius:12px;
+  background:linear-gradient(90deg,rgba(240,163,43,.15),rgba(240,163,43,.06));
+  color:#f6d9a8;font-size:var(--fs-sm);line-height:1.65
+}
+.stalebar-ic{flex:0 0 auto;font-size:15px;line-height:1.5;filter:saturate(.8)}
+.stalebar-tx{flex:1}
+.stalebar b{color:#ffd79a;font-weight:700}
+.stalebar b.bidi{font-weight:800}
+
+/* شرح التقييم */
+.whybox{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.whybox>summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 15px;cursor:pointer;list-style:none;user-select:none;transition:background .15s var(--ease)}
+.whybox>summary::-webkit-details-marker{display:none}
+.whybox>summary:hover{background:var(--card2)}
+.whybox .swttl{font-weight:700;font-size:var(--fs-sm);color:var(--gold2)}
+.whybox .swsub{color:var(--mut2);font-size:var(--fs-2xs)}
+.whybox .chev{margin-inline-start:auto;color:var(--gold2);font-size:12px;transition:transform .22s var(--ease)}
+.whybox[open] .chev{transform:rotate(180deg)}
+.swbody{padding:4px 15px 15px;animation:reveal .22s var(--ease) both}
+.swform{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:11px;background:var(--card2);font-size:var(--fs-xs);line-height:1.7;margin-bottom:11px}
+.swform b{color:var(--txt)}
+.swmix{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:7px;font-size:var(--fs-2xs);color:var(--mut)}
+.swmix>span:nth-child(odd){color:var(--mut2)}
+.swmix .bidi{unicode-bidi:isolate;direction:ltr;font-family:ui-monospace,Menlo,monospace;text-align:start}
+.swtot{color:var(--gold2)!important;font-weight:800}
+.swgrp{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.swgh{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px;font-size:var(--fs-sm)}
+.swgh b{font-weight:700}
+.swgs{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:var(--fs-md);color:var(--gold2);font-variant-numeric:tabular-nums}
+.swgs small{font-size:10px;color:var(--mut2);font-weight:600}
+.swgw{color:var(--mut2);font-size:var(--fs-2xs)}
+.swrow{display:grid;grid-template-columns:18px 1fr 40px auto;gap:9px;align-items:baseline;padding:5px 0;border-bottom:1px dashed rgba(27,37,52,.85);font-size:var(--fs-xs)}
+.swrow:last-child{border-bottom:0}
+.swic{font-weight:800;text-align:center}
+.swrow.ok .swic{color:var(--up)} .swrow.mid .swic{color:var(--warn)} .swrow.no .swic{color:var(--dn)}
+.swnm{line-height:1.5}
+.swnm i{display:block;font-style:normal;color:var(--mut2);font-size:var(--fs-2xs)}
+.swsc{font-family:ui-monospace,Menlo,monospace;font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
+.swtx{color:var(--mut2);font-size:var(--fs-2xs);white-space:nowrap}
+.swfoot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:var(--fs-2xs);line-height:1.75;color:var(--mut)}
+.swfoot b{color:var(--txt);font-weight:700}
+@media (max-width:560px){
+  .swrow{grid-template-columns:16px 1fr 34px;gap:7px}
+  .swtx{display:none}
+}
+
+/* رسالة فشل سعر الذهب */
+.gerr{margin:10px 0 0;padding:10px 13px;border-radius:11px;font-size:var(--fs-xs);line-height:1.7;
+  border:1px solid rgba(240,82,82,.4);background:rgba(240,82,82,.09);color:#f7c9c9}
+.gerr b{color:#ffb4b4;display:block;margin-bottom:2px}
+#gp.stale{color:var(--mut)}
+.dot.off{background:var(--dn)!important}
+.dot.on{background:var(--up)}
+
+/* سكيلتون التحميل */
+.boot{display:flex;flex-direction:column;gap:13px;padding:16px 0 30px}
+.sk{display:block;border-radius:12px;background:linear-gradient(90deg,var(--card) 0%,var(--card2) 45%,var(--card) 90%);background-size:220% 100%;animation:skm 1.5s linear infinite}
+@keyframes skm{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.bsb{display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.skdot{width:9px;height:9px;border-radius:50%}
+.skt{height:11px;border-radius:6px}
+.bhero{height:172px;border-radius:var(--r-lg)}
+.btiles{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.btiles .sk{height:92px}
+.bsearch{height:54px}
+.blist{display:flex;flex-direction:column;gap:9px}
+.brow{height:58px}
+.bnote{color:var(--mut);font-size:var(--fs-xs);padding:2px 2px 0}
+@media (max-width:700px){.btiles{grid-template-columns:repeat(2,1fr)}.bhero{height:150px}}
+.bootfail{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin:34px 0;padding:18px;border-radius:var(--r-lg);background:var(--card);border:1px solid rgba(240,82,82,.35);font-size:var(--fs-sm);line-height:1.75}
+.bootfail b{color:#ffb4b4;font-size:var(--fs-md)}
+.bootfail .btn{margin-top:6px}
+
+/* حالة "لسه مفيش فلتر" في صفحة الفلترة */
+.scrnull{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;
+  background:var(--card);border:1px dashed var(--line2);border-radius:var(--r-lg);padding:34px 20px;color:var(--mut)}
+.scrnull .scri{font-size:26px;color:var(--gold2);opacity:.85;line-height:1}
+.scrnull b{color:var(--txt);font-size:var(--fs-md)}
+.scrnull span{font-size:var(--fs-sm);line-height:1.8;max-width:44ch}
+
 </style>
 </head>
 <body>
@@ -712,15 +799,21 @@ a.tile:hover{background:var(--card2)}
       <a href="#/alerts" data-nav="alerts">تنبيهات<span class="badge" id="navalerts" hidden></span></a>
       <a href="#/watch" data-nav="watch">قائمتي</a>
       <a href="#/screen" data-nav="screen">الفلترة</a>
-      <a href="#/guide" data-nav="guide">الشرح</a>
     </nav>
     <button class="themetog" id="themetog" type="button" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
     
   </div>
 </header>
-<main id="app" class="wrap"></main>
+<main id="app" class="wrap"><div class="boot" id="boot" aria-busy="true" aria-label="بنجهّز بيانات السوق">
+  <div class="bsb"><i class="sk skdot"></i><i class="sk skt" style="width:118px"></i><i class="sk skt" style="width:84px"></i><i class="sk skt" style="width:96px;margin-inline-start:auto"></i></div>
+  <div class="bnote">بنجهّز بيانات آخر جلسة…</div>
+  <div class="sk bhero"></div>
+  <div class="btiles"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>
+  <div class="sk bsearch"></div>
+  <div class="blist"><i class="sk brow"></i><i class="sk brow"></i><i class="sk brow"></i><i class="sk brow"></i><i class="sk brow"></i></div>
+</div></main>
 <footer class="foot wrap">
-  <div>الأسعار والتقييمات الفنية من بيانات البورصة المصرية (EGX) عبر TradingView — متأخرة ~١٥ دقيقة، مش لحظية. آخر جلسة مكتملة معروضة، ووقتها مكتوب فوق في الهيدر.</div>
+  <div>الأسعار والتقييمات الفنية من بيانات البورصة المصرية (EGX) عبر TradingView — متأخرة ~15 دقيقة، مش لحظية. آخر جلسة مكتملة معروضة، ووقتها مكتوب فوق في الهيدر.</div>
   <div class="muted">التحليل هنا حساب آلي للأرقام (فريمات + مؤشرات + قيم)، مش توصية بشرية. القرار النهائي ليك.</div>
   <div class="muted">تنبيهاتك وقائمتك محفوظة في متصفح جهازك بس — مفيش تسجيل ولا بيانات بتطلع من جهازك.</div>
 </footer>
@@ -741,7 +834,7 @@ const pct = (v, d = 2) => (num(v) ? bidi((v >= 0 ? '+' : '') + nf(v, d) + '%') :
 function fxAsof(s) {
   const d = new Date(s);
   if (!s || isNaN(d)) return '—';
-  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', timeZone: 'Africa/Cairo' }) + '، ' +
+  return d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', timeZone: 'Africa/Cairo' }) + '، ' +
     d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
 }
 const AR_MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -752,6 +845,11 @@ function fmtBuilt(b) {
   return Number(d) + ' ' + AR_MON[Number(mo) - 1] + ' ' + y + '، ' + hh + ':' + mi;
 }
 const cls = (v) => (!num(v) || Math.abs(v) < 0.005 ? '' : v > 0 ? 'up' : 'dn');
+/* أرقام لاتينية حتى لو جاية من الداتا أو من عنوان خبر */
+const latn = (x) => String(x == null ? '' : x)
+  .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+  .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06F0))
+  .replace(/\u066B/g, '.').replace(/\u066C/g, ',').replace(/\u066A/g, '%');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function wavg(pairs) {
@@ -827,7 +925,7 @@ function reasons(o, a) {
   const push = (kind, txt) => R.push([kind, txt]);
   if (num(o.mos) && o.mos > 15) push('pos', `السعر أقل من القيمة العادلة بحوالي <b>${nf(o.mos, 0)}%</b> بحساب جراهام (قيمة عادلة ≈ ${nf(o.graham)} ج.م) — هامش أمان مريح.`);
   if (num(o.mos) && o.mos < -25) push('neg', `السعر أعلى من القيمة العادلة بحوالي <b>${nf(-o.mos, 0)}%</b> — مش رخيص على أساس الأرباح والدفاتر.`);
-  if (num(o.pe) && o.pe > 0 && o.pe <= 8) push('pos', `مكرر الربحية <b>${nf(o.pe, 1)}</b> — بتشتري جنيه أرباح بأقل من ٨ جنيه.`);
+  if (num(o.pe) && o.pe > 0 && o.pe <= 8) push('pos', `مكرر الربحية <b>${nf(o.pe, 1)}</b> — بتشتري جنيه أرباح بأقل من 8 جنيه.`);
   if (num(o.pe) && o.pe >= 25) push('neg', `مكرر الربحية <b>${nf(o.pe, 1)}</b> — سعر مرتفع مقابل أرباحها، محتاج نمو قوي يبرره.`);
   if (!num(o.pe) || o.pe <= 0) push('neu', `مكرر الربحية غير متاح (أرباح سالبة أو موسمية) — تقييم القيمة مش هيسعفك هنا، اعتمد على الفني والزخم.`);
   if (num(o.roe) && o.roe >= 18) push('pos', `عائد على حقوق الملكية <b>${nf(o.roe, 1)}%</b> — الشركة بتحوّل رأس المال لأرباح بكفاءة عالية.`);
@@ -838,11 +936,11 @@ function reasons(o, a) {
   if (num(o.aD) && o.aD < 15) push('neu', `ADX اليومي <b>${nf(o.aD, 0)}</b> — السهم بيتحرك عرضي (تذبذب بدون اتجاه)، الصفقات فيه بتتكسر.`);
   if (num(o.R60) && o.R60 >= 70) push('neu', `RSI على فريم الساعة <b>${nf(o.R60, 0)}</b> — تشبع شرائي، احتمال تصحيح أو تهدئة قريب.`);
   if (num(o.R60) && o.R60 <= 30) push('pos', `RSI على فريم الساعة <b>${nf(o.R60, 0)}</b> — تشبع بيعي، ممكن ارتداد لأعلى.`);
-  if (num(o.s200) && o.s200 > 3) push('pos', `فوق المتوسط ٢٠٠ يوم بـ<b>${nf(o.s200, 1)}%</b> — الاتجاه طويل الأجل صاعد.`);
-  if (num(o.s200) && o.s200 < -3) push('neg', `تحت المتوسط ٢٠٠ يوم بـ<b>${nf(Math.abs(o.s200), 1)}%</b> — الاتجاه طويل الأجل هابط، علامة خطر للمستثمر.`);
-  if (num(o.s50) && o.s50 > 0 && num(o.s200) && o.s200 < 0) push('neu', `فوق متوسط ٥٠ يوم وتحت ٢٠٠ يوم — تعافي قصير جوه اتجاه هابط، مش انعكاس مؤكد.`);
-  if (num(o.pos52) && o.pos52 >= 85) push('neu', `قريب من أعلى سعر في ٥٢ أسبوع (<b>${nf(o.pos52, 0)}%</b>) — قوة، بس مساحة الصعود قصيرة لو السوق ارتد.`);
-  if (num(o.pos52) && o.pos52 <= 15) push('neu', `قريب من أدنى سعر في ٥٢ أسبوع (<b>${nf(o.pos52, 0)}%</b>) — ممكن تكون فرصة، وممكن تكون سكين ساقطة. استنى تأكيد.`);
+  if (num(o.s200) && o.s200 > 3) push('pos', `فوق المتوسط 200 يوم بـ<b>${nf(o.s200, 1)}%</b> — الاتجاه طويل الأجل صاعد.`);
+  if (num(o.s200) && o.s200 < -3) push('neg', `تحت المتوسط 200 يوم بـ<b>${nf(Math.abs(o.s200), 1)}%</b> — الاتجاه طويل الأجل هابط، علامة خطر للمستثمر.`);
+  if (num(o.s50) && o.s50 > 0 && num(o.s200) && o.s200 < 0) push('neu', `فوق متوسط 50 يوم وتحت 200 يوم — تعافي قصير جوه اتجاه هابط، مش انعكاس مؤكد.`);
+  if (num(o.pos52) && o.pos52 >= 85) push('neu', `قريب من أعلى سعر في 52 أسبوع (<b>${nf(o.pos52, 0)}%</b>) — قوة، بس مساحة الصعود قصيرة لو السوق ارتد.`);
+  if (num(o.pos52) && o.pos52 <= 15) push('neu', `قريب من أدنى سعر في 52 أسبوع (<b>${nf(o.pos52, 0)}%</b>) — ممكن تكون فرصة، وممكن تكون سكين ساقطة. استنى تأكيد.`);
   if (num(o.turn) && o.turn < 2) push('neg', `قيمة تداول <b>${nf(o.turn, 1)}</b> مليون جنيه بس — سيولة ضعيفة، الخروج صعب والسعر بيتنطط بأي أمر كبير.`);
   if (num(o.turn) && o.turn >= 50) push('pos', `سيولة ممتازة (<b>${nf(o.turn, 0)}</b> مليون جنيه تداول) — دخول وخروج سهل.`);
   if (num(o.atrp) && o.atrp >= 4) push('neu', `تقلب متوسط الحركة اليومية <b>${nf(o.atrp, 1)}%</b> — حركة واسعة، حدّد حجم مركزك بحساب.`);
@@ -861,12 +959,12 @@ function erf(x) {
 const normCdf = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
 
 const FC_HZ = [
-  { k: 'short', nm: 'قصير الأجل', sub: '~١٠ جلسات (أسبوعين)', days: 10, fr: 'الساعة' },
-  { k: 'medium', nm: 'متوسط الأجل', sub: '~٣ شهور (٦٣ جلسة)', days: 63, fr: 'اليومي' },
-  { k: 'long', nm: 'طويل الأجل', sub: '~سنة (٢٥٢ جلسة)', days: 252, fr: 'الأسبوعي' }
+  { k: 'short', nm: 'قصير الأجل', sub: '~10 جلسات (أسبوعين)', days: 10, fr: 'الساعة' },
+  { k: 'medium', nm: 'متوسط الأجل', sub: '~3 شهور (63 جلسة)', days: 63, fr: 'اليومي' },
+  { k: 'long', nm: 'طويل الأجل', sub: '~سنة (252 جلسة)', days: 252, fr: 'الأسبوعي' }
 ];
 /* التوقع مبني على: تقلب السهم اليومي × جذر عدد الجلسات = مدى الحركة،
-   وزحزحة الاتجاه من تقييم الفريم (٠–١٠٠ → z في حدود ±٠٫٥٥). مفيش أرقام من برّه الداتا. */
+   وزحزحة الاتجاه من تقييم الفريم (0–100 → z في حدود ±0.55). مفيش أرقام من برّه الداتا. */
 function volInfo(o) {
   if (num(o.vola) && o.vola > 0) return { v: o.vola, src: 'vol' };
   if (num(o.atrp) && o.atrp > 0) return { v: o.atrp, src: 'atr' };
@@ -883,9 +981,9 @@ function driftInfo(a, k) {
   if (parts.length) return { sc: parts.reduce((x, y) => x + y, 0) / parts.length, src: 'blend' };
   return { sc: 50, src: 'none' };
 }
-const VOL_SRC = { vol: 'التقلب اليومي المقاس', atr: 'متوسط الحركة اليومية ATR', range: 'نطاق ٥٢ أسبوع', perf: 'أداء الفترات', mkt: 'متوسط تقلب السوق' };
+const VOL_SRC = { vol: 'التقلب اليومي المقاس', atr: 'متوسط الحركة اليومية ATR', range: 'نطاق 52 أسبوع', perf: 'أداء الفترات', mkt: 'متوسط تقلب السوق' };
 
-/* التوقع بيشتغل لكل سهم: لو التقلب المقاس ناقص بنستخرجه من نطاق ٥٢ أسبوع أو من أداء الفترات،
+/* التوقع بيشتغل لكل سهم: لو التقلب المقاس ناقص بنستخرجه من نطاق 52 أسبوع أو من أداء الفترات،
    ولو تقييم الفريم ناقص بنستخدم متوسط الفريمات المتاحة. وبنقول صريح إيه اللي كان ناقص. */
 function forecast(o, a) {
   if (!num(o.p) || o.p <= 0) return null;
@@ -922,14 +1020,14 @@ function fcCard(f) {
   const cc = f.conf === 'عالية' ? 'g' : f.conf === 'متوسطة' ? 'a' : 'n';
   const basis = `تقلب ${VOL_SRC[f.volSrc]}` + (f.scSrc === 'frame' ? '' : f.scSrc === 'blend' ? ' + متوسط الفريمات المتاحة' : ' + تقييم محايد (مفيش مؤشرات)');
   return `<div class="fcard">
-    <div class="fh"><b>${f.nm}</b><span class="pill ${cc}">ثقة ${f.conf}</span></div>
+    <div class="fh"><b>${esc(latn(f.nm))}</b><span class="pill ${cc}">ثقة ${f.conf}</span></div>
     <div class="fsub">${f.sub}</div>
     <div class="fprob">
       <div class="lbl"><span>احتمال الصعود</span><b class="${up ? 'up' : 'dn'}">${bidi(f.prob.toFixed(0) + '%')}</b></div>
       <div class="pbar"><i style="width:${clamp(f.prob, 0, 100).toFixed(0)}%;background:${up ? 'var(--up)' : 'var(--dn)'}"></i></div>
       <div class="plab"><span>هبوط ${bidi((100 - f.prob).toFixed(0) + '%')}</span><span>صعود ${bidi(f.prob.toFixed(0) + '%')}</span></div>
     </div>
-    <div class="frow"><span class="k">النطاق المتوقع (٦٨٪)</span><span class="v">${rng(f.lo, f.hi)} ج.م</span></div>
+    <div class="frow"><span class="k">النطاق المتوقع (68%)</span><span class="v">${rng(f.lo, f.hi)} ج.م</span></div>
     <div class="frow"><span class="k">الحركة المتوقعة</span><span class="v ${up ? 'up' : 'dn'}">${pct(f.exp, 1)}</span></div>
     <div class="frow"><span class="k">السعر المستهدف (الوسيط)</span><span class="v">${nf(f.tgt)} ج.م</span></div>
     <div class="fbasis">الأساس: ${basis} <b>${bidi(nf(f.dvol, 2) + '%')}</b> على ${bidi(f.days)} جلسة (مدى ${bidi('±' + nf(f.sigma * 100, 1) + '%')}) + تقييم ${f.nm} <b>${bidi(nf(f.sc, 0) + '/100')}</b> + ${bidi('ADX ' + (num(f.adx) ? nf(f.adx, 0) : '—'))}.${f.missing.length ? ` <i class="miss">ناقص: ${f.missing.join('، ')} — عشان كده الثقة ${f.conf}.</i>` : ''}</div>
@@ -957,19 +1055,19 @@ function decision(o) {
   const volR = num(o.avol) && o.avol > 0 && num(o.vol) ? o.vol / o.avol : null;
   const s20 = o.s20, s50 = o.s50, s200 = o.s200, rsi = o.RD, adx = o.aD, pos = o.pos52;
 
-  // ---------- ١) توقيت الدخول ----------
+  // ---------- 1) توقيت الدخول ----------
   const C = [];
   if (num(s50) && num(s200)) {
     const pts = s200 > 0 && s50 > 0 ? 100 : s200 > 0 ? 60 : s50 > 0 ? 45 : 15;
     C.push([pts, 0.25, s200 > 0 && s50 > 0 ? 'pos' : s200 > 0 || s50 > 0 ? 'neu' : 'neg',
-      s200 > 0 && s50 > 0 ? 'الاتجاه صاعد على المتوسطين' : s200 > 0 ? 'فوق ٢٠٠ يوم وتحت ٥٠ — تصحيح جوه اتجاه صاعد' : s50 > 0 ? 'فوق ٥٠ وتحت ٢٠٠ — تعافي مش مؤكد' : 'تحت المتوسطين — اتجاه هابط',
-      `٥٠ يوم ${pct(s50, 1)} · ٢٠٠ يوم ${pct(s200, 1)}`]);
+      s200 > 0 && s50 > 0 ? 'الاتجاه صاعد على المتوسطين' : s200 > 0 ? 'فوق 200 يوم وتحت 50 — تصحيح جوه اتجاه صاعد' : s50 > 0 ? 'فوق 50 وتحت 200 — تعافي مش مؤكد' : 'تحت المتوسطين — اتجاه هابط',
+      `50 يوم ${pct(s50, 1)} · 200 يوم ${pct(s200, 1)}`]);
   }
   if (num(s50)) {
     const pts = s50 >= -2 && s50 <= 8 ? 100 : s50 > 8 && s50 <= 15 ? 65 : s50 > 15 ? 25 : s50 >= -8 ? 70 : 30;
     C.push([pts, 0.15, pts >= 70 ? 'pos' : pts >= 45 ? 'neu' : 'neg',
-      s50 > 15 ? 'السهم بعيد فوق متوسط ٥٠ — مطاردة سعر مرتفع' : s50 < -8 ? 'بعيد تحت متوسط ٥٠ — سكين ساقطة' : 'قريب من متوسط ٥٠ — مكان دخول معقول',
-      `${pct(s50, 1)} من متوسط ٥٠ يوم`]);
+      s50 > 15 ? 'السهم بعيد فوق متوسط 50 — مطاردة سعر مرتفع' : s50 < -8 ? 'بعيد تحت متوسط 50 — سكين ساقطة' : 'قريب من متوسط 50 — مكان دخول معقول',
+      `${pct(s50, 1)} من متوسط 50 يوم`]);
   }
   if (num(rsi)) {
     const pts = rsi >= 40 && rsi <= 60 ? 100 : rsi > 60 && rsi <= 70 ? 70 : rsi > 70 ? 30 : rsi >= 30 ? 75 : 50;
@@ -986,8 +1084,8 @@ function decision(o) {
   if (num(pos)) {
     const pts = pos >= 40 && pos <= 85 ? 100 : pos > 85 && pos <= 95 ? 70 : pos > 95 ? 45 : pos >= 15 ? 60 : 30;
     C.push([pts, 0.15, pts >= 70 ? 'pos' : pts >= 45 ? 'neu' : 'neg',
-      pos > 95 ? 'عند قمة ٥٢ أسبوع — مساحة الصعود قصيرة' : pos < 15 ? 'قريب من قاع ٥٢ أسبوع — محتاج تأكيد انعكاس' : 'في وسط نطاق ٥٢ أسبوع',
-      `${nf(pos, 0)}٪ من نطاق ٥٢ أسبوع`]);
+      pos > 95 ? 'عند قمة 52 أسبوع — مساحة الصعود قصيرة' : pos < 15 ? 'قريب من قاع 52 أسبوع — محتاج تأكيد انعكاس' : 'في وسط نطاق 52 أسبوع',
+      `${nf(pos, 0)}% من نطاق 52 أسبوع`]);
   }
   if (num(adx)) {
     const pts = adx >= 30 ? 100 : adx >= 25 ? 90 : adx >= 20 ? 70 : adx >= 15 ? 45 : 25;
@@ -1003,16 +1101,16 @@ function decision(o) {
     : score >= 58 ? { t: 'مناسبة بشروط', c: 'a' }
     : score >= 45 ? { t: 'الأفضل انتظار', c: 'a' } : { t: 'مش وقته', c: 'r' };
 
-  // ---------- ٢) إشارات الدخول ----------
+  // ---------- 2) إشارات الدخول ----------
   const hi = num(o.hi52) ? o.hi52 : null;
   const sigs = [];
-  if (hi) sigs.push([p >= hi * 0.985, `اختراق أعلى ٥٢ أسبوع`, `المستوى ${bidi(nf(hi) + ' ج.م')} — السعر ${pct((p / hi - 1) * 100, 1)} منه`]);
-  if (num(sma20)) sigs.push([Math.abs(s20) <= 1.5, `ارتداد لمتوسط ٢٠ يوم`, `${bidi(nf(sma20) + ' ج.م')} — السعر ${pct(s20, 1)} منه`]);
-  if (num(sma50)) sigs.push([Math.abs(s50) <= 2.5, `ارتداد لمتوسط ٥٠ يوم`, `${bidi(nf(sma50) + ' ج.م')} — السعر ${pct(s50, 1)} منه`]);
-  if (volR != null) sigs.push([volR >= 1.3, `تأكيد بالحجم`, `${bidi(nf(volR, 2) + '×')} متوسط الحجم (المطلوب ١٫٣×)`]);
-  if (num(adx)) sigs.push([adx >= 25, `اتجاه مؤكد`, `ADX ${bidi(nf(adx, 0))} (المطلوب ٢٥)`]);
+  if (hi) sigs.push([p >= hi * 0.985, `اختراق أعلى 52 أسبوع`, `المستوى ${bidi(nf(hi) + ' ج.م')} — السعر ${pct((p / hi - 1) * 100, 1)} منه`]);
+  if (num(sma20)) sigs.push([Math.abs(s20) <= 1.5, `ارتداد لمتوسط 20 يوم`, `${bidi(nf(sma20) + ' ج.م')} — السعر ${pct(s20, 1)} منه`]);
+  if (num(sma50)) sigs.push([Math.abs(s50) <= 2.5, `ارتداد لمتوسط 50 يوم`, `${bidi(nf(sma50) + ' ج.م')} — السعر ${pct(s50, 1)} منه`]);
+  if (volR != null) sigs.push([volR >= 1.3, `تأكيد بالحجم`, `${bidi(nf(volR, 2) + '×')} متوسط الحجم (المطلوب 1.3×)`]);
+  if (num(adx)) sigs.push([adx >= 25, `اتجاه مؤكد`, `ADX ${bidi(nf(adx, 0))} (المطلوب 25)`]);
   if (num(s50) && num(s200)) sigs.push([s50 > 0 && s200 > 0, `ترتيب المتوسطات`,
-    s50 > 0 && s200 > 0 ? 'السعر فوق ٥٠ و٢٠٠ يوم' : s200 > 0 ? 'فوق ٢٠٠ وتحت ٥٠ — تصحيح' : s50 > 0 ? 'فوق ٥٠ وتحت ٢٠٠ — تعافي' : 'تحت ٥٠ و٢٠٠ — هابط']);
+    s50 > 0 && s200 > 0 ? 'السعر فوق 50 و200 يوم' : s200 > 0 ? 'فوق 200 وتحت 50 — تصحيح' : s50 > 0 ? 'فوق 50 وتحت 200 — تعافي' : 'تحت 50 و200 — هابط']);
   const live = sigs.filter((x) => x[0]).length;
   const weakest = C.length ? C.slice().sort((x, y) => x[0] - y[0])[0] : null;
   const sigRatio = sigs.length ? live / sigs.length : 0;
@@ -1030,10 +1128,10 @@ function decision(o) {
   else why = `محتاج ${bidi(2)} إشارات شغالة على الأقل عشان يترقى — دلوقتي ${bidi(live)}`;
   if (lbl.c === 'g' && live <= 1) lbl = { t: 'مناسبة بشروط', c: 'a' };
 
-  // ---------- ٣) المستويات ----------
+  // ---------- 3) المستويات ----------
   const sups = [sma20, sma50, sma200].filter((x) => num(x) && x < p);
   const support = sups.length ? Math.max.apply(null, sups) : p - 1.5 * atr;
-  const supName = num(sma20) && support === sma20 ? 'متوسط ٢٠ يوم' : num(sma50) && support === sma50 ? 'متوسط ٥٠ يوم' : num(sma200) && support === sma200 ? 'متوسط ٢٠٠ يوم' : '١٫٥×ATR تحت السعر (مفيش دعم متوسطات)';
+  const supName = num(sma20) && support === sma20 ? 'متوسط 20 يوم' : num(sma50) && support === sma50 ? 'متوسط 50 يوم' : num(sma200) && support === sma200 ? 'متوسط 200 يوم' : '1.5×ATR تحت السعر (مفيش دعم متوسطات)';
   const entryLo = support - 0.2 * atr, entryHi = support + 0.5 * atr;
   const entryMid = (entryLo + entryHi) / 2;
   const stop = support - 1.5 * atr;
@@ -1041,25 +1139,25 @@ function decision(o) {
   const cands = [entryMid + 3 * atr];
   if (hi && hi > floorT1) cands.push(hi);
   const t1 = Math.min.apply(null, cands);
-  const t1src = hi && Math.abs(t1 - hi) < 0.01 ? 'أعلى ٥٢ أسبوع' : '٣×ATR فوق منتصف منطقة الدخول';
+  const t1src = hi && Math.abs(t1 - hi) < 0.01 ? 'أعلى 52 أسبوع' : '3×ATR فوق منتصف منطقة الدخول';
   const t2 = t1 + 1.5 * (t1 - entryMid);
   const rr = entryMid > stop ? (t1 - entryMid) / (entryMid - stop) : null;
   const farBelow = (p - entryHi) / p > 0.03;
   const brk = hi ? hi * 1.005 : null;
 
-  // ---------- ٤) الخروج ----------
+  // ---------- 4) الخروج ----------
   const exits = [
-    ['إلغاء السيناريو', `إغلاق تحت ${bidi(nf(stop) + ' ج.م')} (الدعم − ١٫٥×ATR)`, 'neg'],
-    ['كسر الاتجاه', num(sma50) ? `إغلاق تحت متوسط ٥٠ يوم عند ${bidi(nf(sma50) + ' ج.م')}` : 'متوسط ٥٠ يوم غير متاح', 'neu'],
-    ['تأكيد ضعف', num(adx) ? `ADX ينزل تحت ١٥ (دلوقتي ${bidi(nf(adx, 0))}) — الاتجاه ضاع` : 'ADX غير متاح', 'neu'],
-    ['أخذ ربح أول', `عند ${bidi(nf(t1) + ' ج.م')} — أو RSI أسبوعي فوق ٧٥`, 'pos'],
-    ['أخذ ربح ثاني', `عند ${bidi(nf(t2) + ' ج.م')} (امتداد ١٫٥× من الهدف الأول)`, 'pos']
+    ['إلغاء السيناريو', `إغلاق تحت ${bidi(nf(stop) + ' ج.م')} (الدعم − 1.5×ATR)`, 'neg'],
+    ['كسر الاتجاه', num(sma50) ? `إغلاق تحت متوسط 50 يوم عند ${bidi(nf(sma50) + ' ج.م')}` : 'متوسط 50 يوم غير متاح', 'neu'],
+    ['تأكيد ضعف', num(adx) ? `ADX ينزل تحت 15 (دلوقتي ${bidi(nf(adx, 0))}) — الاتجاه ضاع` : 'ADX غير متاح', 'neu'],
+    ['أخذ ربح أول', `عند ${bidi(nf(t1) + ' ج.م')} — أو RSI أسبوعي فوق 75`, 'pos'],
+    ['أخذ ربح ثاني', `عند ${bidi(nf(t2) + ' ج.م')} (امتداد 1.5× من الهدف الأول)`, 'pos']
   ];
 
   return { score, final, lbl, why, C, sigs, live, support, supName, entryLo, entryHi, stop, t1, t1src, t2, rr, exits, atr, atrOk, sma20, sma50, sma200, hi, p, farBelow, brk };
 }
 
-/* شريط اتجاه: تقييم كل فريم (−١ بيع ← +١ شرا) */
+/* شريط اتجاه: تقييم كل فريم (−1 بيع ← +1 شرا) */
 function frameStrip(o) {
   const F = [['15د', o.r15], ['س', o.r60], ['4س', o.r240], ['ي', o.rD], ['أ', o.r1w], ['ش', o.r1m]];
   if (F.filter((x) => num(x[1])).length < 3) return '';
@@ -1079,7 +1177,7 @@ function decisionBlock(o) {
     <div class="decgrid">
       <div class="dcard">
         <div class="dk">توقيت الدخول</div>
-        <div class="dv" style="color:${col}">${num(D.final) ? D.final : '—'}<small>/100</small></div>
+        <div class="dv" style="color:${col}">${num(D.final) ? bidi(nf(D.final, 0) + '/100') : '—'}</div>
         <div class="dl"><span class="pill ${D.lbl.c}">${D.lbl.t}</span>
           <span class="dnote">توقيت ${num(D.score) ? bidi(D.score.toFixed(0)) : '—'} · ${bidi(D.live + ' من ' + D.sigs.length)} إشارات شغالة</span></div>
         ${D.why ? `<div class="dwhy2">${D.why}</div>` : ''}
@@ -1100,16 +1198,16 @@ function decisionBlock(o) {
         <div class="lvl"><span>الهدف الثاني</span><b class="up">${bidi(nf(D.t2) + ' ج.م')}</b></div>
         <div class="lvl rr"><span>العائد للمخاطرة</span><b>${num(D.rr) ? bidi('1 : ' + nf(D.rr, 2)) : '—'}</b></div>
         <div class="lvl sub"><span>المسافة للستوب</span><b>${pct(((D.stop - D.p) / D.p) * 100, 1)}</b></div>
-        ${D.farBelow && D.brk ? `<div class="lvl alt"><span>بديل: دخول اختراق</span><b>${bidi(nf(D.brk) + ' ج.م')} <i>فوق أعلى ٥٢ أسبوع</i></b></div>` : ''}
+        ${D.farBelow && D.brk ? `<div class="lvl alt"><span>بديل: دخول اختراق</span><b>${bidi(nf(D.brk) + ' ج.م')} <i>فوق أعلى 52 أسبوع</i></b></div>` : ''}
         ${D.farBelow ? `<div class="lvl sub"><span>ملاحظة</span><b>السعر فوق منطقة الدخول — الدخول هنا معناه استنى رجوع للسعر، أو استخدم مستوى الاختراق</b></div>` : ''}
-        ${D.atrOk ? '' : '<div class="lvl sub"><span>ATR</span><b>غير متاح — استخدمنا ٢٪ من السعر</b></div>'}
+        ${D.atrOk ? '' : '<div class="lvl sub"><span>ATR</span><b>غير متاح — استخدمنا 2% من السعر</b></div>'}
       </div>
       <div class="dcard">
         <div class="dk">الخروج وإلغاء السيناريو</div>
         <ul class="dwhy">${D.exits.map(([k, t, c]) => `<li class="${c}"><span class="ic">${c === 'pos' ? '▲' : c === 'neg' ? '▼' : '●'}</span><div><b>${k}:</b> ${t}</div></li>`).join('')}</ul>
       </div>
     </div>
-    <div class="fdis">المستويات دي محسوبة من سعر الجلسة والمتوسطات وATR ونطاق ٥٢ أسبوع، وكل مستوى مكتوب جنبه الطريقة اللي أنتجته. دي أرقام مرجعية للإدارة — مش توصية شراء أو بيع، ومفيش ضمان إن السعر يحترمها. القرار ليك.</div>
+    <div class="fdis">المستويات دي محسوبة من سعر الجلسة والمتوسطات وATR ونطاق 52 أسبوع، وكل مستوى مكتوب جنبه الطريقة اللي أنتجته. دي أرقام مرجعية للإدارة — مش توصية شراء أو بيع، ومفيش ضمان إن السعر يحترمها. القرار ليك.</div>
   </div>`;
 }
 
@@ -1132,7 +1230,7 @@ function secRel(o) {
 const SZ_KEY = 'egx_size_v1';
 function sizePrefs() { const p = loadJ(SZ_KEY, null) || {}; return { cap: num(p.cap) ? p.cap : 100000, risk: num(p.risk) ? p.risk : 2 }; }
 function setSizePrefs(o) { saveJ(SZ_KEY, o); }
-/* حدود السيولة: ١٠٪ من متوسط قيمة التداول اليومي = مقبول، ٢٥٪ = خد بالك، فوقها خطر */
+/* حدود السيولة: 10% من متوسط قيمة التداول اليومي = مقبول، 25% = خد بالك، فوقها خطر */
 function liquidityCheck(o, shares, price) {
   const avol = num(o.avol) && o.avol > 0 ? o.avol : null;
   const dayVal = num(o.turn) && o.turn > 0 ? o.turn * 1e6 : null;
@@ -1172,7 +1270,7 @@ function sizeCard(o) {
           <input class="inp" id="szrisk" type="number" min="0.1" max="20" step="0.1" inputmode="decimal" value="${pr.risk}">
         </label>
         <button class="btn gold" id="szgo">احسب</button>
-        <span class="count">الافتراضي ١٠٠٬٠٠٠ جنيه و٢٪ — بيتحفظ على جهازك</span>
+        <span class="count">الافتراضي 100,000 جنيه و2% — بيتحفظ على جهازك</span>
       </div>
       <div class="szout">
         <div class="szrow"><span>المخاطرة المسموحة</span><b>${bidi(nf(pr.cap, 0))} × ${bidi(nf(pr.risk, 1) + '%')} = ${bidi(nf(riskAmt, 0) + ' ج.م')}</b></div>
@@ -1189,7 +1287,7 @@ function sizeCard(o) {
         <div class="lm">${L.avol ? `متوسط الحجم ${bidi(nf(L.avol, 0))} سهم/يوم · المركز ${bidi(nf(shares, 0))} سهم` : 'مفيش متوسط حجم'}${L.dayVal ? ` · قيمة تداول اليوم ${bidi(nf(L.dayVal / 1e6, 0) + ' مليون')}` : ''}</div>
         ${L.worst != null && L.worst > 25 ? `<div class="lw">الستوب هنا نظري: على سهم بتداول ${num(o.turn) ? bidi(nf(o.turn, 0)) + ' مليون جنيه' : 'ضعيف'} في اليوم، السعر ممكن يفتح تحت الستوب على طول.</div>` : ''}
       </div>
-      <div class="fdis" style="margin-top:10px">الحدود اللي استخدمناها: أقل من ١٠٪ من متوسط قيمة التداول اليومي = مقبول، ١٠–٢٥٪ = خد بالك، فوق ٢٥٪ = خطر سيولة، فوق ٥٠٪ = خطر شديد. الأرقام دي حساب حجم، مش توصية بحجم صفقة معينة.</div>
+      <div class="fdis" style="margin-top:10px">الحدود اللي استخدمناها: أقل من ${nb('10%')} من متوسط قيمة التداول اليومي = مقبول، ${nb('10–25%')} = خد بالك، فوق ${nb('25%')} = خطر سيولة، فوق ${nb('50%')} = خطر شديد. الأرقام دي حساب حجم، مش توصية بحجم صفقة معينة.</div>
     </div>
   </div>`;
 }
@@ -1219,7 +1317,7 @@ function newsBlock(o) {
     const c = newsCat(n.k), m = newsMat(n.k);
     return `<div class="nitem">
       <div class="nh"><span class="pill ${c[1]}">${c[0]}</span><span class="nd">${bidi(n.d)}</span><span class="ns">${esc(n.s)}${n.g ? ' · تجميع' : ' · مرتبط بالسهم'}</span></div>
-      <div class="nt">${esc(n.t)}</div>
+      <div class="nt">${esc(latn(n.t))}</div>
       <div class="nm"><span class="pill ${m[1]}" style="font-size:10px">${m[0]}</span> ${m[2]}</div>
       ${n.u ? `<a class="nl" href="${esc(n.u)}" target="_blank" rel="noopener">افتح الخبر عند ${esc(n.s)} ↗</a>` : ''}
     </div>`;
@@ -1229,7 +1327,7 @@ function newsBlock(o) {
   const ageD = newest ? Math.floor((Date.now() - new Date(newest + 'T00:00:00Z').getTime()) / 86400000) : null;
   const stale = ageD != null && ageD > 30;
   return `<div class="sec">
-    <div class="sechd"><h2>أخبار الشركة</h2><span class="hint">${list.length ? bidi(list.length) + ' خبر من آخر ٦ شهور' : 'مفيش تغطية'} — من TradingView، بتواريخها ومصادرها</span></div>
+    <div class="sechd"><h2>أخبار الشركة</h2><span class="hint">${list.length ? bidi(list.length) + ' خبر من آخر 6 شهور' : 'مفيش تغطية'} — من TradingView، بتواريخها ومصادرها</span></div>
     ${newest ? `<div class="newsage ${stale ? 'stale' : ''}">أحدث خبر متاح للسهم ده بتاريخ <b>${bidi(newest)}</b>${ageD != null ? ` — قبل ${bidi(ageD)} يوم من تاريخ البيانات` : ''}.${stale ? ' التغطية دي قديمة، فمتعتمدهاش كإنها أخبار النهارده.' : ''}</div>` : ''}
     ${body}
     <div class="fdis">التصنيف (نتائج / توزيعات / عقد / ملكية …) وقراية «بيأثر على إيه» حساب آلي من عنوان الخبر، مش تحليل بشري للخبر نفسه. الخبر مش إشارة شراء أو بيع — اقرا الأصل قبل أي قرار.</div>
@@ -1245,7 +1343,7 @@ function cairoClock() {
     return { wd: get('weekday'), hh: +get('hour'), mm: +get('minute') };
   } catch (e) { return null; }
 }
-/* جلسة البورصة المصرية: الأحد–الخميس، ١٠:٠٠–١٤:٣٠ بتوقيت القاهرة */
+/* جلسة البورصة المصرية: الأحد–الخميس، 10:00–14:30 بتوقيت القاهرة */
 function marketStatus() {
   const c = cairoClock();
   if (!c) return { open: null, txt: 'مش قادر أحدد وقت السوق' };
@@ -1275,18 +1373,121 @@ function spark(o) {
     '<polyline points="' + pts + '" stroke="' + (up ? 'var(--up)' : 'var(--dn)') + '"/></svg>';
 }
 
+/* عمر البيانات بالساعات — محسوب من وقت بناء الملف نفسه، مفيش رقم مكتوب بالإيد */
+function snapAgeH() {
+  if (!S.d) return null;
+  let t = S.d.builtUTC ? Date.parse(S.d.builtUTC) : NaN;
+  if (!isFinite(t) && S.d.built) t = Date.parse(String(S.d.built).replace(' ', 'T') + ':00+02:00');
+  if (!isFinite(t)) return null;
+  return (Date.now() - t) / 3600000;
+}
+function ageTxt(h) {
+  if (h == null || !isFinite(h)) return null;
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + ' دقيقة';
+  if (h < 48) return Math.round(h) + ' ساعة';
+  return Math.round(h / 24) + ' يوم';
+}
+const cairoDay = (t) => { try { return new Date(t).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); } catch (e) { return null; } };
 function statusStrip() {
-  const st = marketStatus(), age = dataAgeDays();
+  const st = marketStatus();
+  const ageH = snapAgeH();
+  /* الشريط بيظهر لو الجلسة اللي البيانات منها مش جلسة النهاردة، أو لو عمرها فوق 3 ساعات */
+  const snapT = Date.parse(S.d.builtUTC || '') || Date.parse(String(S.d.built || '').replace(' ', 'T') + ':00+02:00');
+  const otherDay = isFinite(snapT) ? cairoDay(snapT) !== cairoDay(Date.now()) : false;
+  const stale = ageH != null && (ageH >= 3 || otherDay);
   const dot = st.open ? 'var(--up)' : 'var(--mut2)';
-  const stale = age != null && age >= 1;
+  const when = esc(fmtBuilt(S.d.built));
   return `<div class="statusbar ${st.open ? 'isopen' : ''}">
     <span class="sb-i"><i class="dot" style="background:${dot}"></i>${st.txt}</span>
-    <span class="sb-i">جلسة ${esc(fmtBuilt(S.d.built))}</span>
-    <span class="sb-i ${stale ? 'stale' : ''}">${stale ? `البيانات عمرها ${bidi(age)} يوم — مش أسعار لحظية` : 'البيانات محدّثة النهارده'}</span>
-    <span class="sb-i muted" style="margin-inline-start:auto">تأخير ~١٥ دقيقة</span>
-  </div>`;
+    <span class="sb-i">جلسة ${when}</span>
+    <span class="sb-i muted" style="margin-inline-start:auto">تأخير ~15 دقيقة</span>
+  </div>
+  ${stale ? `<div class="stalebar" role="status">
+    <span class="stalebar-ic" aria-hidden="true">⏱</span>
+    <span class="stalebar-tx"><b>الأسعار المعروضة من جلسة ${when}${otherDay ? ' — مش جلسة النهاردة' : ''}، ومش لحظية.</b>
+    ${st.open
+      ? `آخر تحديث للبيانات كان قبل <b class="bidi">${esc(ageTxt(ageH))}</b> — يعني السوق اتحرك بعدها.`
+      : `السوق مقفول دلوقتي، دي آخر جلسة مكتملة. أي رقم في الصفحة بيوصف الجلسة دي مش اللحظة اللي انت فيها.`}</span>
+  </div>` : ''}`;
 }
 
+
+/* ================== شرح الدرجة: كل مكوّن ووزنه والقيمة اللي جابه ================== */
+const SC_OK = (v) => (v >= 60 ? 'ok' : v >= 48 ? 'mid' : 'no');
+const SC_IC = (v) => (v >= 60 ? '✓' : v >= 48 ? '●' : '✕');
+const SC_TX = (v) => (v >= 60 ? 'بيدعم الدرجة' : v >= 48 ? 'محايد' : 'بيشدّها لتحت');
+/* كل رقم في RTL لازم يتعزل، وإلا الإشارة والنسبة يتقلبوا */
+const nb = (x) => `<span class="bidi">${x}</span>`;
+const ns = (v, d = 2) => nb(nf(Math.abs(v) < 0.005 ? 0 : v, d));
+
+function swRow(nm, w, sc, raw) {
+  const ok = num(sc) ? SC_OK(sc) : 'mid';
+  return `<div class="swrow ${ok}">
+    <span class="swic">${num(sc) ? SC_IC(sc) : '—'}</span>
+    <span class="swnm">${nm}<i>وزن ${nb(nf(w * 100, 0) + '%')} · القيمة ${raw}</i></span>
+    <span class="swsc">${num(sc) ? nb(nf(sc, 0)) : '—'}</span>
+    <span class="swtx">${num(sc) ? SC_TX(sc) : 'بيانات ناقصة'}</span>
+  </div>`;
+}
+function swGroup(title, weight, score, rows) {
+  const l = vlabel(score);
+  return `<div class="swgrp">
+    <div class="swgh"><b>${title}</b><span class="pill ${l.c}">${l.t}</span>
+      <span class="swgs">${num(score) ? nb(nf(score, 0) + '/100') : '—'}</span>
+      <span class="swgw">وزنه في الدرجة النهائية ${nb(nf(weight * 100, 0) + '%')}</span></div>
+    ${rows.join('')}
+  </div>`;
+}
+function scoreWhy(o, a) {
+  if (!num(a.overall)) return '';
+  const shortRows = [
+    swRow('إشارة فريم 15 دقيقة', .30, rsc(o.r15), num(o.r15) ? ns(o.r15) : '—'),
+    swRow('إشارة فريم الساعة', .26, rsc(o.r60), num(o.r60) ? ns(o.r60) : '—'),
+    swRow('RSI ساعة', .16, rsiTrend(o.R60), num(o.R60) ? nb(nf(o.R60, 0)) : '—'),
+    swRow('ADX ساعة', .12, adxSc(o.a60), num(o.a60) ? nb(nf(o.a60, 0)) : '—'),
+    swRow('أداء الأسبوع', .16, perfSc(o.pw), num(o.pw) ? pct(o.pw, 2) : '—')
+  ];
+  const medRows = [
+    swRow('إشارة فريم 4 ساعات', .24, rsc(o.r240), num(o.r240) ? ns(o.r240) : '—'),
+    swRow('إشارة الفريم اليومي', .20, rsc(o.rD), num(o.rD) ? ns(o.rD) : '—'),
+    swRow('إشارة الفريم الأسبوعي', .14, rsc(o.r1w), num(o.r1w) ? ns(o.r1w) : '—'),
+    swRow('RSI 4 ساعات', .12, rsiTrend(o.R240), num(o.R240) ? nb(nf(o.R240, 0)) : '—'),
+    swRow('الاتجاه (المتوسطين 50 و200)', .16, a.trend, (num(o.s50) ? pct(o.s50, 1) : '—') + ' / ' + (num(o.s200) ? pct(o.s200, 1) : '—')),
+    swRow('أداء 3 شهور', .14, perfSc(o.p3m), num(o.p3m) ? pct(o.p3m, 2) : '—')
+  ];
+  const longRows = [
+    swRow('إشارة الفريم الشهري', .24, rsc(o.r1m), num(o.r1m) ? ns(o.r1m) : '—'),
+    swRow('إشارة الفريم اليومي', .08, rsc(o.rD), num(o.rD) ? ns(o.rD) : '—'),
+    swRow('القيمة (مكرر ربحية، دفترية، عائد حقوق، ديون، توزيعات)', .32, a.value, num(o.pe) ? nb('P/E ' + nf(o.pe, 1)) : 'P/E —'),
+    swRow('جودة الأرباح (ROE وROA والديون)', .16, a.quality, num(o.roe) ? nb('ROE ' + nf(o.roe, 1) + '%') : 'ROE —'),
+    swRow('أداء السنة', .10, perfSc(num(o.py) ? o.py : o.p6m), num(o.py) ? pct(o.py, 2) : '—'),
+    swRow('أداء 6 شهور', .10, perfSc(o.p6m), num(o.p6m) ? pct(o.p6m, 2) : '—')
+  ];
+  const mixRow = (nm, v, w) => `<span>${nm}</span><span class="bidi">${num(v) ? nf(v, 0) + ' × ' + nf(w, 0) + '% = ' + nf(v * w / 100, 1) : '—'}</span>`;
+  const mix = `<div class="swmix">
+    ${mixRow('قصير الأجل', a.short, 32)}
+    ${mixRow('متوسط الأجل', a.medium, 34)}
+    ${mixRow('طويل الأجل', a.long, 34)}
+    <span class="swtot">الناتج</span><span class="bidi swtot">= ${nf(a.overall, 0)}</span>
+  </div>`;
+  return `<details class="whybox">
+    <summary><span class="swttl">ليه الدرجة ${nb(nf(a.overall, 0) + '/100')}؟</span>
+      <span class="swsub">كل مكوّن ووزنه والرقم اللي جابه</span><span class="chev">▾</span></summary>
+    <div class="swbody">
+      <div class="swform"><b>الدرجة النهائية = تجميع مرجّح للآجال التلاتة</b>
+        ${mix}</div>
+      ${swGroup('قصير الأجل (أيام–أسابيع)', .32, a.short, shortRows)}
+      ${swGroup('متوسط الأجل (' + nb('1–6') + ' شهور)', .34, a.medium, medRows)}
+      ${swGroup('طويل الأجل (سنة+)', .34, a.long, longRows)}
+      <div class="swfoot">
+        <div><b>العلامات:</b> ✓ المكوّن فوق ${nb('60')} (بيدعم الدرجة) · ● بين ${nb('48')} و${nb('60')} (محايد) · ✕ تحت ${nb('48')} (بيشدّها لتحت). والرقم اللي على الشمال هو درجة المكوّن نفسه من ${nb('100')}.</div>
+        <div><b>اللي الدرجة مش بتقيسه:</b> الحوكمة والإدارة والأخبار والقرارات الإدارية — مفيش بيانات ليها هنا، فمش داخلة في الرقم. والقيمة العادلة بالجنيه موجودة في طريقة جراهام لوحدها.</div>
+        <div><b>اللي الدرجة بتقيسه:</b> أرقام الجلسة بس — إشارات الفريمات والعوائد ومكررات الربحية والدفترية والديون والتوزيعات، كلها من نفس ملف البيانات. مفيش رقم جاي من برّه.</div>
+        <div class="muted">الدرجة تجميع مرجّح لأرقام محسوبة، مش توصية ولا وعد.</div>
+      </div>
+    </div>
+  </details>`;
+}
 /* ================== الثوابت في الواجهة ================== */
 const FRAMES = [
   ['15 دقيقة', 'r15'], ['ساعة', 'r60'], ['4 ساعات', 'r240'],
@@ -1307,7 +1508,7 @@ function head() {
 const COLS = [
   ['السهم', 'name', 0], ['القطاع', 'sec', 0], ['السعر', 'p', 1], ['التغير', 'ch', 1], ['أداء الفترات', 'spk', 0],
   ['قصير الأجل', 'short', 1], ['متوسط الأجل', 'medium', 1], ['طويل الأجل', 'long', 1],
-  ['القيمة', 'value', 1], ['توقع ٣ شهور', 'fexp', 1], ['السيولة', 'turn', 1], ['الأفق الأنسب', 'hz', 0]
+  ['القيمة', 'value', 1], ['توقع 3 شهور', 'fexp', 1], ['السيولة', 'turn', 1], ['الأفق الأنسب', 'hz', 0]
 ];
 function rowsTable(list, opts = {}) {
   const showHor = opts.showHor !== false;
@@ -1329,7 +1530,7 @@ function rowsTable(list, opts = {}) {
       <td>${sbar(a.medium)}</td>
       <td>${sbar(a.long)}</td>
       <td>${sbar(a.value)}</td>
-      <td class="num mono ${fmed ? cls(fmed.exp) : ''}" title="${fmed ? 'احتمال صعود ' + fmed.prob.toFixed(0) + '٪ — ثقة ' + fmed.conf : 'مفيش توقع متاح'}">${fmed ? pct(fmed.exp, 1) : '<span class="muted">—</span>'}</td>
+      <td class="num mono ${fmed ? cls(fmed.exp) : ''}" title="${fmed ? 'احتمال صعود ' + fmed.prob.toFixed(0) + '% — ثقة ' + fmed.conf : 'مفيش توقع متاح'}">${fmed ? pct(fmed.exp, 1) : '<span class="muted">—</span>'}</td>
       <td><span class="pill ${L.c}">${nf(o.turn, 0)}م</span></td>
       ${showHor ? `<td><span class="pill n" style="font-size:11px">${horizonOf(a)}</span></td>` : ''}
     </tr>`;
@@ -1451,7 +1652,7 @@ function viewHome() {
       <div class="sec" style="margin-top:18px">
         <div class="tiles">
           <a class="tile" href="#/gold">
-            <div class="tk">الذهب — عيار ٢١</div>
+            <div class="tk">الذهب — عيار 21</div>
             <div class="tv">${g21 ? nf(g21.buy, 0) : '—'}<small>ج.م/جرام</small></div>
             <div class="td ${cls(gCh)}">${gCh == null ? '—' : pct(gCh, 2)}</div>
           </a>
@@ -1482,12 +1683,12 @@ function viewHome() {
       </div>
 
       <div class="sec">
-        <div class="sechd"><h2>الشركات الصاعدة النهارده</h2><span class="hint chint">اسحب لليسار تشوف ٣ تانيين</span></div>
+        <div class="sechd"><h2>الشركات الصاعدة النهارده</h2><span class="hint chint">اسحب لليسار تشوف 3 تانيين</span></div>
         <div class="carousel" id="gaincar">${gainerPages()}</div>
       </div>
 
       <div class="sec">
-        <div class="sechd"><h2>أقوى توقعات الصعود</h2><span class="hint">احتمال صعود ≥ ٥٥٪ على ٣ شهور، بين الأسهم اللي فيها سيولة</span></div>
+        <div class="sechd"><h2>أقوى توقعات الصعود</h2><span class="hint">احتمال صعود ≥ 55% على 3 شهور، بين الأسهم اللي فيها سيولة</span></div>
         <div class="movers">${D.stocks.filter((o) => o.turn >= 5 && o.f && o.f.medium && o.f.medium.prob >= 55)
           .sort((x, y) => y.f.medium.prob - x.f.medium.prob).slice(0, 6).map((o) => `
           <div class="mv" data-t="${esc(o.t)}"><div class="nm">${esc(o.ar)}</div><div class="px mono">${nf(o.p)}</div>
@@ -1512,6 +1713,7 @@ function viewHome() {
 function screenerHTML() {
   const secs = S.d.sectors.slice().sort((a, b) => a.ar.localeCompare(b.ar, 'ar'));
   const list = filtered();
+  const hasF = hasFilter();
   return `
   <div class="ctrl">
     <input class="inp search" id="q" placeholder="اكتب اسم السهم أو الكود (مثال: CIB أو COMI)" value="${esc(S.q)}">
@@ -1527,17 +1729,28 @@ function screenerHTML() {
     </select>
     <select id="ffc">
       <option value="all" ${S.scrFc === 'all' ? 'selected' : ''}>كل التوقعات</option>
-      <option value="up60" ${S.scrFc === 'up60' ? 'selected' : ''}>توقع صعود قوي (احتمال ≥ ٦٠٪)</option>
-      <option value="up55" ${S.scrFc === 'up55' ? 'selected' : ''}>توقع صعود (≥ ٥٥٪)</option>
-      <option value="dn" ${S.scrFc === 'dn' ? 'selected' : ''}>توقع هبوط (≤ ٤٥٪)</option>
-      <option value="big" ${S.scrFc === 'big' ? 'selected' : ''}>حركة متوقعة ≥ ٥٪</option>
+      <option value="up60" ${S.scrFc === 'up60' ? 'selected' : ''}>توقع صعود قوي (احتمال ≥ 60%)</option>
+      <option value="up55" ${S.scrFc === 'up55' ? 'selected' : ''}>توقع صعود (≥ 55%)</option>
+      <option value="dn" ${S.scrFc === 'dn' ? 'selected' : ''}>توقع هبوط (≤ 45%)</option>
+      <option value="big" ${S.scrFc === 'big' ? 'selected' : ''}>حركة متوقعة ≥ 5%</option>
     </select>
     <div class="chips">
-      ${[[0, 'الكل'], [55, '≥٥٥'], [65, '≥٦٥'], [72, '≥٧٢']].map(([v, t]) => `<span class="chip ${S.scrMin === v ? 'on' : ''}" data-min="${v}">${t}</span>`).join('')}
+      ${[[0, 'الكل'], [55, nb('≥55')], [65, nb('≥65')], [72, nb('≥72')]].map(([v, t]) => `<span class="chip ${S.scrMin === v ? 'on' : ''}" data-min="${v}">${t}</span>`).join('')}
     </div>
-    <span class="count">${list.length} سهم</span>
+    <span class="count">${hasF ? bidi(list.length) + ' سهم' : 'لسه مفيش فلتر'}</span>
   </div>
-  ${rowsTable(sortList(list))}`;
+  <div id="scrres">${hasF ? rowsTable(sortList(list)) : screenHint()}</div>`;
+}
+/* الفلترة مش بتفتح كل الأسهم لوحدها: النتايج تظهر بس بعد ما تختار أو تكتب */
+function hasFilter() {
+  return !!(S.q.trim() || S.scrSec !== 'all' || S.scrHor !== 'all' || S.scrFc !== 'all' || S.scrMin > 0);
+}
+function screenHint() {
+  return `<div class="scrnull">
+    <div class="scri">⌕</div>
+    <b>اختار فلتر أو اكتب كود السهم</b>
+    <span>الـ ${bidi(S.d.stocks.length)} سهم مش هيتعرضوا كلهم مرة واحدة. اختار قطاع أو أفق أو حد أدنى للتقييم، أو اكتب اسم/كود في الخانة فوق — والنتايج تظهر هنا.</span>
+  </div>`;
 }
 function filtered() {
   const q = S.q.trim().toLowerCase();
@@ -1596,8 +1809,8 @@ function viewStock(t) {
     ['RSI (يومي)', nf(o.RD, 0), num(o.RD) ? (o.RD >= 70 ? 'تشبع شرائي' : o.RD <= 30 ? 'تشبع بيعي' : 'متوازن') : '—'],
     ['RSI (أسبوعي)', nf(o.R1W, 0), num(o.R1W) ? (o.R1W >= 70 ? 'تشبع شرائي' : o.R1W <= 30 ? 'تشبع بيعي' : 'متوازن') : '—'],
     ['ADX (يومي)', nf(o.aD, 0), num(o.aD) ? (o.aD >= 25 ? 'اتجاه قوي' : o.aD < 15 ? 'بدون اتجاه' : 'اتجاه متوسط') : '—'],
-    ['فوق/تحت ٥٠ يوم', pct(o.s50, 1), num(o.s50) ? (o.s50 > 0 ? 'فوق المتوسط' : 'تحت المتوسط') : '—'],
-    ['فوق/تحت ٢٠٠ يوم', pct(o.s200, 1), num(o.s200) ? (o.s200 > 0 ? 'فوق المتوسط' : 'تحت المتوسط') : '—'],
+    ['فوق/تحت 50 يوم', pct(o.s50, 1), num(o.s50) ? (o.s50 > 0 ? 'فوق المتوسط' : 'تحت المتوسط') : '—'],
+    ['فوق/تحت 200 يوم', pct(o.s200, 1), num(o.s200) ? (o.s200 > 0 ? 'فوق المتوسط' : 'تحت المتوسط') : '—'],
     ['ATR يومي', num(o.atrp) ? nf(o.atrp, 1) + '%' : '—', 'متوسط حركة اليوم'],
     ['تقلب', num(o.vola) ? nf(o.vola, 2) : '—', 'تقلب يومي مقاس'],
     ['بيتا', nf(o.beta, 2), num(o.beta) ? (o.beta > 1.2 ? 'أعلى مخاطرة من السوق' : o.beta < 0.8 ? 'أهدأ من السوق' : 'قريب من السوق') : '—']
@@ -1615,7 +1828,7 @@ function viewStock(t) {
   </div>
 
   <div class="rng">
-    <div class="lbl"><span>أدنى ٥٢ أسبوع <b class="mono">${nf(o.lo52)}</b></span><span>مكانه من النطاق <b>${num(o.pos52) ? nf(o.pos52, 0) + '%' : '—'}</b></span><span>أعلى ٥٢ أسبوع <b class="mono">${nf(o.hi52)}</b></span></div>
+    <div class="lbl"><span>أدنى 52 أسبوع <b class="mono">${nf(o.lo52)}</b></span><span>مكانه من النطاق <b>${num(o.pos52) ? nf(o.pos52, 0) + '%' : '—'}</b></span><span>أعلى 52 أسبوع <b class="mono">${nf(o.hi52)}</b></span></div>
     <div class="tr"><div class="kn" style="left:${pos}%"></div></div>
     <div class="marks"><span>${bidi(nf(o.lo52))}</span><span>${bidi(nf(o.p))}</span><span>${bidi(nf(o.hi52))}</span></div>
   </div>
@@ -1636,8 +1849,8 @@ function viewStock(t) {
     <div class="stock-main">
 
   <div class="verdicts">
-    ${vcard('قصير الأجل (أيام–أسابيع)', a.short, 'مبني على فريم ١٥ دقيقة وساعة وADX وRSI قصير + زخم الأسبوع.')}
-    ${vcard('متوسط الأجل (١–٦ شهور)', a.medium, 'مبني على ٤ ساعات ويومي وأسبوعي + مكان السعر من المتوسطات.')}
+    ${vcard('قصير الأجل (أيام–أسابيع)', a.short, 'مبني على فريم 15 دقيقة وساعة وADX وRSI قصير + زخم الأسبوع.')}
+    ${vcard('متوسط الأجل (' + nb('1–6') + ' شهور)', a.medium, 'مبني على 4 ساعات ويومي وأسبوعي + مكان السعر من المتوسطات.')}
     ${vcard('طويل الأجل (سنة+)', a.long, 'مبني على القيمة والعائد على الحقوق والديون + الاتجاه الشهري.')}
   </div>
 
@@ -1646,8 +1859,10 @@ function viewStock(t) {
     <span class="count">التقييم الإجمالي: <b class="gold">${num(a.overall) ? a.overall.toFixed(0) : '—'}/100</b> — الأفق الأنسب: <b>${horizonOf(a)}</b></span>
   </div>
 
+  ${scoreWhy(o, a)}
+
   <div class="sec">
-    <div class="sechd"><h2>التقييم على كل فريم</h2><span class="hint">تقييم المؤشرات مجمّعة على كل فريم (−١ بيع قوي ← +١ شراء قوي)</span></div>
+    <div class="sechd"><h2>التقييم على كل فريم</h2><span class="hint">تقييم المؤشرات مجمّعة على كل فريم (−1 بيع قوي ← +1 شراء قوي)</span></div>
     <div class="frames">${framesH}</div>
   </div>
 
@@ -1698,7 +1913,7 @@ function viewStock(t) {
         ${stratLivermore(o)}
         ${stratStage(o)}
       </div>
-      <div class="fdis">الاستراتيجيات دي حسابات من الأرقام المتاحة في الجلسة (سعر، متوسطات، RSI، ADX، تقلب، نطاق ٥٢ أسبوع، قوائم مالية). كل واحدة نظرية معروفة مطبّقة على الأرقام، ومش توصية ولا ضمان — وقد تتفق أو تختلف، وده طبيعي.</div>
+      <div class="fdis">الاستراتيجيات دي حسابات من الأرقام المتاحة في الجلسة (سعر، متوسطات، RSI، ADX، تقلب، نطاق 52 أسبوع، قوائم مالية). كل واحدة نظرية معروفة مطبّقة على الأرقام، ومش توصية ولا ضمان — وقد تتفق أو تختلف، وده طبيعي.</div>
     </details>
   </div>
 
@@ -1720,7 +1935,7 @@ function viewStock(t) {
   <div class="sec">
     <div class="sechd"><h2>الأداء عبر الفترات</h2></div>
     <div class="stats">
-      ${[['أسبوع', o.pw], ['شهر', o.pm], ['٣ شهور', o.p3m], ['٦ شهور', o.p6m], ['من أول السنة', o.pytd], ['سنة', o.py]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls(v)}">${pct(v)}</div></div>`).join('')}
+      ${[['أسبوع', o.pw], ['شهر', o.pm], ['3 شهور', o.p3m], ['6 شهور', o.p6m], ['من أول السنة', o.pytd], ['سنة', o.py]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls(v)}">${pct(v)}</div></div>`).join('')}
     </div>
   </div>
 
@@ -1738,11 +1953,11 @@ function frameRows(o) {
 
 function stratBuffett(o, a) {
   const checks = [
-    [num(o.pe) && o.pe > 0 && o.pe <= 15, 'مكرر ربحية أقل من ١٥', num(o.pe) ? nf(o.pe, 1) : 'غير متاح'],
-    [num(o.pb) && o.pb <= 2, 'سعر قريب من قيمة الدفاتر (P/B ≤ ٢)', num(o.pb) ? nf(o.pb, 2) : 'غير متاح'],
-    [num(o.roe) && o.roe >= 15, 'عائد على الحقوق ≥ ١٥٪', num(o.roe) ? nf(o.roe, 1) + '%' : 'غير متاح'],
-    [num(o.de) && o.de <= 0.6, 'ديون منخفضة (D/E ≤ ٠٫٦)', num(o.de) ? nf(o.de, 2) : 'غير متاح'],
-    [num(o.dy) && o.dy >= 2, 'بتوزّع أرباح ≥ ٢٪', num(o.dy) ? nf(o.dy, 2) + '%' : 'غير متاح'],
+    [num(o.pe) && o.pe > 0 && o.pe <= 15, 'مكرر ربحية أقل من 15', num(o.pe) ? nf(o.pe, 1) : 'غير متاح'],
+    [num(o.pb) && o.pb <= 2, 'سعر قريب من قيمة الدفاتر (P/B ≤ 2)', num(o.pb) ? nf(o.pb, 2) : 'غير متاح'],
+    [num(o.roe) && o.roe >= 15, 'عائد على الحقوق ≥ 15%', num(o.roe) ? nf(o.roe, 1) + '%' : 'غير متاح'],
+    [num(o.de) && o.de <= 0.6, 'ديون منخفضة (D/E ≤ 0.6)', num(o.de) ? nf(o.de, 2) : 'غير متاح'],
+    [num(o.dy) && o.dy >= 2, 'بتوزّع أرباح ≥ 2%', num(o.dy) ? nf(o.dy, 2) + '%' : 'غير متاح'],
     [num(o.py) && o.py > 0, 'أداء السنة موجب (الشركة بتكبر)', pct(o.py)]
   ];
   const pass = checks.filter((c) => c[0]).length;
@@ -1751,7 +1966,7 @@ function stratBuffett(o, a) {
     <h3>طريقة بافيت <span class="pill ${vs.c}">${vs.t}</span></h3>
     <div class="sub">شركة كويسة بسعر معقول — قيّمها كإنك هتمتلكها سنين، مش هتبيعها بكرة.</div>
     <ul>${checks.map(([ok, t, v]) => `<li><span class="ic ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'}</span><div>${t} <i>(${v})</i></div></li>`).join('')}</ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">عدّى <b class="gold">${pass} من ٦</b> — تقييم القيمة ${num(a.value) ? a.value.toFixed(0) : '—'}/100</div>
+    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">عدّى <b class="gold">${pass} من 6</b> — تقييم القيمة ${num(a.value) ? a.value.toFixed(0) : '—'}/100</div>
   </div>`;
 }
 function stratGraham(o) {
@@ -1760,7 +1975,7 @@ function stratGraham(o) {
   const ok = diff > 0;
   return `<div class="strat">
     <h3>القيمة العادلة (جراهام) <span class="pill ${ok ? 'g' : 'r'}">${ok ? 'أرخص من قيمتها' : 'أغلى من قيمتها'}</span></h3>
-    <div class="sub">حساب: الجذر التربيعي لـ(٢٢٫٥ × ربح السهم × قيمة الدفتر) — رقم استرشادي للأرباح والدفاتر الحالية.</div>
+    <div class="sub">حساب: الجذر التربيعي لـ(22.5 × ربح السهم × قيمة الدفتر) — رقم استرشادي للأرباح والدفاتر الحالية.</div>
     <div class="stats" style="margin-top:0">
       <div class="stat"><div class="k">السعر الحالي</div><div class="v">${nf(o.p)}</div></div>
       <div class="stat"><div class="k">القيمة العادلة</div><div class="v gold">${nf(o.graham)}</div></div>
@@ -1774,10 +1989,10 @@ function stratTrend(o) {
   const dn = num(o.s50) && num(o.s200) && o.s50 < 0 && o.s200 < 0;
   return `<div class="strat">
     <h3>تتبّع الاتجاه <span class="pill ${up ? 'g' : dn ? 'r' : 'a'}">${up ? 'اتجاه صاعد' : dn ? 'اتجاه هابط' : 'مختلط'}</span></h3>
-    <div class="sub">الفكرة: امشي مع الترند — سعر فوق متوسط ٥٠ و٢٠٠ يوم = صاعد.</div>
+    <div class="sub">الفكرة: امشي مع الترند — سعر فوق متوسط 50 و200 يوم = صاعد.</div>
     <ul>
-      <li><span class="ic ${num(o.s50) && o.s50 > 0 ? 'ok' : 'no'}">${num(o.s50) && o.s50 > 0 ? '✓' : '✕'}</span><div>مكانه من متوسط ٥٠ يوم <i>(${pct(o.s50, 1)})</i></div></li>
-      <li><span class="ic ${num(o.s200) && o.s200 > 0 ? 'ok' : 'no'}">${num(o.s200) && o.s200 > 0 ? '✓' : '✕'}</span><div>مكانه من متوسط ٢٠٠ يوم <i>(${pct(o.s200, 1)})</i></div></li>
+      <li><span class="ic ${num(o.s50) && o.s50 > 0 ? 'ok' : 'no'}">${num(o.s50) && o.s50 > 0 ? '✓' : '✕'}</span><div>مكانه من متوسط 50 يوم <i>(${pct(o.s50, 1)})</i></div></li>
+      <li><span class="ic ${num(o.s200) && o.s200 > 0 ? 'ok' : 'no'}">${num(o.s200) && o.s200 > 0 ? '✓' : '✕'}</span><div>مكانه من متوسط 200 يوم <i>(${pct(o.s200, 1)})</i></div></li>
       <li><span class="ic ${num(o.aD) && o.aD >= 25 ? 'ok' : 'mid'}">${num(o.aD) && o.aD >= 25 ? '✓' : '●'}</span><div>قوة الاتجاه ADX <i>(${nf(o.aD, 0)}${num(o.aD) && o.aD >= 25 ? ' — قوي' : ' — ضعيف/عرضي'})</i></div></li>
     </ul>
     <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">${up ? 'شروط الاتجاه الصاعد متحققة — الدخول مع التصحيحات أفضل من المطاردة.' : dn ? 'الاتجاه هابط — الشرا هنا التقاط سكين إلا لو فيه انعكاس مؤكد.' : 'الاتجاه مش واضح — استنى إغلاق فوق/تحت المتوسطات يحدد الاتجاه.'}</div>
@@ -1788,9 +2003,9 @@ function stratMomentum(o) {
   const l = vlabel(sc);
   return `<div class="strat">
     <h3>الزخم <span class="pill ${l.c}">${l.t}</span></h3>
-    <div class="sub">الفكرة: اللي بيكسب في آخر شهر/٣ شهور غالبًا بيكمل — والعكس.</div>
+    <div class="sub">الفكرة: اللي بيكسب في آخر شهر/3 شهور غالبًا بيكمل — والعكس.</div>
     <div class="stats" style="margin-top:0">
-      ${[['أسبوع', o.pw], ['شهر', o.pm], ['٣ شهور', o.p3m], ['٦ شهور', o.p6m]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls(v)}">${pct(v)}</div></div>`).join('')}
+      ${[['أسبوع', o.pw], ['شهر', o.pm], ['3 شهور', o.p3m], ['6 شهور', o.p6m]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls(v)}">${pct(v)}</div></div>`).join('')}
     </div>
     <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">تقييم الزخم <b class="gold">${num(sc) ? sc.toFixed(0) : '—'}</b>/100</div>
   </div>`;
@@ -1803,8 +2018,8 @@ function stratReversion(o) {
     <div class="sub">الفكرة: السهم المتبهدل أوي بيرتد، واللي طار أوي بيهدى. تُستخدم مع الدعم والمقاومة، مش لوحدها.</div>
     <ul>
       <li><span class="ic ${num(r) && r <= 30 ? 'ok' : 'mid'}">●</span><div>RSI يومي <i>(${nf(r, 0)})</i> — ${state}</div></li>
-      <li><span class="ic ${num(o.pos52) && o.pos52 <= 20 ? 'ok' : 'mid'}">●</span><div>مكانه من نطاق ٥٢ أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : '—'})</i></div></li>
-      <li><span class="ic ${num(o.s200) && o.s200 < -10 ? 'ok' : 'mid'}">●</span><div>بعده عن متوسط ٢٠٠ يوم <i>(${pct(o.s200, 1)})</i></div></li>
+      <li><span class="ic ${num(o.pos52) && o.pos52 <= 20 ? 'ok' : 'mid'}">●</span><div>مكانه من نطاق 52 أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : '—'})</i></div></li>
+      <li><span class="ic ${num(o.s200) && o.s200 < -10 ? 'ok' : 'mid'}">●</span><div>بعده عن متوسط 200 يوم <i>(${pct(o.s200, 1)})</i></div></li>
     </ul>
     <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">${num(r) && r <= 30 ? 'في منطقة يبان فيها الارتداد، بس استنى شمعة تأكيد قبل الدخول.' : 'مفيش إفراط واضح في البيع أو الشرا يميّز الاستراتيجية دي دلوقتي.'}</div>
   </div>`;
@@ -1844,15 +2059,15 @@ function stratPNF(o) {
   const pctBox = clamp((at / cols) * 100, 0, 100);
   return `<div class="strat">
     <h3>شارت الصناديق PNF <span class="pill ${up === true ? 'g' : up === false ? 'r' : 'n'}">${up === true ? 'عمود X صاعد' : up === false ? 'عمود O هابط' : 'مش واضح'}</span></h3>
-    <div class="sub">الفكرة: بنشيل عامل الوقت وبنقيس الحركة بصناديق. هنا الصندوق = متوسط الحركة اليومية (ATR)، فبنقيس السهم فين جوه نطاق ٥٢ أسبوع.</div>
+    <div class="sub">الفكرة: بنشيل عامل الوقت وبنقيس الحركة بصناديق. هنا الصندوق = متوسط الحركة اليومية (ATR)، فبنقيس السهم فين جوه نطاق 52 أسبوع.</div>
     <div class="pnf"><div class="pnftrack"><i style="inset-inline-start:${pctBox}%"></i></div>
-      <div class="pnflbl"><span>أدنى ٥٢ أسبوع</span><span>أعلى ٥٢ أسبوع</span></div></div>
+      <div class="pnflbl"><span>أدنى 52 أسبوع</span><span>أعلى 52 أسبوع</span></div></div>
     <ul>
       <li><span class="ic mid">●</span><div>حجم الصندوق <i>(${bidi(nf(box, 2) + ' ج.م')} ≈ ${bidi(nf((box / o.p) * 100, 1) + '%')} من السعر)</i></div></li>
       <li><span class="ic mid">●</span><div>السهم في الصندوق <i>(${bidi(at + ' من ' + cols)})</i></div></li>
       <li><span class="ic ${up === true ? 'ok' : up === false ? 'no' : 'mid'}">${up === true ? '✓' : up === false ? '✕' : '●'}</span><div>العمود الحالي <i>(${col} — ${up === true ? 'صعود' : up === false ? 'هبوط' : 'انتقال'})</i></div></li>
     </ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">ده PNF مبسّط من الأرقام المتاحة (مفيش عندنا سلسلة أسعار يومية كاملة): الإشارة تتأكد لو السعر كسر أعلى ٥٢ أسبوع بصندوقين فوق القمة، أو كسر القاع بصندوقين تحته.</div>
+    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">ده PNF مبسّط من الأرقام المتاحة (مفيش عندنا سلسلة أسعار يومية كاملة): الإشارة تتأكد لو السعر كسر أعلى 52 أسبوع بصندوقين فوق القمة، أو كسر القاع بصندوقين تحته.</div>
   </div>`;
 }
 
@@ -1864,8 +2079,8 @@ function stratDow(o) {
   const pill = up && confirmed ? 'اتجاه صاعد مؤكد' : dn && confirmed ? 'اتجاه هابط مؤكد' : up ? 'صاعد غير مؤكد' : dn ? 'هابط غير مؤكد' : 'بلا اتجاه';
   return stratShell('نظرية داو', pill, up && confirmed ? 'g' : dn && confirmed ? 'r' : 'a',
     'نظرية داو: الاتجاه بيتأكد لما المتوسطات والزخم يتحركوا في نفس الاتجاه، والاتجاه الكبير هو اللي يحكم.',
-    [[up ? 1 : dn ? 0 : 2, `السعر فوق متوسط ٥٠ يوم <i>(${pct(s50, 1)})</i>`],
-     [num(s200) && s200 > 0 ? 1 : num(s200) ? 0 : 2, `السعر فوق متوسط ٢٠٠ يوم <i>(${pct(s200, 1)})</i>`],
+    [[up ? 1 : dn ? 0 : 2, `السعر فوق متوسط 50 يوم <i>(${pct(s50, 1)})</i>`],
+     [num(s200) && s200 > 0 ? 1 : num(s200) ? 0 : 2, `السعر فوق متوسط 200 يوم <i>(${pct(s200, 1)})</i>`],
      [confirmed ? 1 : 2, `قوة الاتجاه ADX يومي <i>(${nf(adx, 0)})</i>`]],
     up && confirmed ? 'الاتجاه الصاعد متأكد على الفريمين — داو بيقول امشي معاه لحد ما يعكس.' : dn && confirmed ? 'الاتجاه الهابط متأكد — داو بيحذّر من الشراء ضده.' : 'الإشارات مش متأكدة على الفريمين، وده وقت الانتظار مش الدخول.');
 }
@@ -1876,7 +2091,7 @@ function stratONEil(o, a) {
   const checks = [
     [num(o.roe) && o.roe >= 15, `C — نمو الأرباح الحالي: عائد حقوق <i>(${num(o.roe) ? nf(o.roe, 1) + '%' : 'غير متاح'})</i>`],
     [num(o.py) && o.py > 0, `A — نمو سنوي: أداء السنة <i>(${pct(o.py)})</i>`],
-    [num(o.pos52) && o.pos52 >= 70, `N — قريب من قمة جديدة <i>(${num(o.pos52) ? nf(o.pos52, 0) + '% من نطاق ٥٢ أسبوع' : 'غير متاح'})</i>`],
+    [num(o.pos52) && o.pos52 >= 70, `N — قريب من قمة جديدة <i>(${num(o.pos52) ? nf(o.pos52, 0) + '% من نطاق 52 أسبوع' : 'غير متاح'})</i>`],
     [volExp != null && volExp >= 1, `S — طلب على السهم: الحجم مقابل متوسطه <i>(${volExp == null ? 'غير متاح' : nf(volExp, 2) + '×'})</i>`],
     [!!sec && sec.avgch > 0, `L — قائد في قطاعه <i>(${sec ? esc(sec.ar) + ' ' + pct(sec.avgch) : 'غير متاح'})</i>`],
     [num(o.mc) && o.mc >= 5, `I — حجم الشركة ومؤسسات <i>(${num(o.mc) ? nf(o.mc, 1) + ' مليار' : 'غير متاح'})</i>`],
@@ -1901,7 +2116,7 @@ function stratWyckoff(o) {
   }
   return stratShell('وايكوف — مراحل السوق', phase, cls,
     'وايكوف بيقسّم السوق لتجميع وصعود وتوزيع وهبوط، وبيقرأ الطلب والعرض من الحجم والزخم.',
-    [[num(pos) ? 2 : 0, `مكانه من نطاق ٥٢ أسبوع <i>(${num(pos) ? nf(pos, 0) + '%' : 'غير متاح'})</i>`],
+    [[num(pos) ? 2 : 0, `مكانه من نطاق 52 أسبوع <i>(${num(pos) ? nf(pos, 0) + '%' : 'غير متاح'})</i>`],
      [num(rsi) ? 2 : 0, `RSI يومي <i>(${nf(rsi, 0)})</i>`],
      [volR == null ? 0 : volR >= 1.2 ? 1 : 2, `الحجم مقابل متوسطه <i>(${volR == null ? 'غير متاح' : nf(volR, 2) + '×'})</i>`]],
     txt);
@@ -1914,9 +2129,9 @@ function stratDarvas(o) {
   const ok = near != null && near >= 85 && tight === true;
   return stratShell('صندوق دارفاس', ok ? 'قريب من كسر صندوق' : near != null && near < 50 ? 'لسه بعيد' : 'مراقبة', ok ? 'g' : near != null && near < 50 ? 'r' : 'a',
     'دارفاس: السهم بيرتاح في صندوق ضيق، ولما يكسره لفوق بيبدأ حركة كبيرة. المفتاح: قرب من القمة + حركة هادية.',
-    [[near != null ? (near >= 85 ? 1 : near >= 60 ? 2 : 0) : 0, `قرب السعر من أعلى ٥٢ أسبوع <i>(${near == null ? 'غير متاح' : nf(near, 0) + '%'})</i>`],
+    [[near != null ? (near >= 85 ? 1 : near >= 60 ? 2 : 0) : 0, `قرب السعر من أعلى 52 أسبوع <i>(${near == null ? 'غير متاح' : nf(near, 0) + '%'})</i>`],
      [tight === true ? 1 : tight === false ? 0 : 2, `حركة يومية ضيقة (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i>`],
-     [num(boxHi) ? 2 : 0, `سقف الصندوق (أعلى ٥٢ أسبوع) <i>(${num(boxHi) ? nf(boxHi) + ' ج.م' : 'غير متاح'})</i>`]],
+     [num(boxHi) ? 2 : 0, `سقف الصندوق (أعلى 52 أسبوع) <i>(${num(boxHi) ? nf(boxHi) + ' ج.م' : 'غير متاح'})</i>`]],
     ok ? 'السهم في وضع صندوق دارفاس — راقب إغلاق واضح فوق سقف الصندوق مع حجم.' : 'الشروط مش مكتملة — يا إما بعيد عن القمة، يا إما حركته واسعة مش صندوق هادي.');
 }
 
@@ -1924,21 +2139,21 @@ function stratTurtle(o) {
   const hi = num(o.hi52) ? o.hi52 : null, lo = num(o.lo52) ? o.lo52 : null;
   const brk = hi && o.p >= hi * 0.97;
   const stop = num(o.atr) ? o.p - 2 * o.atr : null;
-  return stratShell('السلاحف (Donchian)', brk ? 'قريب من اختراق ٥٢ أسبوع' : 'مفيش اختراق', brk ? 'g' : 'n',
+  return stratShell('السلاحف (Donchian)', brk ? 'قريب من اختراق 52 أسبوع' : 'مفيش اختراق', brk ? 'g' : 'n',
     'استراتيجية السلاحف: اشتري اختراق أعلى قاع/قمة فترة، وحدد الخروج بمسافة من التقلب (ATR) مش بإحساسك.',
-    [[brk ? 1 : 0, `السعر مقابل أعلى ٥٢ أسبوع <i>(${hi ? pct((o.p / hi - 1) * 100, 1) : 'غير متاح'})</i>`],
-     [2, `مسافة الخروج ٢×ATR <i>(${stop ? bidi(nf(stop) + ' ج.م') : 'غير متاح'})</i>`],
+    [[brk ? 1 : 0, `السعر مقابل أعلى 52 أسبوع <i>(${hi ? pct((o.p / hi - 1) * 100, 1) : 'غير متاح'})</i>`],
+     [2, `مسافة الخروج 2×ATR <i>(${stop ? bidi(nf(stop) + ' ج.م') : 'غير متاح'})</i>`],
      [num(o.atrp) && o.atrp <= 4 ? 1 : 2, `التقلب اليومي <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i>`]],
-    brk ? `اختراق قريب — لو دخلت، الخروج المنطقي عند ${stop ? bidi(nf(stop) + ' ج.م') : 'مستوى ٢×ATR تحت السعر'}.` : 'مفيش اختراق دلوقتي — السلاحف كانوا بيستنوا الاختراق مش يتوقعوه.');
+    brk ? `اختراق قريب — لو دخلت، الخروج المنطقي عند ${stop ? bidi(nf(stop) + ' ج.م') : 'مستوى 2×ATR تحت السعر'}.` : 'مفيش اختراق دلوقتي — السلاحف كانوا بيستنوا الاختراق مش يتوقعوه.');
 }
 
 function stratMinervini(o) {
   const s50 = o.s50, s200 = o.s200;
   const c = [
-    [num(s50) && s50 > 0, `السعر فوق متوسط ٥٠ يوم <i>(${pct(s50, 1)})</i>`],
-    [num(s200) && s200 > 0, `السعر فوق متوسط ٢٠٠ يوم <i>(${pct(s200, 1)})</i>`],
-    [num(s50) && num(s200) && s50 > s200, `متوسط ٥٠ فوق ٢٠٠ (ترتيب صحيح) <i>(${num(s50) && num(s200) ? bidi(nf(s50 - s200, 1) + ' نقطة') : 'غير متاح'})</i>`],
-    [num(o.pos52) && o.pos52 >= 75, `فوق ٧٥٪ من نطاق ٥٢ أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : 'غير متاح'})</i>`],
+    [num(s50) && s50 > 0, `السعر فوق متوسط 50 يوم <i>(${pct(s50, 1)})</i>`],
+    [num(s200) && s200 > 0, `السعر فوق متوسط 200 يوم <i>(${pct(s200, 1)})</i>`],
+    [num(s50) && num(s200) && s50 > s200, `متوسط 50 فوق 200 (ترتيب صحيح) <i>(${num(s50) && num(s200) ? bidi(nf(s50 - s200, 1) + ' نقطة') : 'غير متاح'})</i>`],
+    [num(o.pos52) && o.pos52 >= 75, `فوق 75% من نطاق 52 أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : 'غير متاح'})</i>`],
     [num(o.hi52) && num(o.lo52) && o.hi52 / o.lo52 >= 1.3, `السهم طالع من قاعه (النطاق اتوسّع) <i>(${num(o.hi52) && num(o.lo52) ? bidi(nf(o.hi52 / o.lo52, 2) + '×') : 'غير متاح'})</i>`]
   ];
   const pass = c.filter((x) => x[0]).length;
@@ -1953,8 +2168,8 @@ function stratLivermore(o) {
   const ok = num(o.pos52) && o.pos52 >= 80 && num(s200) && s200 > 0;
   return stratShell('ليفرمور — نقاط الدخول', ok ? 'قرب نقطة دخول' : 'مفيش نقطة', ok ? 'g' : 'n',
     'ليفرمور: مفيش حاجة جديدة تحت الشمس — اشتري عند اختراق قمة مؤكدة، واقفل بسرعة لو السهم خالفك.',
-    [[num(o.pos52) && o.pos52 >= 80 ? 1 : 0, `قريب من قمة ٥٢ أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : 'غير متاح'})</i>`],
-     [num(s200) && s200 > 0 ? 1 : 0, `الاتجاه الكبير فوق ٢٠٠ يوم <i>(${pct(s200, 1)})</i>`],
+    [[num(o.pos52) && o.pos52 >= 80 ? 1 : 0, `قريب من قمة 52 أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : 'غير متاح'})</i>`],
+     [num(s200) && s200 > 0 ? 1 : 0, `الاتجاه الكبير فوق 200 يوم <i>(${pct(s200, 1)})</i>`],
      [num(rsi) && rsi < 75 ? 1 : num(rsi) ? 0 : 2, `مش متشبع لدرجة تمنع الدخول <i>(RSI ${nf(rsi, 0)})</i>`]],
     ok ? 'السهم في منطقة اختراق — ليفرمور كان بيشتري القوة مش يشتري الضعف.' : 'مفيش اختراق مؤكد — الصبر جزء من الاستراتيجية.');
 }
@@ -1963,16 +2178,16 @@ function stratStage(o) {
   const s200 = o.s200, s50 = o.s50;
   let stage = 'غير محدد', cls = 'n', txt = 'محتاج متوسطات كفاية.';
   if (num(s200)) {
-    if (s200 > 3 && num(s50) && s50 > 0) { stage = 'المرحلة ٢ — صعود'; cls = 'g'; txt = 'السعر فوق ٢٠٠ يوم وصاعد — المرحلة اللي واينشتاين بيفضّل الشراء فيها.'; }
-    else if (s200 > 3) { stage = 'المرحلة ٢ (بداية)'; cls = 'g'; txt = 'فوق ٢٠٠ يوم بس المئة القصيرة لسه — بداية تحسّن.'; }
-    else if (Math.abs(s200) <= 3) { stage = 'المرحلة ١ — تجميع'; cls = 'a'; txt = 'حول متوسط ٢٠٠ يوم — سوق عرضي، استنى خروج واضح لفوق.'; }
-    else if (s200 < -3 && num(s50) && s50 < 0) { stage = 'المرحلة ٤ — هبوط'; cls = 'r'; txt = 'تحت ٢٠٠ يوم وهابط — واينشتاين بيقول ابعد.'; }
-    else { stage = 'المرحلة ٣ — توزيع'; cls = 'a'; txt = 'فوق المتوسط بس القوة بتخفت — احتمال توزيع.'; }
+    if (s200 > 3 && num(s50) && s50 > 0) { stage = 'المرحلة 2 — صعود'; cls = 'g'; txt = 'السعر فوق 200 يوم وصاعد — المرحلة اللي واينشتاين بيفضّل الشراء فيها.'; }
+    else if (s200 > 3) { stage = 'المرحلة 2 (بداية)'; cls = 'g'; txt = 'فوق 200 يوم بس المئة القصيرة لسه — بداية تحسّن.'; }
+    else if (Math.abs(s200) <= 3) { stage = 'المرحلة 1 — تجميع'; cls = 'a'; txt = 'حول متوسط 200 يوم — سوق عرضي، استنى خروج واضح لفوق.'; }
+    else if (s200 < -3 && num(s50) && s50 < 0) { stage = 'المرحلة 4 — هبوط'; cls = 'r'; txt = 'تحت 200 يوم وهابط — واينشتاين بيقول ابعد.'; }
+    else { stage = 'المرحلة 3 — توزيع'; cls = 'a'; txt = 'فوق المتوسط بس القوة بتخفت — احتمال توزيع.'; }
   }
   return stratShell('تحليل المراحل (واينشتاين)', stage, cls,
-    'واينشتاين قسّم السهم لـ٤ مراحل: تجميع، صعود، توزيع، هبوط — والشراء في المرحلة ٢ بس.',
-    [[num(s200) ? 2 : 0, `بعده عن متوسط ٢٠٠ يوم <i>(${pct(s200, 1)})</i>`],
-     [num(s50) ? 2 : 0, `بعده عن متوسط ٥٠ يوم <i>(${pct(s50, 1)})</i>`],
+    'واينشتاين قسّم السهم لـ4 مراحل: تجميع، صعود، توزيع، هبوط — والشراء في المرحلة 2 بس.',
+    [[num(s200) ? 2 : 0, `بعده عن متوسط 200 يوم <i>(${pct(s200, 1)})</i>`],
+     [num(s50) ? 2 : 0, `بعده عن متوسط 50 يوم <i>(${pct(s50, 1)})</i>`],
      [num(o.aD) ? 2 : 0, `قوة الاتجاه ADX <i>(${nf(o.aD, 0)})</i>`]],
     txt);
 }
@@ -1990,30 +2205,6 @@ function viewWatch() {
   return `<div class="sec" style="margin-top:20px">
     <div class="sechd"><h1>قائمتي</h1><span class="hint">محفوظة على جهازك — من غير تسجيل</span></div>
     ${list.length ? rowsTable(sortList(list)) : `<div class="card empty">لسه مفيش أسهم. افتح أي سهم واضغط <b class="gold">☆ ضيف لقائمتي</b>.</div>`}
-  </div>`;
-}
-function viewGuide() {
-  const items = [
-    ['التقييم من ١٠٠', 'كل سهم بياخد درجة من ٠ لـ١٠٠ على ٣ آجال + درجة قيمة. فوق ٧٢ = شراء قوي، ٦٠–٧٢ شراء، ٤٨–٦٠ مراقبة، أقل من ٣٦ تجنّب. الدرجة تجميع لعدد مؤشرات مش رقم سحري.'],
-    ['الأفق الأنسب', 'بنقارن درجة القصير والمتوسط والطويل ونقولك السهم مناسب لأي نوع مستثمر. سهم تقييمه عالي في الطويل بس ضعيف في القصير = مش للمضاربة.'],
-    ['RSI', 'مؤشر من ٠ لـ١٠٠: فوق ٧٠ = تشبع شرائي (السهم اتصعد كتير، احتمال تصحيح)، تحت ٣٠ = تشبع بيعي (اتنزل كتير، احتمال ارتداد). بين ٤٠ و٦٠ = منطقة متوازنة.'],
-    ['ADX', 'بيقيس قوة الاتجاه مش اتجاهه: فوق ٢٥ = فيه ترند حقيقي، تحت ١٥ = السهم بيتحرك عرضي والاستراتيجيات بتتكسر فيه.'],
-    ['المتوسطات (٥٠ / ٢٠٠ يوم)', 'سعر فوق المتوسط = اتجاه صاعد. فوق ٥٠ وتحت ٢٠٠ = تعافي مؤقت جوه اتجاه هابط.'],
-    ['الفريمات', '١٥ دقيقة وساعة للمضاربة السريعة، ٤ ساعات ويومي للمتوسط، أسبوعي وشهري للاستثمار. لازم تشوف الفريم الكبير الأول قبل الصغير.'],
-    ['مكرر الربحية P/E', 'بتدفع كام مقابل كل جنيه أرباح. ٦ يعني بتشتري جنيه الأرباح بـ٦ جنيه — رخيص. فوق ٢٥ محتاج نمو قوي يبرره.'],
-    ['مكرر الدفترية P/B', 'السعر مقابل قيمة أصول الشركة الدفترية. أقل من ١ يعني السوق بيقيّم الشركة بأقل من دفاترها.'],
-    ['ROE و ROA', 'ROE = أرباح ÷ حقوق المساهمين: فوق ١٥٪ إدارة كويسة. ROA = أرباح ÷ كل الأصول.'],
-    ['جراهام', 'قيمة عادلة استرشادية = جذر (٢٢٫٥ × ربح السهم × قيمة الدفتر). السعر أقل منها = هامش أمان. مش دقيقة للبنوك والشركات اللي بتخسر.'],
-    ['طريقة بافيت', '٦ شروط: مكرر ربحية معقول، سعر قريب من الدفاتر، عائد حقوق قوي، ديون قليلة، توزيعات، وأداء إيجابي. عدّى ٤+ = شركة تستاهل تدقيق أعمق.'],
-    ['السيولة', 'قيمة التداول اليومية بالمليون جنيه. تحت ٢ مليون = الخروج صعب والسعر بيتنطط بأي أمر.'],
-    ['الزخم مقابل الارتداد', 'الزخم يمشي مع اللي بيكسب، الارتداد يصطاد اللي اتنزل زيادة. الاتنين ينفعوا بس في ظروف مختلفة — ومش لازم يتفقوا.'],
-    ['توقعات السهم', 'لكل سهم توقع على ٣ آجال: النطاق اللي السعر بيتحرك فيه باحتمال ٦٨٪، والحركة المتوقعة بالنسبة المئوية، واحتمال الصعود. الحساب من تقلب السهم نفسه (ATR والتقلب اليومي) × جذر عدد الجلسات، والاتجاه مزحزح بتقييم الفريم. الثقة بتعلى لما يكون فيه اتجاه قوي (ADX فوق ٢٥) وسيولة كويسة. دي احتمالات مش وعود — أي سهم ممكن يعكس في أي لحظة.'],
-    ['التنبيهات', 'تقدر تنبّه على السعر أو على التقييم: «يطلع فوق» أو «ينزل تحت» رقم معين. التنبيهات بتتفحص لما تفتح الصفحة أو تحدّثها، لأن الموقع ملفات ثابتة ومفيش سيرفر بيبعت إشعارات في الخلفية.'],
-    ['الأسعار متأخرة', 'البيانات من البورصة المصرية متأخرة حوالي ١٥ دقيقة وبتتعرض على آخر جلسة مكتملة. الشارت جوه صفحة السهم حقيقي وحي من TradingView بكل الفريمات.']
-  ];
-  return `<div class="sec" style="margin-top:20px">
-    <div class="sechd"><h1>إزاي تقرا الصفحة</h1><span class="hint">كل رقم في سطر واحد بلغة بسيطة</span></div>
-    <div class="guide">${items.map(([t, p]) => `<div class="gitem"><h3>${t}</h3><p>${p}</p></div>`).join('')}</div>
   </div>`;
 }
 
@@ -2084,14 +2275,14 @@ function alertsBox(o) {
     <div class="ctrl" style="margin:11px 0 0">
       <select id="ak">
         <option value="price">السعر (ج.م)</option>
-        <option value="score">التقييم (٠–١٠٠)</option>
+        <option value="score">التقييم (${nb('0–100')})</option>
         <option value="ch">التغير اليومي (%)</option>
       </select>
       <select id="ad"><option value="above">يطلع فوق</option><option value="below">ينزل تحت</option></select>
       <input class="inp" id="av" type="number" step="0.01" inputmode="decimal" placeholder="القيمة" style="max-width:120px">
       <button class="btn" id="aadd">ضيف تنبيه</button>
     </div>
-    ${rows ? `<div class="alist">${rows}</div>` : `<div class="muted" style="margin-top:4px">مفيش تنبيهات على السهم ده. مثال: السعر يطلع فوق ${nf(o.p * 1.05)} (٥٪ فوق السعر الحالي).</div>`}
+    ${rows ? `<div class="alist">${rows}</div>` : `<div class="muted" style="margin-top:4px">مفيش تنبيهات على السهم ده. مثال: السعر يطلع فوق ${nf(o.p * 1.05)} (5% فوق السعر الحالي).</div>`}
   </div>`;
 }
 
@@ -2204,25 +2395,25 @@ function viewGold() {
   const above = P > entryHi;
 
   const sig = [
-    [P > st.ma20, 'فوق متوسط ٢٠ يوم', `السعر ${nf(P, 0)} والمتوسط ${nf(st.ma20, 0)}`],
-    [P > st.ma50, 'فوق متوسط ٥٠ يوم', `المتوسط ${nf(st.ma50, 0)}`],
-    [P > st.ma200, 'فوق متوسط ٢٠٠ يوم', `المتوسط ${nf(st.ma200, 0)}`],
-    [st.rsi14 != null && st.rsi14 <= 30, 'RSI أقل من ٣٠ (تشبع بيعي)', `RSI ${bidi(st.rsi14)} على الإغلاق اليومي`],
-    [G.vr < 0.8, 'التقلب بيتقلّص', `تقلب ٢٠ يوم ${bidi(st.vol20)}٪ مقابل ${bidi(st.vol60)}٪ على ٦٠ يوم`],
-    [num(dr.premium) && dr.premium > 2, 'علاوة محلية فوق ٢٪', num(dr.premium) ? `العلاوة ${bidi(nf(dr.premium, 2))}٪ فوق سعر المستورد` : 'مش محسوبة'],
-    [st.pos252 != null && st.pos252 <= 20, 'قريب من قاع السنة', `مكانه ${bidi(st.pos252)}٪ من نطاق ٥٢ أسبوع`]
+    [P > st.ma20, 'فوق متوسط 20 يوم', `السعر ${nf(P, 0)} والمتوسط ${nf(st.ma20, 0)}`],
+    [P > st.ma50, 'فوق متوسط 50 يوم', `المتوسط ${nf(st.ma50, 0)}`],
+    [P > st.ma200, 'فوق متوسط 200 يوم', `المتوسط ${nf(st.ma200, 0)}`],
+    [st.rsi14 != null && st.rsi14 <= 30, 'RSI أقل من 30 (تشبع بيعي)', `RSI ${bidi(st.rsi14)} على الإغلاق اليومي`],
+    [G.vr < 0.8, 'التقلب بيتقلّص', `تقلب 20 يوم ${bidi(st.vol20)}% مقابل ${bidi(st.vol60)}% على 60 يوم`],
+    [num(dr.premium) && dr.premium > 2, 'علاوة محلية فوق 2%', num(dr.premium) ? `العلاوة ${bidi(nf(dr.premium, 2))}% فوق سعر المستورد` : 'مش محسوبة'],
+    [st.pos252 != null && st.pos252 <= 20, 'قريب من قاع السنة', `مكانه ${bidi(st.pos252)}% من نطاق 52 أسبوع`]
   ];
   const live = sig.filter((x) => x[0]).length;
 
   const why = G.score >= 60
     ? 'الاتجاه والمتوسطات مع بعض — الإشارات متفقة'
     : G.trend === 0
-      ? `السعر تحت المتوسطات التلاتة (٢٠/٥٠/٢٠٠) — الاتجاه العام هابط، والتقييم عالي بس من التشبع البيعي مش من قوة`
+      ? `السعر تحت المتوسطات التلاتة (20/50/200) — الاتجاه العام هابط، والتقييم عالي بس من التشبع البيعي مش من قوة`
       : `السعر فوق ${bidi(G.trend)} من ${bidi(3)} متوسطات — الإشارة مش مكتملة`;
 
   const fcCard = (nm, f) => `<div class="kpi">
-      <div class="k">${nm}</div>
-      <div class="v ${f.up >= 50 ? 'up' : 'dn'}">${bidi(f.up)}<small>٪ صعود</small></div>
+      <div class="k">${esc(latn(nm))}</div>
+      <div class="v ${f.up >= 50 ? 'up' : 'dn'}">${bidi(f.up)}<small>% صعود</small></div>
       <div class="s">النطاق التاريخي ${pct(f.p10, 1)} إلى ${pct(f.p90, 1)}</div>
       <div class="s muted">من ${bidi(f.n)} نافذة في التاريخ</div>
     </div>`;
@@ -2236,13 +2427,14 @@ function viewGold() {
   };
 
   return `<div class="sec" style="margin-top:20px">
-    <div class="sechd"><h1>الذهب في مصر</h1><span class="hint">عيار ٢١ بدون مصنعية — ${esc(g.src || 'جراماتي')}</span></div>
+    <div class="sechd"><h1>الذهب في مصر</h1><span class="hint">عيار 21 بدون مصنعية — ${esc(g.src || 'جراماتي')}</span></div>
 
     <div class="ghero">
-      <div class="gk">عيار ٢١ — سعر الشراء من المحل (ج.م/جرام)</div>
+      <div class="gk">عيار 21 — سعر الشراء من المحل (ج.م/جرام)</div>
       <div class="gbig"><span id="gp">${nf(P, 0)}</span><span class="gch ${cls(chPct)}" id="gc">${chPct == null ? '' : pct(chPct, 2)}</span></div>
       <div class="gmeta"><span id="gl">آخر تحديث ${esc(g.asof ? new Date(g.asof).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }) : '—')} بتوقيت القاهرة</span>
         <span class="dot" id="gdot"></span><span id="gst">${g.live ? 'متصل بمصدر السعر' : 'السعر من آخر بناء للبيانات'}</span></div>
+      <div class="gerr" id="gerr" hidden></div>
       <div class="gmeta muted">جلسة اليوم: ${num(sess.low) && num(sess.high) ? rng(sess.low, sess.high, 0) : '—'}${num(sess.open) ? ' · الافتتاح ' + nf(sess.open, 0) : ''}</div>
         </div>
 
@@ -2250,16 +2442,16 @@ function viewGold() {
       <aside class="stock-side">
         <div class="dcard">
           <div class="dk">توقيت الدخول — ذهب</div>
-          <div class="dv" style="color:${col}">${bidi(G.score)}<small>/100</small></div>
+          <div class="dv" style="color:${col}">${bidi(nf(G.score, 0) + '/100')}</div>
           <div class="dl"><span class="pill ${lbl.c}">${lbl.t}</span>
             <span class="dnote">${bidi(live)} من ${bidi(sig.length)} إشارات شغالة</span></div>
           <div class="dwhy2">${why}</div>
           <div class="track" style="margin-top:9px"><i style="width:${G.score}%;background:${col}"></i></div>
           <ul class="dwhy">
-            <li class="${G.trend === 3 ? 'pos' : G.trend === 0 ? 'neg' : 'neu'}"><span class="ic">${G.trend === 3 ? '▲' : G.trend === 0 ? '▼' : '●'}</span><div>الاتجاه: ${bidi(G.trend)} من ${bidi(3)} متوسطات تحته <i>(وزن ٣٥٪)</i></div></li>
-            <li class="${G.rSc >= 70 ? 'pos' : G.rSc <= 40 ? 'neg' : 'neu'}"><span class="ic">●</span><div>التشبع: RSI ${bidi(st.rsi14 == null ? '—' : st.rsi14)} <i>(وزن ٣٠٪)</i></div></li>
-            <li class="${G.pSc >= 70 ? 'pos' : G.pSc <= 40 ? 'neg' : 'neu'}"><span class="ic">●</span><div>مكانه في نطاق السنة: ${bidi(st.pos252 == null ? '—' : st.pos252)}٪ <i>(وزن ٢٠٪)</i></div></li>
-            <li class="${G.vSc >= 70 ? 'pos' : G.vSc <= 40 ? 'neg' : 'neu'}"><span class="ic">●</span><div>التقلب: ${bidi(nf(G.vr, 2))}× معدل ٦٠ يوم <i>(وزن ١٥٪)</i></div></li>
+            <li class="${G.trend === 3 ? 'pos' : G.trend === 0 ? 'neg' : 'neu'}"><span class="ic">${G.trend === 3 ? '▲' : G.trend === 0 ? '▼' : '●'}</span><div>الاتجاه: ${bidi(G.trend)} من ${bidi(3)} متوسطات تحته <i>(وزن 35%)</i></div></li>
+            <li class="${G.rSc >= 70 ? 'pos' : G.rSc <= 40 ? 'neg' : 'neu'}"><span class="ic">●</span><div>التشبع: RSI ${bidi(st.rsi14 == null ? '—' : st.rsi14)} <i>(وزن 30%)</i></div></li>
+            <li class="${G.pSc >= 70 ? 'pos' : G.pSc <= 40 ? 'neg' : 'neu'}"><span class="ic">●</span><div>مكانه في نطاق السنة: ${bidi(st.pos252 == null ? '—' : st.pos252)}% <i>(وزن 20%)</i></div></li>
+            <li class="${G.vSc >= 70 ? 'pos' : G.vSc <= 40 ? 'neg' : 'neu'}"><span class="ic">●</span><div>التقلب: ${bidi(nf(G.vr, 2))}× معدل 60 يوم <i>(وزن 15%)</i></div></li>
           </ul>
         </div>
 
@@ -2271,11 +2463,11 @@ function viewGold() {
         <div class="dcard">
           <div class="dk">المستويات</div>
           <div class="lvl"><span>منطقة الدخول</span><b>${rng(entryLo, entryHi, 0)}</b></div>
-          <div class="lvl sub"><span>الأساس</span><b>قاع ٥٢ أسبوع ${bidi(nf(sup, 0))} <i>+ ١٫٢٪</i></b></div>
+          <div class="lvl sub"><span>الأساس</span><b>قاع 52 أسبوع ${bidi(nf(sup, 0))} <i>+ 1.2%</i></b></div>
           <div class="lvl"><span>إلغاء السيناريو</span><b class="dn">${bidi(nf(stop, 0))}</b></div>
-          <div class="lvl sub"><span>الأساس</span><b>قاع السنة − ٢× متوسط الحركة (${bidi(nf(st.atr20, 2))}٪)</b></div>
-          <div class="lvl"><span>الهدف الأول</span><b class="up">${bidi(nf(t1, 0))} <i>متوسط ٢٠ يوم</i></b></div>
-          <div class="lvl"><span>الهدف الثاني</span><b class="up">${bidi(nf(t2, 0))} <i>متوسط ٥٠ يوم</i></b></div>
+          <div class="lvl sub"><span>الأساس</span><b>قاع السنة − 2× متوسط الحركة (${bidi(nf(st.atr20, 2))}%)</b></div>
+          <div class="lvl"><span>الهدف الأول</span><b class="up">${bidi(nf(t1, 0))} <i>متوسط 20 يوم</i></b></div>
+          <div class="lvl"><span>الهدف الثاني</span><b class="up">${bidi(nf(t2, 0))} <i>متوسط 50 يوم</i></b></div>
           <div class="lvl rr"><span>العائد/المخاطرة من المنطقة</span><b>${num(rrZone) ? bidi('1 : ' + nf(rrZone, 2)) : '—'}</b></div>
           <div class="lvl sub"><span>من السعر الحالي</span><b>${num(rrNow) ? bidi('1 : ' + nf(rrNow, 2)) : '—'}</b></div>
           ${above ? `<div class="lvl sub"><span>ملاحظة</span><b>السعر فوق منطقة الدخول — الدخول من هنا عائده/مخاطرته أضعف، والمستوى بيبان لما يرجع للقاع</b></div>` : ''}
@@ -2286,16 +2478,16 @@ function viewGold() {
           <ul class="dwhy">
             <li class="pos"><span class="ic">▲</span><div><b>إغلاق فوق ${bidi(nf(st.ma20, 0))}:</b> أول علامة إن الاتجاه الهابط بيتكسر — ساعتها التقييم يتغيّر لأعلى</div></li>
             <li class="neg"><span class="ic">▼</span><div><b>كسر ${bidi(nf(sup, 0))} وقفل تحته:</b> السيناريو الصاعد يتلغي، والمستوى اللي بعده قاع السنة السابق</div></li>
-            <li class="neu"><span class="ic">●</span><div><b>علاوة محلية فوق ٥٪:</b> الطلب المحلي بيسبق سعر المستورد — بيقلل جاذبية الشراء حتى لو الأونصة هادية</div></li>
+            <li class="neu"><span class="ic">●</span><div><b>علاوة محلية فوق 5%:</b> الطلب المحلي بيسبق سعر المستورد — بيقلل جاذبية الشراء حتى لو الأونصة هادية</div></li>
           </ul>
         </div>
       </aside>
 
       <div class="stock-main">
         <div class="sec">
-          <div class="sechd"><h2>توقعات السعر</h2><span class="hint">تكرار تاريخي لحركة عيار ٢١ على ${bidi(gh.n)} يوم (${esc(gh.first)} → ${esc(gh.last)}) — مش وعد</span></div>
+          <div class="sechd"><h2>توقعات السعر</h2><span class="hint">تكرار تاريخي لحركة عيار 21 على ${bidi(gh.n)} يوم (${esc(gh.first)} → ${esc(gh.last)}) — مش وعد</span></div>
           <div class="grid g3">${Object.entries(fc).map(([nm, f]) => fcCard(nm, f)).join('')}</div>
-          <div class="fdis">الاحتمالات دي محسوبة من تكرار نفس الحركة في التاريخ المتاح: كل نافذة بنفس المدة بتتقاس، وبنحسب نسبة اللي قفلت أعلى والنطاق اللي ٨٠٪ من الحالات وقعت جواه. النوافذ متداخلة فالعينة مش مستقلة إحصائياً، والتاريخ مش بيضمن المستقبل. الأرقام دي حساب آلي، مش توصية.</div>
+          <div class="fdis">الاحتمالات دي محسوبة من تكرار نفس الحركة في التاريخ المتاح: كل نافذة بنفس المدة بتتقاس، وبنحسب نسبة اللي قفلت أعلى والنطاق اللي 80% من الحالات وقعت جواه. النوافذ متداخلة فالعينة مش مستقلة إحصائياً، والتاريخ مش بيضمن المستقبل. الأرقام دي حساب آلي، مش توصية.</div>
         </div>
 
         <div class="sec">
@@ -2303,8 +2495,8 @@ function viewGold() {
           <div class="goldgrid">
             ${dr.xau ? drv('الأونصة عالمياً (دولار)', bidi(nf(dr.xau.p, 0)), 'آخر تحديث ' + esc((dr.xau.at || '').slice(11, 16)) + ' UTC') : ''}
             ${dr.fx ? drv('الدولار / جنيه', bidi(nf(dr.fx.usdEgp, 2)), 'سعر يومي — ' + esc((dr.fx.at || '').slice(5, 16))) : ''}
-            ${num(dr.imported21) ? drv('المستورد المكافئ لعيار ٢١', bidi(nf(dr.imported21, 0)), 'الأونصة ÷ ٣١٫١٠٣٥ × ٠٫٨٧٥ × الدولار') : ''}
-            ${num(dr.premium) ? drv('العلاوة المحلية', `<span class="${dr.premium > 3 ? 'dn' : 'up'}">${bidi(nf(dr.premium, 2))}٪</span>`, 'السعر المحلي مقابل المستورد') : ''}
+            ${num(dr.imported21) ? drv('المستورد المكافئ لعيار 21', bidi(nf(dr.imported21, 0)), 'الأونصة ÷ 31.1035 × 0.875 × الدولار') : ''}
+            ${num(dr.premium) ? drv('العلاوة المحلية', `<span class="${dr.premium > 3 ? 'dn' : 'up'}">${bidi(nf(dr.premium, 2))}%</span>`, 'السعر المحلي مقابل المستورد') : ''}
           </div>
           <div class="fdis">لو الأونصة والدولار اتحركوا والسعر المحلي ثابت، العلاوة بتزيد — وده معناه طلب محلي أو ضغط على الجنيه، مش قوة في الذهب نفسه.</div>
         </div>
@@ -2312,11 +2504,11 @@ function viewGold() {
         <div class="sec">
           <div class="sechd"><h2>الجرام بالأعيرة</h2><span class="hint">الأعيرة اللي بتتسعّر فعلاً في السوق المصري</span></div>
           <div class="goldgrid">
-            ${krow('24', 'عيار ٢٤ (سبايك)')}
-            ${krow('18', 'عيار ١٨ (مشغولات)')}
-            ${g.pound ? `<div class="grow"><div class="gk">الجنيه الذهب</div><div class="gv">${nf(g.pound.buy, 0)}<small>شراء</small></div><div class="gs">بيع ${nf(g.pound.sell, 0)} · ${bidi(g.pound.grams21 || 8)} جرام عيار ٢١</div></div>` : ''}
+            ${krow('24', 'عيار 24 (سبايك)')}
+            ${krow('18', 'عيار 18 (مشغولات)')}
+            ${g.pound ? `<div class="grow"><div class="gk">الجنيه الذهب</div><div class="gv">${nf(g.pound.buy, 0)}<small>شراء</small></div><div class="gs">بيع ${nf(g.pound.sell, 0)} · ${bidi(g.pound.grams21 || 8)} جرام عيار 21</div></div>` : ''}
           </div>
-          <div class="fdis">شيلنا عيار ٢٢ وعيار ١٤ لأنهم مش بيتسعّروا في السوق المصري كمرجع، وأي رقم ليهم هيكون مشتق مش مسعّر. الأسعار بدون مصنعية، ومصنعية المشغولات بتزيد حسب الشغل والصايغة.</div>
+          <div class="fdis">شيلنا عيار 22 وعيار 14 لأنهم مش بيتسعّروا في السوق المصري كمرجع، وأي رقم ليهم هيكون مشتق مش مسعّر. الأسعار بدون مصنعية، ومصنعية المشغولات بتزيد حسب الشغل والصايغة.</div>
         </div>
 
         <div class="sec">
@@ -2351,7 +2543,15 @@ function goldPaint() {
   }
   const gd = document.getElementById('gdot'), gs = document.getElementById('gst');
   if (gd) gd.className = 'dot ' + (GOLD.err ? 'off' : 'on');
-  if (gs) gs.textContent = GOLD.err ? 'التحديث الحي واقف — السعر المعروض من آخر تحديث ناجح' : 'متصل بمصدر السعر — تحديث كل دقيقة';
+  if (gs) gs.textContent = GOLD.err ? 'التحديث الحي واقف — الرقم المعروض من آخر بناء للبيانات' : 'متصل بمصدر السعر — تحديث كل دقيقة';
+  const ge = document.getElementById('gerr');
+  if (ge) {
+    if (GOLD.err) {
+      ge.hidden = false;
+      ge.innerHTML = '<b>مفيش اتصال بمصدر سعر الذهب دلوقتي.</b> الرقم اللي فوق من آخر بناء للبيانات (' + esc(fmtBuilt(S.d.built)) + ') — مش لحظي، وممكن يكون اتحرك من ساعتها. هنجرّب تاني كل دقيقة.';
+    } else { ge.hidden = true; ge.innerHTML = ''; }
+  }
+  if (gp) gp.classList.toggle('stale', !!GOLD.err);
 }
 async function goldTick() {
   try {
@@ -2413,14 +2613,14 @@ function viewMovers() {
         <span class="chip ${mode === 'dn' ? 'on' : ''}" data-mv="dn">الخاسرين</span>
       </div>
       <div class="chips">
-        ${[[0, 'كل الأسهم'], [1, 'سيولة ≥١م'], [5, '≥٥م'], [20, '≥٢٠م']].map(([v, t]) => `<span class="chip ${minT === v ? 'on' : ''}" data-mvmin="${v}">${t}</span>`).join('')}
+        ${[[0, 'كل الأسهم'], [1, 'سيولة ' + nb('≥1م')], [5, nb('≥5م')], [20, nb('≥20م')]].map(([v, t]) => `<span class="chip ${minT === v ? 'on' : ''}" data-mvmin="${v}">${t}</span>`).join('')}
       </div>
       <span class="count">${bidi(list.length)} سهم معروض</span>
     </div>
     <div class="tablewrap"><table class="tbl-fit"><thead><tr>
-      <th>السهم</th><th class="col-opt">القطاع</th><th>السعر</th><th>التغير</th><th class="col-opt">التغير (ج.م)</th><th class="col-opt">التداول</th><th class="col-opt">التقييم</th><th>توقع ٣ شهور</th>
+      <th>السهم</th><th class="col-opt">القطاع</th><th>السعر</th><th>التغير</th><th class="col-opt">التغير (ج.م)</th><th class="col-opt">التداول</th><th class="col-opt">التقييم</th><th>توقع 3 شهور</th>
     </tr></thead><tbody>${rows || '<tr><td colspan="8" class="empty">مفيش أسهم بالفلتر ده</td></tr>'}</tbody></table></div>
-    <div class="fdis">الترتيب بالنسبة المئوية لتغير الجلسة. السهم اللي طلع ٢٠٪ في يوم ممكن ينزل ٢٠٪ بكرة — الرابحين قايمة للمتابعة مش إشارة شراء.</div>
+    <div class="fdis">الترتيب بالنسبة المئوية لتغير الجلسة. السهم اللي طلع 20% في يوم ممكن ينزل 20% بكرة — الرابحين قايمة للمتابعة مش إشارة شراء.</div>
   </div>`;
 }
 
@@ -2526,10 +2726,11 @@ function render() {
   else if (parts[0] === 'alerts') { nav = 'alerts'; html = viewAlerts(); }
   else if (parts[0] === 'gold') { nav = 'gold'; html = viewGold(); }
   else if (parts[0] === 'movers') { nav = 'movers'; html = viewMovers(); }
-  else if (parts[0] === 'guide') { nav = 'guide'; html = viewGuide(); }
   else { html = viewHome(); }
 
   app.innerHTML = statusStrip() + html;
+  document.body.classList.add('booted');
+  const bsk = document.getElementById('boot'); if (bsk) bsk.remove();
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
   const nb = document.querySelector('#navalerts');
   if (nb) { const n = alertsHit().length; nb.textContent = n ? String(n) : ''; nb.hidden = !n; }
@@ -2538,15 +2739,26 @@ function render() {
   // أحداث
   const q = $('#q');
   if (q) {
-    q.oninput = () => { S.q = q.value; const list = filtered(); const wrap = q.closest('.sec') || $('#app'); const old = wrap.querySelector('.tablewrap'); const t = document.createElement('div'); t.innerHTML = rowsTable(sortList(list)); if (old) { old.replaceWith(t.firstElementChild); bindTable(wrap); } };
+    q.oninput = () => { S.q = q.value; if ($('#scrres')) { paintScr(); return; } const list = filtered(); const wrap = q.closest('.sec') || $('#app'); const old = wrap.querySelector('.tablewrap'); const t = document.createElement('div'); t.innerHTML = rowsTable(sortList(list)); if (old) { old.replaceWith(t.firstElementChild); bindTable(wrap); } };
   }
-  const fsec = $('#fsec'); if (fsec) fsec.onchange = () => { S.scrSec = fsec.value; render(); };
-  const fhor = $('#fhor'); if (fhor) fhor.onchange = () => { S.scrHor = fhor.value; render(); };
-  const ffc = $('#ffc'); if (ffc) ffc.onchange = () => { S.scrFc = ffc.value; render(); };
+  const paintScr = () => {
+    const box = $('#scrres'); if (!box) return;
+    box.innerHTML = hasFilter() ? rowsTable(sortList(filtered())) : screenHint();
+    bindTable(box);
+    const cnt = document.querySelector('.ctrl .count');
+    if (cnt) cnt.innerHTML = hasFilter() ? bidi(filtered().length) + ' سهم' : 'لسه مفيش فلتر';
+  };
+  const fsec = $('#fsec'); if (fsec) fsec.onchange = () => { S.scrSec = fsec.value; paintScr(); };
+  const fhor = $('#fhor'); if (fhor) fhor.onchange = () => { S.scrHor = fhor.value; paintScr(); };
+  const ffc = $('#ffc'); if (ffc) ffc.onchange = () => { S.scrFc = ffc.value; paintScr(); };
   document.querySelectorAll('[data-mv]').forEach((c) => { c.onclick = () => { S.mvMode = c.dataset.mv; render(); }; });
   document.querySelectorAll('[data-mvmin]').forEach((c) => { c.onclick = () => { S.mvMin = +c.dataset.mvmin; render(); }; });
   if (parts[0] === 'gold') goldLiveStart(); else goldLiveStop();
-  document.querySelectorAll('.chip[data-min]').forEach((c) => { c.onclick = () => { S.scrMin = +c.dataset.min; render(); }; });
+  document.querySelectorAll('.chip[data-min]').forEach((c) => { c.onclick = () => {
+    S.scrMin = +c.dataset.min;
+    document.querySelectorAll('.chip[data-min]').forEach((x) => x.classList.toggle('on', +x.dataset.min === S.scrMin));
+    paintScr();
+  }; });
   document.querySelectorAll('[data-sec]').forEach((el) => { el.onclick = () => { S.scrSec = el.dataset.sec; S.scrMin = 0; S.scrHor = 'all'; location.hash = '#/screen'; }; });
   document.querySelectorAll('.mv[data-t],.row2[data-t]').forEach((el) => { el.onclick = () => (location.hash = '#/s/' + el.dataset.t); });
   const hs = $('#hsearch');
@@ -2571,7 +2783,7 @@ function render() {
   if (szgo) szgo.onclick = () => {
     const cap = parseFloat(($('#szcap') || {}).value), risk = parseFloat(($('#szrisk') || {}).value);
     if (!num(cap) || cap <= 0) { toast('اكتب رأس مال صحيح'); return; }
-    if (!num(risk) || risk <= 0 || risk > 20) { toast('نسبة المخاطرة بين ٠٫١ و٢٠٪'); return; }
+    if (!num(risk) || risk <= 0 || risk > 20) { toast('نسبة المخاطرة بين 0.1 و20%'); return; }
     setSizePrefs({ cap: cap, risk: risk }); toast('اتحفظ'); render();
   };
 
@@ -2636,8 +2848,24 @@ function ready() {
   const h = alertsHit();
   if (h.length) setTimeout(() => toast(h.length === 1 ? 'تنبيه اتحقق: ' + h[0].t : h.length + ' تنبيهات اتحققت'), 700);
 }
-Promise.resolve(window.__EGX_DATA__).then((d) => { S.d = d; ready(); })
-  .catch(() => { $('#app').innerHTML = '<div class="empty">مش قادر أحمّل بيانات السوق. حدّث الصفحة.</div>'; });
+function bootFail(msg) {
+  const b = document.getElementById('boot'); if (b) b.remove();
+  $('#app').innerHTML = '<div class="bootfail"><b>مش قادر أحمّل بيانات السوق.</b><span>' + esc(msg) + '</span>' +
+    '<span class="muted">الصفحة بتحتاج اتصال بالنت أول مرة عشان تجيب بيانات الجلسة. بعد كده بتفتح من الكاش.</span>' +
+    '<button class="btn" onclick="location.reload()">جرّب تاني</button></div>';
+}
+function loadData() {
+  /* البناء بملف واحد بيحط البيانات جوه الصفحة نفسها؛ النسخة اللي بتقرا ملف خارجي بترجع للفيتش */
+  if (window.__EGX_DATA__) return Promise.resolve(window.__EGX_DATA__);
+  return fetch('data.json').then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+}
+loadData()
+  .then((d) => { if (!d || !d.stocks || !d.stocks.length) throw new Error('ملف البيانات فاضي'); S.d = d; ready(); })
+  .catch((e) => bootFail(e && e.message ? e.message : 'خطأ غير معروف'));
+setTimeout(() => {
+  const b = document.getElementById('boot');
+  if (b && !document.body.classList.contains('booted')) bootFail('التحميل واقف أكتر من 12 ثانية.');
+}, 12000);
 window.addEventListener('hashchange', render);
 
 /* ===== تبديل المظهر (فاتح/غامق) — بصري بس ===== */
