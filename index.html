@@ -811,6 +811,51 @@ a.tile:hover{background:var(--card2)}
 html[data-theme="light"] .botnav{background:rgba(255,255,255,.94);box-shadow:0 -22px 44px -36px rgba(11,12,14,.35)}
 html[data-theme="light"] .botnav a.on{color:#0B0C0E;background:rgba(11,12,14,.07)}
 
+/* ============================================================
+   لوحة قرار السهم: نوع السهم ← دخول ← خروج ← حالة المضارب والمستثمر
+   ============================================================ */
+.decide{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.decide .dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px}
+.dcard.dtop{border-color:rgba(212,175,55,.32);background:linear-gradient(160deg,rgba(212,175,55,.07),var(--card) 55%)}
+.decide .dk{font-size:var(--fs-2xs);color:var(--mut2);font-weight:700;letter-spacing:.3px;margin-bottom:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dhz{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.6px;line-height:1.15;color:var(--gold2)}
+.dhzs{font-size:var(--fs-sm);color:var(--txt);font-weight:600;margin-top:3px}
+.decide .dwhy2{font-size:var(--fs-xs);color:var(--mut);line-height:1.75;margin-top:8px}
+.hznums{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.hzn{flex:1 1 0;min-width:88px;display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:11px;background:var(--card2)}
+.hzn span{font-size:var(--fs-2xs);color:var(--mut2)}
+.hzn b{font-family:ui-monospace,Menlo,monospace;font-size:var(--fs-lg);font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.hzn b small{font-size:10px;font-weight:600;color:var(--mut2)}
+.hzn b.up{color:var(--up)} .hzn b.mid{color:var(--warn)} .hzn b.dn{color:var(--dn)}
+.dgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:860px){.dgrid2{grid-template-columns:1fr}}
+.decide .dv.sm{font-size:var(--fs-xl);font-weight:800;color:var(--txt);letter-spacing:-.4px;line-height:1.2}
+.decide .dv.sm small{font-size:var(--fs-xs);color:var(--mut2);font-weight:600}
+.decide .dl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.decide .lvl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(27,37,52,.85);font-size:var(--fs-xs)}
+.decide .lvl:last-of-type{border-bottom:0}
+.decide .lvl>span{color:var(--mut2)}
+.decide .lvl>b{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;text-align:end}
+.decide .lvl>b i{font-style:normal;color:var(--mut2);font-size:var(--fs-2xs);font-family:inherit}
+.decide .lvl.rr{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;border-bottom:0}
+.decide .dwhy{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.decide .dwhy li{display:flex;gap:8px;font-size:var(--fs-xs);line-height:1.65;color:var(--mut)}
+.decide .dwhy li .ic{flex:0 0 14px;font-weight:800;text-align:center}
+.decide .dwhy li.pos .ic{color:var(--up)} .decide .dwhy li.neg .ic{color:var(--dn)} .decide .dwhy li.neu .ic{color:var(--warn)}
+.decide .dwhy li b{color:var(--txt);font-weight:700}
+.decide .dwhy li i{font-style:normal;color:var(--mut2);font-size:var(--fs-2xs)}
+.decide .sig{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.decide .dmiss{margin-top:10px;padding:8px 10px;border-radius:9px;background:rgba(240,163,43,.08);border:1px solid rgba(240,163,43,.25);font-size:var(--fs-2xs);color:#e7c48f;line-height:1.7}
+.dmore{margin:0}
+.detailhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:26px 0 2px;padding-top:18px;border-top:1px solid var(--line)}
+.detailhd>span:first-child{font-size:var(--fs-md);font-weight:800;color:var(--txt)}
+.detailhd .hint{color:var(--mut2);font-size:var(--fs-xs)}
+@media (max-width:560px){
+  .dhz{font-size:var(--fs-xl)}
+  .hzrow{grid-template-columns:62px 1fr 30px}
+  .decide .dcard{padding:13px 13px}
+}
+
 </style>
 </head>
 <body>
@@ -1200,48 +1245,6 @@ function frameStrip(o) {
   }).join('') + '</div><div class="tstrip-x">' + F.map(([nm]) => '<span>' + nm + '</span>').join('') + '</div>';
 }
 
-function decisionBlock(o) {
-  const D = decision(o);
-  if (!D) return '';
-  const col = D.lbl.c === 'g' ? 'var(--up)' : D.lbl.c === 'a' ? 'var(--warn)' : D.lbl.c === 'n' ? 'var(--line2)' : 'var(--dn)';
-  return `<div class="sec">
-    <div class="sechd"><h2>قرار الدخول — أرقام محسوبة</h2><span class="hint">مستويات وإشارات، مش توصية شراء أو بيع</span></div>
-    <div class="decgrid">
-      <div class="dcard">
-        <div class="dk">توقيت الدخول</div>
-        <div class="dv" style="color:${col}">${num(D.final) ? bidi(nf(D.final, 0) + '/100') : '—'}</div>
-        <div class="dl"><span class="pill ${D.lbl.c}">${D.lbl.t}</span>
-          <span class="dnote">توقيت ${num(D.score) ? bidi(D.score.toFixed(0)) : '—'} · ${bidi(D.live + ' من ' + D.sigs.length)} إشارات شغالة</span></div>
-        ${D.why ? `<div class="dwhy2">${D.why}</div>` : ''}
-        <div class="track" style="margin-top:9px"><i style="width:${num(D.final) ? clamp(D.final, 0, 100) : 0}%;background:${col}"></i></div>
-        ${frameStrip(o)}
-        <ul class="dwhy">${D.C.map((c) => `<li class="${c[2]}"><span class="ic">${c[2] === 'pos' ? '▲' : c[2] === 'neg' ? '▼' : '●'}</span><div>${c[3]} <i>(${c[4]})</i></div></li>`).join('')}</ul>
-      </div>
-      <div class="dcard">
-        <div class="dk">إشارات دخول المضاربين <span class="pill ${D.live >= 3 ? 'g' : D.live >= 2 ? 'a' : 'n'}">${bidi(D.live)} من ${bidi(D.sigs.length)} شغالة</span></div>
-        <ul class="sig">${D.sigs.map(([ok, t, d]) => `<li><span class="ic ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'}</span><div><b>${t}</b><span>${d}</span></div></li>`).join('') || '<li><span class="ic mid">●</span><div>مفيش بيانات كفاية للإشارات</div></li>'}</ul>
-      </div>
-      <div class="dcard">
-        <div class="dk">المستويات</div>
-        <div class="lvl"><span>منطقة الدخول</span><b>${rng(D.entryLo, D.entryHi)}</b></div>
-        <div class="lvl sub"><span>الدعم</span><b>${bidi(nf(D.support) + ' ج.م')} <i>${D.supName}</i></b></div>
-        <div class="lvl"><span>وقف الخسارة</span><b class="dn">${bidi(nf(D.stop) + ' ج.م')}</b></div>
-        <div class="lvl"><span>الهدف الأول</span><b class="up">${bidi(nf(D.t1) + ' ج.م')} <i>${D.t1src}</i></b></div>
-        <div class="lvl"><span>الهدف الثاني</span><b class="up">${bidi(nf(D.t2) + ' ج.م')}</b></div>
-        <div class="lvl rr"><span>العائد للمخاطرة</span><b>${num(D.rr) ? bidi('1 : ' + nf(D.rr, 2)) : '—'}</b></div>
-        <div class="lvl sub"><span>المسافة للستوب</span><b>${pct(((D.stop - D.p) / D.p) * 100, 1)}</b></div>
-        ${D.farBelow && D.brk ? `<div class="lvl alt"><span>بديل: دخول اختراق</span><b>${bidi(nf(D.brk) + ' ج.م')} <i>فوق أعلى 52 أسبوع</i></b></div>` : ''}
-        ${D.farBelow ? `<div class="lvl sub"><span>ملاحظة</span><b>السعر فوق منطقة الدخول — الدخول هنا معناه استنى رجوع للسعر، أو استخدم مستوى الاختراق</b></div>` : ''}
-        ${D.atrOk ? '' : '<div class="lvl sub"><span>ATR</span><b>غير متاح — استخدمنا 2% من السعر</b></div>'}
-      </div>
-      <div class="dcard">
-        <div class="dk">الخروج وإلغاء السيناريو</div>
-        <ul class="dwhy">${D.exits.map(([k, t, c]) => `<li class="${c}"><span class="ic">${c === 'pos' ? '▲' : c === 'neg' ? '▼' : '●'}</span><div><b>${k}:</b> ${t}</div></li>`).join('')}</ul>
-      </div>
-    </div>
-    <div class="fdis">المستويات دي محسوبة من سعر الجلسة والمتوسطات وATR ونطاق 52 أسبوع، وكل مستوى مكتوب جنبه الطريقة اللي أنتجته. دي أرقام مرجعية للإدارة — مش توصية شراء أو بيع، ومفيش ضمان إن السعر يحترمها. القرار ليك.</div>
-  </div>`;
-}
 
 /* ================== مقابل القطاع ================== */
 function secRel(o) {
@@ -1443,6 +1446,161 @@ function statusStrip() {
   </div>` : ''}`;
 }
 
+
+/* ================== قرار السهم: نوع السهم ← دخول ← خروج ← حالة المضارب والمستثمر ================== */
+function horizonVerdict(o, a) {
+  const H = [['طويل الأجل', a.long, 'استثمار'], ['متوسط الأجل', a.medium, 'متوسط'], ['قصير الأجل', a.short, 'مضاربة']]
+    .filter((x) => num(x[1]));
+  if (!H.length) return null;
+  H.sort((x, y) => y[1] - x[1]);
+  const best = H[0], worst = H[H.length - 1];
+  const gap = best[1] - (worst[1] || 0);
+  const verdict = !num(best[1]) || best[1] < 48 ? 'مش واضح' : gap < 8 ? 'متوازن' : best[0];
+  const why = !num(best[1]) || best[1] < 48
+    ? `أعلى درجة ${best[0]} ${bidi(nf(best[1], 0))} — تحت 48، يعني مفيش أفق واضح يتقال عليه سهم`
+    : gap < 8
+      ? `الدرجات قريبة من بعضها (${bidi(nf(best[1], 0))} / ${bidi(nf(H[1] ? H[1][1] : 0, 0))}) — مفيش أفق غالب، والسهم بيتقيّم زي بعضه على التلاتة`
+      : `أعلى درجة على ${best[0]} (${bidi(nf(best[1], 0))}) مقابل ${bidi(nf(worst[1], 0))} على ${worst[0]} — الفرق ${bidi(nf(gap, 0))} نقطة`;
+  return { best: best[0], bestScore: best[1], bestUse: best[2], worst: worst[0], worstScore: worst[1], worstUse: worst[2], verdict, why, gap };
+}
+
+function casesFor(o, a, D) {
+  const T = [], I = [];
+  const add = (arr, ok, txt) => arr.push([ok, txt]);
+  /* ----- المضارب ----- */
+  add(T, num(o.aD) && o.aD >= 25, `ADX يومي ${bidi(nf(o.aD, 0))} — ${num(o.aD) && o.aD >= 25 ? 'اتجاه حقيقي، الإشارات بتشتغل' : 'مفيش اتجاه، الإشارات بتتكسر'}`);
+  const volR = num(o.avol) && o.avol > 0 && num(o.vol) ? o.vol / o.avol : null;
+  add(T, volR != null && volR >= 1.3, volR == null ? 'حجم التداول مش متاح للمقارنة' : `حجم ${bidi(nf(volR, 2) + '×')} متوسطه — ${volR >= 1.3 ? 'فيه طلب حقيقي' : 'مفيش تأكيد بالحجم'}`);
+  add(T, num(o.s50) && o.s50 > 0 && o.s50 <= 8, num(o.s50) == null ? 'المتوسط 50 مش متاح' : `${pct(o.s50, 1)} من متوسط 50 يوم — ${o.s50 > 15 ? 'مطاردة سعر بعيد' : o.s50 < -8 ? 'سكين ساقطة' : 'قريب من متوسطه'}`);
+  add(T, num(o.RD) && o.RD < 70 && o.RD > 30, num(o.RD) == null ? 'RSI اليومي مش متاح' : `RSI يومي ${bidi(nf(o.RD, 0))} — ${o.RD >= 70 ? 'تشبع شرائي، الدخول بيستنى تصحيح' : o.RD <= 30 ? 'تشبع بيعي، محتاج تأكيد' : 'متوازن'}`);
+  add(T, num(a.short) && a.short >= 55, `تقييم قصير الأجل ${bidi(num(a.short) ? nf(a.short, 0) : '—')}/100 — ${num(a.short) && a.short >= 55 ? 'الفريمات القصيرة معاه' : 'الفريمات القصيرة ضده'}`);
+  add(T, !!D && num(D.rr) && D.rr >= 1.5, D && num(D.rr) ? `عائد/مخاطرة ${bidi('1 : ' + nf(D.rr, 2))} من منطقة الدخول — ${D.rr >= 1.5 ? 'مقبول' : 'مش مستاهل'}` : 'مفيش منطقة دخول محسوبة');
+  /* ----- المستثمر ----- */
+  add(I, num(a.long) && a.long >= 55, `تقييم طويل الأجل ${bidi(num(a.long) ? nf(a.long, 0) : '—')}/100 — ${num(a.long) && a.long >= 55 ? 'الأرقام الأساسية بتدعمه' : 'الأرقام الأساسية مش مساعدة'}`);
+  add(I, num(o.pe) && o.pe > 0 && o.pe <= 15, num(o.pe) ? `مكرر ربحية ${bidi(nf(o.pe, 1))} — ${o.pe > 0 && o.pe <= 15 ? 'رخيص على الأرباح' : 'غالي على أرباحه'}` : 'مكرر الربحية غير متاح (أرباح سالبة أو موسمية)');
+  add(I, num(o.roe) && o.roe >= 15, num(o.roe) ? `عائد على الحقوق ${bidi(nf(o.roe, 1) + '%')} — ${o.roe >= 15 ? 'كفاءة عالية في تحويل رأس المال لأرباح' : 'عائد ضعيف على فلوس المساهمين'}` : 'العائد على الحقوق غير متاح');
+  add(I, num(o.de) && o.de <= 0.6, num(o.de) ? `ديون/حقوق ${bidi(nf(o.de, 2))} — ${o.de <= 0.6 ? 'مديونية منخفضة' : 'مديونية عالية بتاكل الأرباح'}` : 'نسبة الديون غير متاحة');
+  add(I, num(o.mos) && o.mos > 0, num(o.mos) ? `هامش الأمان ${pct(o.mos, 1)} على قيمة جراهام (${bidi(nf(o.graham, 2) + ' ج.م')}) — ${o.mos > 0 ? 'السعر تحت القيمة العادلة' : 'السعر فوق القيمة العادلة'}` : 'قيمة جراهام مش محسوبة (محتاجة مكرر ربحية ودفترية)');
+  add(I, num(o.dy) && o.dy >= 2, num(o.dy) ? `توزيعات ${bidi(nf(o.dy, 2) + '%')} — ${o.dy >= 2 ? 'دخل نقدي وانت مش بتبيع' : 'توزيعات قليلة أو مفيش'}` : 'التوزيعات غير متاحة');
+  const count = (arr) => arr.filter((x) => x[0]).length;
+  return { trader: T, investor: I, tOk: count(T), tN: T.length, iOk: count(I), iN: I.length };
+}
+
+function decisionTop(o, a) {
+  const D = decision(o);
+  const H = horizonVerdict(o, a);
+  const K = casesFor(o, a, D);
+  const col = D ? (D.lbl.c === 'g' ? 'var(--up)' : D.lbl.c === 'a' ? 'var(--warn)' : D.lbl.c === 'n' ? 'var(--line2)' : 'var(--dn)') : 'var(--line2)';
+
+  /* نوع السهم */
+  const hzBlock = !H ? '' : `<div class="dcard dtop">
+    <div class="dk">نوع السهم — من درجات الآجال التلاتة</div>
+    <div class="dhz">${H.verdict === 'مش واضح' ? 'مفيش أفق واضح' : H.verdict}</div>
+    <div class="dhzs">${H.verdict === 'متوازن' ? 'متوازن على التلاتة' : H.verdict === 'مش واضح' ? 'الدرجات كلها تحت 48' : `مناسب ${H.bestUse === 'استثمار' ? 'للاستثمار' : H.bestUse === 'مضاربة' ? 'للمضاربة' : 'للمتوسط'} · مش ${H.worstUse === 'استثمار' ? 'للاستثمار' : H.worstUse === 'مضاربة' ? 'للمضاربة' : 'للمتوسط'}`}</div>
+    <div class="dwhy2">${H.why}</div>
+    <div class="hznums">
+      ${[['قصير الأجل', a.short], ['متوسط الأجل', a.medium], ['طويل الأجل', a.long]].map(([nm, v]) => `
+        <div class="hzn"><span>${nm}</span><b class="${num(v) && v >= 60 ? 'up' : num(v) && v >= 48 ? 'mid' : 'dn'}">${num(v) ? bidi(nf(v, 0) + '/100') : '—'}</b></div>`).join('')}
+    </div>
+  </div>`;
+
+  if (!D) {
+    return `<div class="decide">${hzBlock}
+      <div class="dcard"><div class="dk">الدخول والخروج</div>
+      <div class="dnote">مفيش سعر في الجلسة دي، فمفيش مستويات تتحسب. السهم ده مااتداولش أو سعره مش متاح — مش هنخترع أرقام.</div></div></div>`;
+  }
+
+  const missing = [];
+  if (!D.atrOk) missing.push('ATR مش متاح — استخدمنا 2% من السعر كبديل');
+  if (!num(D.hi)) missing.push('أعلى 52 أسبوع مش متاح — مفيش مستوى اختراق');
+  if (!num(D.sma20) && !num(D.sma50) && !num(D.sma200)) missing.push('المتوسطات مش متاحة — الدعم اتحسب من ATR بس');
+  if (!num(o.vol)) missing.push('حجم التداول مش متاح — مفيش تأكيد بالحجم');
+
+  const rrTxt = num(D.rr) ? '1 : ' + nf(D.rr, 2) : '—';
+  const rrVerdict = !num(D.rr) ? { t: 'مش محسوب', c: 'n', why: 'محتاج منطقة دخول وستوب واضحين' }
+    : D.rr >= 2 ? { t: 'عائد/مخاطرة كويس', c: 'g', why: 'الهدف الأول بيغطي ضعف المخاطرة على الستوب' }
+    : D.rr >= 1.5 ? { t: 'عائد/مخاطرة مقبول', c: 'a', why: 'الهدف بيغطي المخاطرة بفارق معقول، مش سخي' }
+    : D.rr >= 1 ? { t: 'عائد/مخاطرة ضعيف', c: 'a', why: 'المكسب المحتمل قريب من الخسارة المحتملة — مش مستاهل الدخول من هنا' }
+    : { t: 'الصفقة دي وحشة', c: 'r', why: 'المخاطرة على الستوب أكبر من مكسب الهدف الأول — الأرقام نفسها بتقول لأ' };
+  const entryState = D.farBelow
+    ? { t: 'السعر فوق المنطقة', c: 'a', why: `السعر الحالي ${bidi(nf(D.p) + ' ج.م')} فوق أعلى منطقة الدخول بـ ${pct(((D.p - D.entryHi) / D.p) * 100, 1)} — الدخول من هنا مش من المنطقة` }
+    : D.p < D.stop ? { t: 'السعر تحت الستوب', c: 'r', why: 'السعر دلوقتي تحت مستوى إلغاء السيناريو — الفكرة كلها ساقطة' }
+    : D.p > D.entryHi ? { t: 'فوق المنطقة بشوية', c: 'a', why: 'السعر قريب من المنطقة بس فوقها — استنى رجوع' }
+    : { t: 'السعر جوه المنطقة', c: 'g', why: 'السعر الحالي جوه نطاق الدخول المحسوب' };
+
+  return `<div class="decide">
+    ${hzBlock}
+
+    <div class="dgrid2">
+      <div class="dcard">
+        <div class="dk">منطقة الدخول</div>
+        <div class="dv sm">${rng(D.entryLo, D.entryHi)} <small>ج.م</small></div>
+        <div class="dl"><span class="pill ${entryState.c}">${entryState.t}</span></div>
+        <div class="dwhy2">${entryState.why}</div>
+        <ul class="dwhy">
+          <li class="neu"><span class="ic">●</span><div><b>الأساس:</b> الدعم ${bidi(nf(D.support) + ' ج.م')} (${D.supName}) ± حركة اليوم (ATR ${D.atrOk ? bidi(nf(D.atr, 2) + ' ج.م') : 'مش متاح'})</div></li>
+          <li class="neg"><span class="ic">▼</span><div><b>إلغاء السيناريو:</b> إغلاق تحت ${bidi(nf(D.stop) + ' ج.م')} — الدعم ناقص 1.5×ATR</div></li>
+          <li class="neu"><span class="ic">●</span><div><b>مكانه من نطاق السنة:</b> ${num(o.pos52) ? bidi(nf(o.pos52, 0) + '%') : '—'} بين ${bidi(nf(o.lo52))} و${bidi(nf(o.hi52))}</div></li>
+          ${D.farBelow && D.brk ? `<li class="neu"><span class="ic">●</span><div><b>بديل لو مش راجع:</b> اختراق ${bidi(nf(D.brk) + ' ج.م')} (أعلى 52 أسبوع + 0.5%)</div></li>` : ''}
+        </ul>
+        ${missing.length ? `<div class="dmiss">مش متاح: ${missing.join(' · ')}</div>` : ''}
+      </div>
+
+      <div class="dcard">
+        <div class="dk">الخروج — الهدف والستوب</div>
+        <div class="lvl"><span>هدف أول</span><b class="up">${bidi(nf(D.t1) + ' ج.م')} <i>${D.t1src}</i></b></div>
+        <div class="lvl"><span>هدف تاني</span><b class="up">${bidi(nf(D.t2) + ' ج.م')} <i>امتداد 1.5× من الأول</i></b></div>
+        ${num(D.hi) && D.t1 > D.hi ? `<div class="lvl sub"><span>ملاحظة</span><b>الهدف الأول فوق أعلى 52 أسبوع (${bidi(nf(D.hi) + ' ج.م')}) — يعني محتاج اختراق الأول</b></div>` : ''}
+        <div class="lvl"><span>ستوب</span><b class="dn">${bidi(nf(D.stop) + ' ج.م')}</b></div>
+        <div class="lvl"><span>من السعر الحالي للستوب</span><b>${pct(((D.stop - D.p) / D.p) * 100, 1)}</b></div>
+        <div class="lvl rr"><span>عائد / مخاطرة (على الهدف الأول)</span><b style="color:${rrVerdict.c === 'g' ? 'var(--up)' : rrVerdict.c === 'r' ? 'var(--dn)' : 'var(--warn)'}">${bidi(rrTxt)}</b></div>
+        ${num(D.hi) && D.hi > D.t1 ? `<div class="lvl sub"><span>ولو الهدف أعلى 52 أسبوع (${bidi(nf(D.hi) + ' ج.م')})</span><b>${bidi('1 : ' + nf((D.hi - (D.entryLo + D.entryHi) / 2) / ((D.entryLo + D.entryHi) / 2 - D.stop), 2))}</b></div>` : ''}
+        <div class="dl"><span class="pill ${rrVerdict.c}">${rrVerdict.t}</span></div>
+        <div class="dwhy2">${rrVerdict.why}</div>
+        <div class="dwhy2 muted" style="font-size:10.5px">الهدف الأول مبني على 3×ATR فوق منتصف المنطقة، فالنسبة عليه شبه ثابتة لكل الأسهم. الرقم التاني بيتغيّر حسب بعد مقاومة السهم.</div>
+        ${num(D.final) && D.final < 45 ? `<div class="dwhy2" style="color:var(--dn)">توقيت الدخول نفسه ${bidi(nf(D.final, 0))}/100 — ${D.lbl.t}. حتى لو المستويات مظبوطة، اللحظة مش لحظة دخول.</div>` : ''}
+      </div>
+    </div>
+
+    <div class="dcard">
+      <div class="dk">توقيت الدخول</div>
+      <div class="dv sm" style="color:${col}">${num(D.final) ? bidi(nf(D.final, 0) + '/100') : '—'}</div>
+      <div class="dl"><span class="pill ${D.lbl.c}">${D.lbl.t}</span>
+        <span class="dnote">توقيت ${bidi(num(D.score) ? nf(D.score, 0) : '—')} · ${bidi(D.live)} من ${bidi(D.sigs.length)} إشارات شغالة</span></div>
+      ${D.why ? `<div class="dwhy2">${D.why}</div>` : ''}
+      <ul class="dwhy">${D.C.map((c) => `<li class="${c[2]}"><span class="ic">${c[2] === 'pos' ? '▲' : c[2] === 'neg' ? '▼' : '●'}</span><div>${c[3]} <i>(${c[4]})</i></div></li>`).join('')}</ul>
+    </div>
+
+    <div class="dgrid2">
+      <div class="dcard dcase">
+        <div class="dk">حالة المضارب <span class="pill ${K.tOk >= K.tN - 2 ? 'g' : K.tOk >= 3 ? 'a' : 'r'}">${bidi(K.tOk)} من ${bidi(K.tN)} معاه</span></div>
+        <ul class="dwhy">${K.trader.map(([ok, t]) => `<li class="${ok ? 'pos' : 'neg'}"><span class="ic">${ok ? '✓' : '✕'}</span><div>${t}</div></li>`).join('')}</ul>
+        <div class="dwhy2">${K.tOk >= K.tN - 1 ? 'الصورة الفنية معاه: اتجاه وحجم ولحظة دخول. لو داخل، امشي بالستوب.' : K.tOk >= 3 ? 'نص الحالة معاه ونصها ضده — دي صفقة بشروط، مش صفقة مريحة.' : 'الحالة الفنية ضده. الدخول هنا رهان على ارتداد مش متأكد منه.'}</div>
+      </div>
+      <div class="dcard dcase">
+        <div class="dk">حالة المستثمر <span class="pill ${K.iOk >= K.iN - 2 ? 'g' : K.iOk >= 3 ? 'a' : 'r'}">${bidi(K.iOk)} من ${bidi(K.iN)} معاه</span></div>
+        <ul class="dwhy">${K.investor.map(([ok, t]) => `<li class="${ok ? 'pos' : 'neg'}"><span class="ic">${ok ? '✓' : '✕'}</span><div>${t}</div></li>`).join('')}</ul>
+        <div class="dwhy2">${K.iOk >= K.iN - 1 ? 'الأرقام الأساسية بتدعم الاحتفاظ بيه سنين — بشرط متابعة الأرباح كل ربع.' : K.iOk >= 3 ? 'الأساس مقبول مش قوي — يستاهل مراقبة مش شراء بحجم كبير.' : 'الأساس ضعيف. السهم مش حكاية استثمار دلوقتي بأرقامه دي.'}</div>
+      </div>
+    </div>
+
+    <details class="whybox dmore">
+      <summary><span class="swttl">الإشارات الستة والخروج التفصيلي</span>
+        <span class="swsub">${bidi(K.tN ? D.live : 0)} من ${bidi(D.sigs.length)} إشارة دخول شغالة · توقيت ${bidi(num(D.final) ? nf(D.final, 0) : '—')}/100</span><span class="chev">▾</span></summary>
+      <div class="swbody">
+        <div class="swgrp" style="border-top:0;padding-top:0;margin-top:0">
+          <div class="swgh"><b>إشارات الدخول</b></div>
+          <ul class="sig">${D.sigs.map(([ok, t, d]) => `<li><span class="ic ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'}</span><div><b>${t}</b><span>${d}</span></div></li>`).join('') || '<li><span class="ic mid">●</span><div>مفيش بيانات كفاية للإشارات</div></li>'}</ul>
+        </div>
+        <div class="swgrp">
+          <div class="swgh"><b>الخروج وإلغاء السيناريو</b></div>
+          <ul class="dwhy">${D.exits.map(([k, t, c]) => `<li class="${c}"><span class="ic">${c === 'pos' ? '▲' : c === 'neg' ? '▼' : '●'}</span><div><b>${k}:</b> ${t}</div></li>`).join('')}</ul>
+        </div>
+        <div class="swfoot"><div class="muted">كل رقم فوق محسوب من سعر الجلسة والمتوسطات وATR ونطاق 52 أسبوع، ومكتوب جنبه إيه اللي أنتجه. دي أرقام مرجعية للإدارة، مش توصية شراء أو بيع، ومفيش ضمان إن السعر يحترمها.</div></div>
+      </div>
+    </details>
+  </div>`;
+}
 
 /* ================== شرح الدرجة: كل مكوّن ووزنه والقيمة اللي جابه ================== */
 const SC_OK = (v) => (v >= 60 ? 'ok' : v >= 48 ? 'mid' : 'no');
@@ -1865,9 +2023,11 @@ function viewStock(t) {
     <div class="marks"><span>${bidi(nf(o.lo52))}</span><span>${bidi(nf(o.p))}</span><span>${bidi(nf(o.hi52))}</span></div>
   </div>
 
+  ${decisionTop(o, a)}
+
+  <div class="detailhd"><span>التفاصيل المساندة</span><span class="hint">كل اللي تحت ده شرح وتفصيل للقرار اللي فوق</span></div>
   <div class="stock-grid">
     <aside class="stock-side">
-      ${decisionBlock(o)}
       ${sizeCard(o)}
 
       <div class="sec" style="margin-top:14px">
@@ -1901,6 +2061,14 @@ function viewStock(t) {
   ${fcSection(o)}
 
   ${newsBlock(o)}
+
+  <div class="sec">
+    <div class="chartbox">
+      <div class="chd"><b>شارت ${esc(o.t)}</b> — فريمات حقيقية من TradingView (يومي/أسبوعي/شهري + داخل اليوم)</div>
+      <div id="tvchart" class="tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>
+      <a class="tvlink" href="https://www.tradingview.com/symbols/EGX-${esc(tv)}/" target="_blank" rel="noopener">افتح الشارت على TradingView لو مش بيظهر عندك ↗</a>
+    </div>
+  </div>
 
   <div class="sec">
     <div class="sechd"><h2>ليه السهم ده كده؟</h2><span class="hint">كل سطر رقم حقيقي من بيانات الجلسة</span></div>
@@ -2739,6 +2907,7 @@ function render() {
   app.innerHTML = statusStrip() + html;
   document.body.classList.add('booted');
   const bsk = document.getElementById('boot'); if (bsk) bsk.remove();
+  if (parts[0] === 's' && parts[1]) tvChart(decodeURIComponent(parts[1]));
   document.querySelectorAll('.nav a, .botnav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
   const nAl = alertsHit().length;
   document.querySelectorAll('.navbadge').forEach((b) => { b.textContent = nAl ? String(nAl) : ''; b.hidden = !nAl; });
@@ -2834,6 +3003,23 @@ function render() {
       setWatch(l); render();
     };
   }
+}
+
+/* ================== شارت TradingView ================== */
+function tvChart(sym) {
+  const box = $('#tvchart');
+  if (!box) return;
+  const tick = (sym || '').replace(/[^A-Z0-9]/gi, '');
+  const sc = document.createElement('script');
+  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.async = true;
+  sc.innerHTML = JSON.stringify({
+    autosize: true, symbol: 'EGX:' + tick, interval: 'D', timezone: 'Africa/Cairo',
+    theme: 'dark', style: '1', locale: 'ar_AE', hide_side_toolbar: false,
+    allow_symbol_change: false, withdateranges: true, details: false,
+    studies: ['STD;RSI', 'STD;SMA'], support_host: 'https://www.tradingview.com'
+  });
+  box.appendChild(sc);
 }
 
 /* ================== التشغيل ================== */
