@@ -904,6 +904,41 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
   .goldscreen .tile .tv small{font-size:11px}
 }
 
+/* ===== تبويبات ===== */
+.tabbar{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px;margin:8px 0 4px}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar .tab{flex:1 1 auto;min-width:calc(33.333% - 4px);text-align:center;padding:8px 10px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+.tabbar .tab.on{background:var(--gold);color:#0A0B0D;border-color:transparent}
+
+/* ===== أفضل الصفقات ===== */
+.pnote{margin:6px 0 12px;font-size:11px;color:var(--mut2);line-height:1.85}
+.picks{display:flex;flex-direction:column;gap:10px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.pick .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pick .pn{font-size:14px;font-weight:800;line-height:1.4}
+.pick .pn i{font-style:normal;color:var(--mut2);font-weight:600;font-size:11.5px;margin-inline-start:6px}
+.pick .ps{text-align:center;flex:0 0 auto}
+.pick .ps b{display:block;font-size:24px;font-weight:800;color:var(--gold2);line-height:1}
+.pick .ps span{display:block;font-size:10px;color:var(--mut2);margin-top:3px}
+.pick .pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pick .pl span{font-size:11px;font-weight:700;color:var(--mut);background:rgba(147,163,184,.09);border-radius:8px;padding:3px 8px}
+.pick .pr{display:flex;flex-direction:column;gap:4px;margin-top:10px;border-top:1px dashed rgba(27,37,52,.85);padding-top:9px}
+.pick .pc{font-size:11px;color:var(--mut2);line-height:1.6}
+.pick .pc b{color:var(--txt);font-weight:700;margin-inline-end:6px}
+.pick .pc i{font-style:normal;color:var(--mut2);opacity:.85}
+.pick .pi{margin-top:8px;font-size:11px;color:var(--warn);line-height:1.7}
+
+/* ===== خانة الطلب ===== */
+.ask{background:linear-gradient(160deg,rgba(212,175,55,.09),var(--card) 62%);border:1px solid rgba(212,175,55,.3);border-radius:20px;padding:16px}
+.ask .aq{font-size:16px;font-weight:800}
+.ask .asub{font-size:11.5px;color:var(--mut2);line-height:1.8;margin-top:5px}
+.ask .ab{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ask .achip{display:inline-flex;align-items:center;padding:9px 14px;border-radius:12px;background:#0b131d;border:1px solid var(--line2);font-size:12.5px;font-weight:700;color:var(--txt);cursor:pointer;font-family:inherit}
+.ask .achip:hover{border-color:var(--gold)}
+.ask .astep{font-size:10.5px;color:var(--mut2);margin-top:10px}
+.ask .ago{width:100%;margin-top:12px;background:var(--gold);color:#0A0B0D;border:0;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.ask .aback{margin-top:10px;background:none;border:0;color:var(--mut2);font-size:11px;font-family:inherit;cursor:pointer;padding:0}
+
 </style>
 </head>
 <body>
@@ -912,6 +947,7 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
     <a class="brand" href="#/"><span class="mark">▲</span><span class="bt">بورصة مصر<small>تيرمنال التحليل</small></span></a>
     <nav class="nav">
       <a href="#/" data-nav="home">السوق</a>
+      <a href="#/picks" data-nav="picks">أفضل الصفقات</a>
       <a href="#/movers" data-nav="movers">الرابحين</a>
       <a href="#/gold" data-nav="gold">الذهب</a>
       <a href="#/alerts" data-nav="alerts">تنبيهات<span class="badge navbadge" id="navalerts" hidden></span></a>
@@ -937,6 +973,7 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
 </footer>
 <nav class="botnav" aria-label="التنقل السريع">
   <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.6 12 3.5l8.5 7.1"/><path d="M5.5 9.6V20.5h13V9.6"/><path d="M9.6 20.5v-5.6h4.8v5.6"/></svg><span>السوق</span></a>
+  <a href="#/picks" data-nav="picks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.4v1.6A3 3 0 0 0 7.4 10"/><path d="M17 5.5h2.6v1.6a3 3 0 0 1-3 2.9"/><path d="M12 14v3.4M8.6 20.4h6.8"/></svg><span>الصفقات</span></a>
   <a href="#/screen" data-nav="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>الفلترة</span></a>
   <a href="#/gold" data-nav="gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v8.4M9.4 10.2h5.2M9.4 13.8h5.2"/></svg><span>الذهب</span></a>
   <a href="#/watch" data-nav="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.8 2.6 5.3 5.9.85-4.25 4.14 1 5.86L12 17.2l-5.25 2.75 1-5.86L3.5 9.95l5.9-.85z"/></svg><span>قائمتي</span></a>
@@ -1852,7 +1889,7 @@ const FRAMES = [
 const W_KEY = 'egx_watch_v1';
 
 /* ================== الحالة ================== */
-const S = { d: null, byT: {}, sort: { k: 'overall', dir: -1 }, q: '', scrHor: 'all', scrSec: 'all', scrMin: 0, scrFc: 'all', homeSec: null, editPos: null, mvMode: 'up', mvMin: 1, secBy: {}, mktVol: 1.8, goldTried: false };
+const S = { d: null, byT: {}, ask: { step: 0 }, askMed: null, sort: { k: 'overall', dir: -1 }, q: '', scrHor: 'all', scrSec: 'all', scrMin: 0, scrFc: 'all', homeSec: null, editPos: null, mvMode: 'up', mvMin: 1, secBy: {}, mktVol: 1.8, goldTried: false };
 
 /* ================== الهيدر ================== */
 function head() {
@@ -2005,6 +2042,8 @@ function viewHome() {
         </div>
       </div>
 
+      <div class="sec" style="margin-top:18px">${askBox()}</div>
+
       <div class="sec" style="margin-top:18px">
         <div class="tiles">
           <a class="tile" href="#/gold">
@@ -2131,7 +2170,7 @@ function filtered() {
 }
 
 /* ================== صفحة السهم ================== */
-function viewStock(t) {
+function viewStock(t, tab) {
   const o = S.byT[t];
   if (!o) return `<div class="empty">مش لاقي السهم ده. <a href="#/" class="gold">ارجع للسوق</a></div>`;
   const a = o.a, L = liq(o.turn);
@@ -2157,7 +2196,7 @@ function viewStock(t) {
     const gpos = rv == null ? 50 : ((rv + 1) / 2) * 100;
     return `<div class="fr"><div class="n">${nm}</div><div class="g ${l.c === 'g' ? 'up' : l.c === 'r' ? 'dn' : 'gold'}">${l.t}</div>
       <div class="gauge"><i style="left:${clamp(gpos, 2, 98)}%"></i></div>
-      <div class="d">تقييم ${rv == null ? '—' : bidi((rv > 0 ? '+' : '') + nf(rv, 2))}</div></div>`;
+      <div class="d">${rv == null ? '—' : `${bidi(nf(rv, 2))} من 1 · ${bidi(nf((rv + 1) * 50, 0))}/100`}</div></div>`;
   }).join('');
 
   const indRow = [
@@ -2172,38 +2211,34 @@ function viewStock(t) {
     ['بيتا', nf(o.beta, 2), num(o.beta) ? (o.beta > 1.2 ? 'أعلى مخاطرة من السوق' : o.beta < 0.8 ? 'أهدأ من السوق' : 'قريب من السوق') : '—']
   ].map(([k, v, d]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="muted" style="font-size:10px">${d}</div></div>`).join('');
 
-  return `
-  <a class="back" href="#/">→ رجوع للسوق</a>
-  <div class="dhead">
-    <div class="ttl"><h1>${esc(o.ar)}</h1>
-      <div class="tags"><span class="pill o mono">${esc(o.t)}</span><span class="pill n">${esc(o.secur)}</span>
-      <span class="pill ${L.c}">سيولة ${L.t}</span>${num(o.mc) ? `<span class="pill n">${nf(o.mc, 1)} مليار ج.م</span>` : ''}</div>
+  /* ===== تبويبات صفحة السهم: كل تبويب ليه لينك لوحده ===== */
+  const ST_TABS = [['decide', 'القرار'], ['chart', 'الشارت'], ['analysis', 'التحليل'], ['news', 'الأخبار'], ['fund', 'الأساسيات'], ['perf', 'الأداء']];
+  const active = ST_TABS.some((x) => x[0] === tab) ? tab : 'decide';
+  const tabbar = `<div class="tabbar">${ST_TABS.map(([k, nm]) => `<a href="#/s/${esc(o.t)}/${k}" class="tab${k === active ? ' on' : ''}">${nm}</a>`).join('')}</div>`;
+
+  const T = {};
+  T.decide = `${decisionTop(o, a)}
+    <div class="sec" style="margin-top:14px">
+      <div class="sechd"><h2>تنبيهاتك</h2><span class="hint">محفوظة على جهازك</span></div>
+      <div class="grid" style="grid-template-columns:1fr">${alertsBox(o)}</div>
+    </div>`;
+
+  T.chart = `
+  <div class="sec">
+    <div class="chartbox">
+      <div class="chd"><b>شارت ${esc(o.t)}</b> — فريمات حقيقية من TradingView (يومي/أسبوعي/شهري + داخل اليوم)</div>
+      <div id="tvchart" class="tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>
+      <a class="tvlink" href="https://www.tradingview.com/symbols/EGX-${esc(tv)}/" target="_blank" rel="noopener">افتح الشارت على TradingView لو مش بيظهر عندك ↗</a>
     </div>
-    <div class="px"><div class="p mono">${nf(o.p)} <small style="font-size:13px;color:var(--mut2)">ج.م</small></div>
-      <div class="c ${cls(o.ch)}">${pct(o.ch)} (${num0(o.cha)})</div></div>
   </div>
+  <div class="sec">
+    <div class="sechd"><h2>ليه السهم ده كده؟</h2><span class="hint">كل سطر رقم حقيقي من بيانات الجلسة</span></div>
+    <div class="reasons">
+      ${rc.slice(0, 10).map(([k, t]) => `<div class="reason ${k}"><span class="ic">${k === 'pos' ? '▲' : k === 'neg' ? '▼' : '●'}</span><div>${t}</div></div>`).join('') || '<div class="reason neu"><span class="ic">●</span><div>بيانات السهم ناقصة في الجلسة دي، التحليل محدود.</div></div>'}
+    </div>
+  </div>`;
 
-  <div class="rng">
-    <div class="lbl"><span>أدنى 52 أسبوع <b class="mono">${nf(o.lo52)}</b></span><span>مكانه من النطاق <b>${num(o.pos52) ? nf(o.pos52, 0) + '%' : '—'}</b></span><span>أعلى 52 أسبوع <b class="mono">${nf(o.hi52)}</b></span></div>
-    <div class="tr"><div class="kn" style="left:${pos}%"></div></div>
-    <div class="marks"><span>${bidi(nf(o.lo52))}</span><span>${bidi(nf(o.p))}</span><span>${bidi(nf(o.hi52))}</span></div>
-  </div>
-
-  ${decisionTop(o, a)}
-
-  <div class="detailhd"><span>التفاصيل المساندة</span><span class="hint">كل اللي تحت ده شرح وتفصيل للقرار اللي فوق</span></div>
-  <div class="stock-grid">
-    <aside class="stock-side">
-      <div class="sec">
-        <div class="sechd"><h2>تنبيهاتك</h2><span class="hint">محفوظة على جهازك</span></div>
-        <div class="grid" style="grid-template-columns:1fr">
-          ${alertsBox(o)}
-        </div>
-      </div>
-    </aside>
-
-    <div class="stock-main">
-
+  T.analysis = `
   <div class="verdicts">
     ${vcard('قصير الأجل (أيام–أسابيع)', a.short, 'مبني على فريم 15 دقيقة وساعة وADX وRSI قصير + زخم الأسبوع.')}
     ${vcard('متوسط الأجل (' + nb('1–6') + ' شهور)', a.medium, 'مبني على 4 ساعات ويومي وأسبوعي + مكان السعر من المتوسطات.')}
@@ -2218,28 +2253,11 @@ function viewStock(t) {
   ${scoreWhy(o, a)}
 
   <div class="sec">
-    <div class="sechd"><h2>التقييم على كل فريم</h2><span class="hint">تقييم المؤشرات مجمّعة على كل فريم (−1 بيع قوي ← +1 شراء قوي)</span></div>
+    <div class="sechd"><h2>التقييم على كل فريم</h2><span class="hint">من −1 (بيع قوي) إلى +1 (شرا قوي) — والنقط من 100</span></div>
     <div class="frames">${framesH}</div>
   </div>
 
   ${fcSection(o)}
-
-  ${newsBlock(o)}
-
-  <div class="sec">
-    <div class="chartbox">
-      <div class="chd"><b>شارت ${esc(o.t)}</b> — فريمات حقيقية من TradingView (يومي/أسبوعي/شهري + داخل اليوم)</div>
-      <div id="tvchart" class="tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>
-      <a class="tvlink" href="https://www.tradingview.com/symbols/EGX-${esc(tv)}/" target="_blank" rel="noopener">افتح الشارت على TradingView لو مش بيظهر عندك ↗</a>
-    </div>
-  </div>
-
-  <div class="sec">
-    <div class="sechd"><h2>ليه السهم ده كده؟</h2><span class="hint">كل سطر رقم حقيقي من بيانات الجلسة</span></div>
-    <div class="reasons">
-      ${rc.slice(0, 10).map(([k, t]) => `<div class="reason ${k}"><span class="ic">${k === 'pos' ? '▲' : k === 'neg' ? '▼' : '●'}</span><div>${t}</div></div>`).join('') || '<div class="reason neu"><span class="ic">●</span><div>بيانات السهم ناقصة في الجلسة دي، التحليل محدود.</div></div>'}
-    </div>
-  </div>
 
   <div class="sec">
     <div class="sechd"><h2>المؤشرات بالأرقام</h2><span class="hint">اقرا الرقم ومعناه في نفس السطر</span></div>
@@ -2271,8 +2289,11 @@ function viewStock(t) {
       </div>
       <div class="fdis">الاستراتيجيات دي حسابات من الأرقام المتاحة في الجلسة (سعر، متوسطات، RSI، ADX، تقلب، نطاق 52 أسبوع، قوائم مالية). كل واحدة نظرية معروفة مطبّقة على الأرقام، ومش توصية ولا ضمان — وقد تتفق أو تختلف، وده طبيعي.</div>
     </details>
-  </div>
+  </div>`;
 
+  T.news = newsBlock(o);
+
+  T.fund = `
   <div class="sec">
     <div class="sechd"><h2>الأرقام الأساسية</h2><span class="hint">من قوائم الشركة — مش تقديرات</span></div>
     <div class="stats">
@@ -2286,17 +2307,35 @@ function viewStock(t) {
       <div class="stat"><div class="k">قيمة التداول</div><div class="v">${nf(o.turn, 0)}<small>م</small></div><div class="muted" style="font-size:10px">مليون جنيه</div></div>
       <div class="stat"><div class="k">الكمية</div><div class="v">${nf(o.vol, 0)}</div><div class="muted" style="font-size:10px">أسهم متداولة</div></div>
     </div>
-  </div>
+  </div>`;
 
+  T.perf = `
   <div class="sec">
     <div class="sechd"><h2>الأداء عبر الفترات</h2></div>
     <div class="stats">
       ${[['أسبوع', o.pw], ['شهر', o.pm], ['3 شهور', o.p3m], ['6 شهور', o.p6m], ['من أول السنة', o.pytd], ['سنة', o.py]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls(v)}">${pct(v)}</div></div>`).join('')}
     </div>
+  </div>`;
+
+  return `
+  <a class="back" href="#/">→ رجوع للسوق</a>
+  <div class="dhead">
+    <div class="ttl"><h1>${esc(o.ar)}</h1>
+      <div class="tags"><span class="pill o mono">${esc(o.t)}</span><span class="pill n">${esc(o.secur)}</span>
+      <span class="pill ${L.c}">سيولة ${L.t}</span>${num(o.mc) ? `<span class="pill n">${nf(o.mc, 1)} مليار ج.م</span>` : ''}</div>
+    </div>
+    <div class="px"><div class="p mono">${nf(o.p)} <small style="font-size:13px;color:var(--mut2)">ج.م</small></div>
+      <div class="c ${cls(o.ch)}">${pct(o.ch)} (${num0(o.cha)})</div></div>
   </div>
 
-    </div>
-  </div>`;
+  <div class="rng">
+    <div class="lbl"><span>أدنى 52 أسبوع <b class="mono">${nf(o.lo52)}</b></span><span>مكانه من النطاق <b>${num(o.pos52) ? nf(o.pos52, 0) + '%' : '—'}</b></span><span>أعلى 52 أسبوع <b class="mono">${nf(o.hi52)}</b></span></div>
+    <div class="tr"><div class="kn" style="left:${pos}%"></div></div>
+    <div class="marks"><span>${bidi(nf(o.lo52))}</span><span>${bidi(nf(o.p))}</span><span>${bidi(nf(o.hi52))}</span></div>
+  </div>
+
+  ${tabbar}
+  ${T[active]}`;
 }
 
 function frameRows(o) {
@@ -2552,6 +2591,7 @@ function stratStage(o) {
 function viewScreen() {
   return `<div class="sec" style="margin-top:20px">
     <div class="sechd"><h1>فلترة الأسهم</h1><span class="hint">اختار الأفق والقطاع والحد الأدنى للتقييم</span></div>
+    ${askBox()}
     ${screenerHTML()}
   </div>`;
 }
@@ -2704,6 +2744,184 @@ function goldScore(st) {
   const vSc = vr < 0.8 ? 75 : vr <= 1.2 ? 55 : 35;
   const score = Math.round(0.35 * tSc + 0.3 * rSc + 0.2 * pSc + 0.15 * vSc);
   return { score, trend, tSc, rSc, pSc, vSc, vr };
+}
+
+/* ================== أفضل الصفقات: ترتيب بعوامل محسوبة ================== */
+const PICK_CACHE = {};
+function pickComps(o, a, D, mode) {
+  const C = [];
+  const put = (k, v, w, txt) => { if (num(v)) C.push({ k, v: clamp(v, 0, 100), w, txt }); };
+  const volR = num(o.avol) && o.avol > 0 && num(o.vol) ? o.vol / o.avol : null;
+  const liq = num(o.turn) ? clamp(Math.log10(Math.max(1, o.turn)) * 22, 0, 100) : null;
+  if (mode === 'trd') {
+    put('أفق قصير', a.short, 0.22, 'فريم قصير + فريم الساعة + RSI وADX وزخم');
+    put('قوة الاتجاه', num(o.aD) ? clamp(o.aD * 3.2, 0, 100) : null, 0.16, `ADX ${bidi(nf(o.aD, 0))}`);
+    put('تأكيد الحجم', volR != null ? clamp((volR - 0.7) * 90, 0, 100) : null, 0.14, `الحجم ${bidi(nf(volR, 2) + '×')} المتوسط`);
+    put('عائد/مخاطرة', num(D.rr) ? clamp(D.rr * 40, 0, 100) : null, 0.18, `ر/خ ${bidi('1 : ' + nf(D.rr, 2))}`);
+    put('RSI متوازن', num(o.RD) ? clamp(100 - Math.abs(o.RD - 52) * 3, 0, 100) : null, 0.10, `RSI ${bidi(nf(o.RD, 0))}`);
+    put('قريب من متوسط 20', num(o.s20) ? clamp(100 - Math.abs(o.s20) * 22, 0, 100) : null, 0.10, `بعيد ${bidi(nf(Math.abs(o.s20), 1) + '%')} عن متوسط 20 يوم`);
+    put('سيولة', liq, 0.10, `تداول ${bidi(nf(o.turn, 0))} مليون ج.م`);
+  } else {
+    put('أفق طويل', a.long, 0.22, 'قيمة وربحية وديون + اتجاه شهري');
+    const q = [];
+    if (num(o.roe)) q.push(clamp(o.roe * 4, 0, 100));
+    if (num(o.de)) q.push(clamp(100 - o.de * 60, 0, 100));
+    if (num(o.pe) && o.pe > 0) q.push(clamp(100 - (o.pe - 5) * 5, 0, 100));
+    if (num(o.dy)) q.push(clamp(o.dy * 12, 0, 100));
+    if (num(o.mos)) q.push(clamp(50 + o.mos, 0, 100));
+    put('جودة الأساس', q.length ? q.reduce((x, y) => x + y, 0) / q.length : null, 0.26,
+      `ROE ${num(o.roe) ? bidi(nf(o.roe, 1) + '%') : '—'} · P/E ${num(o.pe) ? bidi(nf(o.pe, 1)) : '—'} · ديون/حقوق ${num(o.de) ? bidi(nf(o.de, 2)) : '—'}`);
+    put('اتجاه طويل', (num(o.s200) ? (o.s200 > 0 ? 100 : 0) : 50) * 0.5 + (num(o.s50) ? (o.s50 > 0 ? 100 : 0) : 50) * 0.5, 0.16,
+      [num(o.s200) ? (o.s200 > 0 ? 'فوق متوسط 200 يوم' : 'تحت متوسط 200 يوم') : 'متوسط 200 غير متاح',
+       num(o.s50) ? (o.s50 > 0 ? 'وفوق متوسط 50 يوم' : 'وتحت متوسط 50 يوم') : null].filter(Boolean).join(' '));
+    put('عائد/مخاطرة', num(D.rr) ? clamp(D.rr * 40, 0, 100) : null, 0.14, `ر/خ ${bidi('1 : ' + nf(D.rr, 2))}`);
+    put('سيولة', liq, 0.12, `تداول ${bidi(nf(o.turn, 0))} مليون ج.م`);
+    put('قرب من قاع السنة', num(o.pos52) ? clamp(100 - o.pos52, 0, 100) : null, 0.10, `مكانه ${bidi(nf(o.pos52, 0) + '%')} من نطاق السنة`);
+  }
+  const sw = C.reduce((t, c) => t + c.w, 0);
+  const score = sw ? C.reduce((t, c) => t + c.v * c.w, 0) / sw : null;
+  return { C, score };
+}
+function picksFor(mode) {
+  if (PICK_CACHE[mode]) return PICK_CACHE[mode];
+  const out = [];
+  (S.d.stocks || []).forEach((o) => {
+    if (!num(o.p) || o.p <= 0) return;
+    if (!num(o.turn) || o.turn < 5) return;
+    const a = o.a; if (!a) return;
+    const D = decision(o);
+    if (!D || !num(D.rr) || !num(D.t1) || !num(D.stop)) return;
+    const r = pickComps(o, a, D, mode);
+    if (!num(r.score)) return;
+    out.push({ o, a, D, C: r.C, score: r.score });
+  });
+  out.sort((x, y) => y.score - x.score);
+  PICK_CACHE[mode] = out;
+  return out;
+}
+function pickCard(p) {
+  const { o, D, C, score } = p;
+  const top = C.slice().sort((x, y) => y.v * y.w - x.v * x.w).slice(0, 3);
+  const lvl = score >= 68 ? { t: 'قوية', c: 'g' } : score >= 55 ? { t: 'متوسطة', c: 'a' } : { t: 'ضعيفة', c: 'n' };
+  return `<div class="pick">
+    <div class="ph">
+      <a class="pn" href="#/s/${esc(o.t)}">${esc(o.ar)} <i>${esc(o.t)}</i></a>
+      <div class="ps"><b>${bidi(nf(score, 0))}</b><span>من 100 · ${lvl.t}</span></div>
+    </div>
+    <div class="pl">
+      <span>${bidi(nf(o.p))} ج.م</span>
+      <span class="${cls(o.ch)}">${pct(o.ch, 2)}</span>
+      <span>هدف ${bidi(nf(D.t1))}</span>
+      <span>ستوب ${bidi(nf(D.stop))}</span>
+      <span>${num(D.rr) ? 'ر/خ ' + bidi('1 : ' + nf(D.rr, 2)) : 'ر/خ —'}</span>
+    </div>
+    <div class="pr">${top.map((c) => `<span class="pc"><b>${c.k}</b> ${bidi(nf(c.v, 0))} <i>${c.txt}</i></span>`).join('')}</div>
+    <div class="pi">يلغيها: إغلاق تحت ${bidi(nf(D.stop) + ' ج.م')} — ${D.t1IsHi ? 'والهدف الأول هو أعلى 52 أسبوع' : 'والهدف الأول على التقلب (3×ATR)'}</div>
+  </div>`;
+}
+function viewPicks(sub) {
+  const mode = sub === 'trd' ? 'trd' : 'inv';
+  const all = picksFor(mode);
+  const list = all.slice(0, 15);
+  const tabs = `<div class="tabbar">
+    <a href="#/picks/inv" class="tab${mode === 'inv' ? ' on' : ''}">استثمار</a>
+    <a href="#/picks/trd" class="tab${mode === 'trd' ? ' on' : ''}">تداول قصير</a>
+  </div>`;
+  const body = list.length
+    ? list.map(pickCard).join('')
+    : '<div class="card empty">مفيش صفقات مطابقة للشروط في الجلسة دي — الحد الأدنى للسيولة 5 مليون جنيه في اليوم، ولازم مستوى هدف وستوب محسوبين.</div>';
+  return `<div class="sec">
+    <div class="sechd"><h2>أفضل الصفقات</h2><span class="hint">${bidi(all.length)} سهم عدّى شرط السيولة والمستويات</span></div>
+    ${tabs}
+    <div class="pnote">درجة القوة = متوسط مرجّح للعوامل المكتوبة في كل صف (${mode === 'inv' ? 'أفق طويل، جودة الأساس، الاتجاه، العائد/المخاطرة، السيولة، القرب من قاع السنة' : 'أفق قصير، قوة الاتجاه، تأكيد الحجم، العائد/المخاطرة، RSI، القرب من متوسط 20، السيولة'}). كل عامل محسوب من بيانات الجلسة، والدرجة مش توصية ولا ضمان.</div>
+    <div class="picks">${body}</div>
+  </div>`;
+}
+
+/* ================== خانة الطلب: حوار تلات أسئلة ================== */
+function askMedianVola() {
+  if (num(S.askMed)) return S.askMed;
+  const v = (S.d.stocks || []).map((o) => o.vola).filter(num).sort((x, y) => x - y);
+  S.askMed = v.length ? v[Math.floor(v.length / 2)] : null;
+  return S.askMed;
+}
+function askResults() {
+  const A = S.ask;
+  const med = askMedianVola();
+  const mode = A.intent === 'trd' ? 'trd' : 'inv';
+  let pool = picksFor(mode);
+  if (A.intent === 'best') {
+    const m = new Map();
+    picksFor('trd').slice(0, 8).forEach((p) => m.set(p.o.t, p));
+    picksFor('inv').slice(0, 8).forEach((p) => { if (!m.has(p.o.t)) m.set(p.o.t, p); });
+    pool = [...m.values()].sort((x, y) => y.score - x.score);
+  }
+  let list = pool;
+  const notes = [];
+  if (A.risk === 'low' && num(med)) { list = list.filter((p) => !num(p.o.vola) || p.o.vola <= med); notes.push(`تقلب يومي ≤ ${nf(med, 2)}%`); }
+  if (A.risk === 'mid' && num(med)) { list = list.filter((p) => !num(p.o.vola) || p.o.vola <= med * 1.6); notes.push(`تقلب يومي ≤ ${nf(med * 1.6, 2)}%`); }
+  if (A.sec && A.sec !== 'all') {
+    const g = (S.d.sectors || []).find((x) => x.k === A.sec);
+    list = list.filter((p) => p.o.sec === A.sec);
+    notes.push('قطاع ' + (g ? g.ar : A.sec));
+  }
+  return { list: list.slice(0, 5), total: list.length, notes, mode };
+}
+function askBox() {
+  const A = S.ask || { step: 0 };
+  const intentName = { inv: 'استثمار', trd: 'تداول قصير', best: 'أفضل صفقة دلوقتي' };
+  if (A.step === 0) {
+    return `<div class="ask">
+      <div class="aq">بتدوّر على إيه؟</div>
+      <div class="asub">اضغط، وهنسألك تلات أسئلة قصيرة ونرجّعلك قايمة قصيرة من نفس أرقام المنصة.</div>
+      <button class="ago" data-ask="open">ابدأ</button>
+    </div>`;
+  }
+  if (A.step === 1) {
+    return `<div class="ask">
+      <div class="aq">ناوي على إيه؟</div>
+      <div class="ab">
+        <button class="achip" data-ask="intent:inv">استثمار</button>
+        <button class="achip" data-ask="intent:trd">تداول قصير</button>
+        <button class="achip" data-ask="intent:best">أفضل صفقة دلوقتي</button>
+      </div>
+      <div class="astep">سؤال 1 من 3</div>
+    </div>`;
+  }
+  if (A.step === 2) {
+    return `<div class="ask">
+      <div class="aq">المخاطرة اللي تريحك؟</div>
+      <div class="ab">
+        <button class="achip" data-ask="risk:low">منخفضة</button>
+        <button class="achip" data-ask="risk:mid">متوسطة</button>
+        <button class="achip" data-ask="risk:high">مفيش مشكلة</button>
+      </div>
+      <div class="astep">سؤال 2 من 3 · ${intentName[A.intent] || ''}</div>
+      <button class="aback" data-ask="back">رجوع</button>
+    </div>`;
+  }
+  if (A.step === 3) {
+    const secs = (S.d.sectors || []).slice().sort((x, y) => y.n - x.n).slice(0, 8);
+    return `<div class="ask">
+      <div class="aq">قطاع معين؟</div>
+      <div class="ab">
+        <button class="achip" data-ask="sec:all">كل القطاعات</button>
+        ${secs.map((g) => `<button class="achip" data-ask="sec:${esc(g.k)}">${esc(g.ar)}</button>`).join('')}
+      </div>
+      <div class="astep">سؤال 3 من 3</div>
+      <button class="aback" data-ask="back">رجوع</button>
+    </div>`;
+  }
+  const R = askResults();
+  return `<div class="ask">
+    <div class="aq">${R.total === 1 ? 'صفقة واحدة مطابقة' : R.total === 2 ? 'صفقتين مطابقتين' : `${bidi(R.total)} صفقات مطابقة`}</div>
+    <div class="asub">${intentName[A.intent] || ''}${R.notes.length ? ' · ' + R.notes.join(' · ') : ''}${R.total > R.list.length ? ` · أقوى ${bidi(R.list.length)}` : ''}</div>
+    <div class="picks" style="margin-top:12px">${R.list.length ? R.list.map(pickCard).join('') : '<div class="empty">مفيش صفقة مطابقة للإجابات دي — جرّب مخاطرة أعلى أو قطاع تاني.</div>'}</div>
+    <div class="ab" style="margin-top:10px">
+      <button class="achip" data-ask="reset">ابدأ من جديد</button>
+      <a class="achip" href="#/picks/${R.mode}">كل الصفقات</a>
+    </div>
+  </div>`;
 }
 
 /* ================== شاشة الذهب: تلات مربعات ================== */
@@ -2970,7 +3188,8 @@ function render() {
   const h = location.hash.replace(/^#\/?/, '');
   const parts = h.split('/').filter(Boolean);
   let nav = 'home', html = '';
-  if (parts[0] === 's' && parts[1]) { nav = 'home'; html = viewStock(decodeURIComponent(parts[1]).toUpperCase()); }
+  if (parts[0] === 's' && parts[1]) { nav = 'home'; html = viewStock(decodeURIComponent(parts[1]).toUpperCase(), parts[2] || 'decide'); }
+  else if (parts[0] === 'picks') { nav = 'picks'; html = viewPicks(parts[1]); }
   else if (parts[0] === 'screen') { nav = 'screen'; html = viewScreen(); }
   else if (parts[0] === 'watch') { nav = 'watch'; html = viewWatch(); }
   else if (parts[0] === 'alerts') { nav = 'alerts'; html = viewAlerts(); }
@@ -3029,6 +3248,20 @@ function render() {
     hs.onblur = () => setTimeout(() => { res.hidden = true; }, 200);
   }
   bindTable(app);
+  document.querySelectorAll('[data-ask]').forEach((el) => {
+    el.onclick = (ev) => {
+      if (el.tagName === 'A') return;
+      if (ev) ev.preventDefault();
+      const v = el.dataset.ask;
+      if (v === 'open') S.ask = { step: 1 };
+      else if (v === 'reset') S.ask = { step: 0 };
+      else if (v === 'back') S.ask.step = Math.max(1, S.ask.step - 1);
+      else if (v.indexOf('intent:') === 0) { S.ask.intent = v.slice(7); S.ask.step = 2; }
+      else if (v.indexOf('risk:') === 0) { S.ask.risk = v.slice(5); S.ask.step = 3; }
+      else if (v.indexOf('sec:') === 0) { S.ask.sec = v.slice(4); S.ask.step = 4; }
+      render();
+    };
+  });
 
   // محفظتي
   const szgo = $('#szgo');
