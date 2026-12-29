@@ -3591,7 +3591,7 @@ function picksForHorizon(hz) {
     const [above, below, tot] = row.p[hz.ix];
     if (!(tot >= FC_MINWIN) || !num(above) || !num(below)) return;
     const score = num(row.sc && row.sc[hz.ix]) ? clamp(row.sc[hz.ix], 0, 100) : clamp(50 + (above - 10) * 2, 0, 100);
-    const dir = fcDir(above, below);
+    const dir = fcDirOf({ score: score });
     if (!dir) return;
     const stop = p * Math.exp(-FC_Z * (row.sd / 100) * Math.sqrt(hz.h));
     out.push({ o, sym, p, above, below, tot, score, dir, stop, loss: (1 - stop / p) * 100 });
@@ -3607,7 +3607,7 @@ function pickRow(r, i, isBest) {
       <span class="pks">${bidi(nf(r.score, 0))}<small>/100</small></span></div>
     <div class="pkd ${r.dir.k}">${r.dir.t}</div>
     <div class="pkl"><span>دخول <b>${bidi(nf(r.p))}</b></span><span>ستوب <b>${bidi(nf(r.stop))}</b></span><span>خسارة <b>${bidi(nf(r.loss, 1) + '%')}</b> لو نزل</span></div>
-    <div class="pkb">طلع فوق سقف المدى ${bidi(nf(r.above, 1) + '%')} · نزل تحت الستوب ${bidi(nf(r.below, 1) + '%')} · ${bidi(r.tot)} مرة</div>
+    <div class="pkb">الدرجة من مزيج مقاس على التاريخ · فوق سقف المدى ${bidi(nf(r.above, 1) + '%')} · تحت الستوب ${bidi(nf(r.below, 1) + '%')} · ${bidi(r.tot)} مرة</div>
   </div>`;
 }
 
