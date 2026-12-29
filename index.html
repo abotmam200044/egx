@@ -1006,6 +1006,20 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
 .gmethod,.gtest{font-size:var(--fs-xs);color:var(--mut);line-height:1.8;margin-top:6px}
 .gmethod b,.gtest b{color:var(--txt)}
 .fcunknown{font-size:var(--fs-sm);line-height:1.9;color:var(--mut)}
+.plbox{background:var(--card);border-radius:var(--r-lg);padding:12px 14px}
+.plrow{border-bottom:1px solid var(--line);padding:10px 0}
+.plrow:last-of-type{border-bottom:0}
+.plh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.plh b{font-size:var(--fs-sm);font-weight:700}
+.plh span{font-size:var(--fs-2xs);color:var(--mut2);margin-inline-start:auto}
+.plg{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:560px}
+.plg>div{background:var(--card2);border-radius:10px;padding:7px 9px;min-width:0}
+.plg span{display:block;font-size:var(--fs-2xs);color:var(--mut2);font-weight:600}
+.plg b{display:block;direction:rtl;text-align:right;font-size:var(--fs-md);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.plg i{display:block;direction:rtl;text-align:right;font-style:normal;font-size:10px;color:var(--mut2);margin-top:1px}
+.plr{font-size:var(--fs-2xs);color:var(--mut);line-height:1.7;margin-top:6px}
+.plna{font-size:var(--fs-2xs);color:var(--warn);line-height:1.7}
+
 #fcblock .gmethod,#fcblock .gtest,#fcblock .gnote,#fcblock .grm{max-width:86ch}
 .fcunknown b{color:var(--warn)}
 /* ريل «أوسع مدى»: الاسم سطر لوحده والأرقام تحته — الأسماء العربية الطويلة كانت بتزحم السعر */
@@ -1311,25 +1325,29 @@ function fcParse(j) {
 
 /* سجل الطريقة نفسها: نمشي على السلسلة بنفس الأفق ونفس نافذة التقلب.
    النافذة اللي فيها فجوة تقويمية أكبر من الضعف بتتستبعد وتتعد، مش بتتكمّل بالاستقراء. */
-function fcBacktest(A) {
+function fcBacktest(A, H) {
   const n = A.n;
-  let hits = 0, tot = 0, excl = 0, first = null, last = null;
-  if (n < FC_LOOK + FC_H + 1) return { hits: 0, tot: 0, excl: 0, first: null, last: null, rate: null };
+  H = H || FC_H;
+  let hits = 0, below = 0, above = 0, tot = 0, excl = 0, first = null, last = null;
+  if (n < FC_LOOK + H + 1) return { h: H, hits: 0, below: 0, above: 0, tot: 0, excl: 0, first: null, last: null, rate: null };
   let sum = 0, sq = 0;
   for (let k = 1; k <= FC_LOOK; k++) { sum += A.R[k]; sq += A.R[k] * A.R[k]; }
-  for (let i = FC_LOOK; i <= n - 1 - FC_H; i++) {
+  for (let i = FC_LOOK; i <= n - 1 - H; i++) {
     if (i > FC_LOOK) { sum += A.R[i] - A.R[i - FC_LOOK]; sq += A.R[i] * A.R[i] - A.R[i - FC_LOOK] * A.R[i - FC_LOOK]; }
     const mean = sum / FC_LOOK;
     const sd = Math.sqrt(Math.max(0, sq / FC_LOOK - mean * mean));
-    if (A.DAY[i + FC_H] - A.DAY[i - FC_LOOK + 1] > (FC_LOOK + FC_H) * 2) { excl++; continue; }
-    const lo = A.C[i] * Math.exp(-FC_Z * sd * Math.sqrt(FC_H));
-    const hi = A.C[i] * Math.exp(FC_Z * sd * Math.sqrt(FC_H));
+    if (A.DAY[i + H] - A.DAY[i - FC_LOOK + 1] > (FC_LOOK + H) * 2) { excl++; continue; }
+    const lo = A.C[i] * Math.exp(-FC_Z * sd * Math.sqrt(H));
+    const hi = A.C[i] * Math.exp(FC_Z * sd * Math.sqrt(H));
+    const close = A.C[i + H];
     tot++;
-    if (A.C[i + FC_H] >= lo && A.C[i + FC_H] <= hi) hits++;
+    if (close >= lo && close <= hi) hits++;
+    else if (close < lo) below++;
+    else above++;
     if (first == null) first = A.D[i];
-    last = A.D[i + FC_H];
+    last = A.D[i + H];
   }
-  return { hits: hits, tot: tot, excl: excl, first: first, last: last, rate: tot ? (hits / tot) * 100 : null };
+  return { h: H, hits: hits, below: below, above: above, tot: tot, excl: excl, first: first, last: last, rate: tot ? (hits / tot) * 100 : null };
 }
 
 function fcGet(t) {
@@ -1344,13 +1362,14 @@ function fcGet(t) {
   return FCS[k];
 }
 function fcRepaint(k) {
-  const box = document.getElementById('fcblock');
-  if (!box) return;
   const m = /^#\/s\/([^/]+)/.exec(location.hash || '');
   if (!m || decodeURIComponent(m[1]).toUpperCase() !== k) return;
   const o = S.byT && S.byT[k];
   if (!o) return;
-  box.innerHTML = fcBodyHTML(o);
+  const a = document.getElementById('fcblock');
+  if (a) a.innerHTML = fcBodyHTML(o);
+  const b = document.getElementById('fcplan');
+  if (b) b.innerHTML = fcPlanHTML(o);
 }
 
 /* ===== ملخص التوقع لكل سهم =====
@@ -1452,6 +1471,76 @@ function fcBodyHTML(o) {
     <div class="gtest"><b>سجل الطريقة نفسها على سلسلة السهم:</b> ${rec}</div>
     <div class="gnote">السجل ده قياس للنموذج على نفس السلسلة اللي اتبنى منها، فهو سقف مش ضمان — مش باكتست لاستراتيجية شراء أو بيع، هو بس قياس إن المدى بيغطي الحركة الفعلية بنفس النسبة اللي بيدّعيها. والمدى مش توصية ولا رقم متوقع للسهم بكره.</div>
     <div class="gnote">السلسلة: ${esc(j.src || 'Yahoo Finance')} (${esc(j.y || t + '.CA')}) — ${bidi(A.n)} جلسة من ${bidi(fcd(A.D[0]))} لـ ${bidi(fcd(lastDate))}، آخر إغلاق ${bidi(nf(lastClose))} ج.م. سعر الجلسة من سكانر البورصة (TradingView).</div>
+  </div>`;
+}
+
+/* ================== خطة الصفقة من نفس الموديل ==================
+   الدخول = سعر الجلسة نفسه (مش مستوى مُحسَّن مخترع)، والستوب = الحد الأدنى للمدى 80%
+   على نفس المدة، والمدة = عدد جلسات صريح. والسجل المقاس على السلسلة نفسها بيقول
+   كام مرة الإغلاق عند نهاية المدة نزل تحت الستوب ده — رقم مقاس، مش وعد. */
+const FC_PLAN = [
+  { nm: 'قصير', h: 5, dur: 'أسبوع تداول', days: '~7 أيام' },
+  { nm: 'متوسط', h: 21, dur: 'شهر تداول', days: '~30 يوم' },
+  { nm: 'طويل', h: 63, dur: '3 شهور تداول', days: '~91 يوم' }
+];
+
+const fcSess = (n) => bidi(n + (n >= 3 && n <= 10 ? ' جلسات' : ' جلسة'));
+
+function fcPlanHTML(o) {
+  const t = String(o.t || '').toUpperCase();
+  const p = num(o.p) && o.p > 0 ? o.p : null;
+  if (!p) return '<div class="fcunknown"><b>مش معروف.</b> مفيش سعر للسهم في الجلسة، والخطة كلها بتتحسب على سعر الجلسة.</div>';
+  const st = fcGet(t);
+  if (st.st === 'load') return '<div class="gnote">بنجيب سلسلة إغلاقات السهم…</div>';
+  if (st.st === 'none') return `<div class="fcunknown"><b>مش معروف.</b> مفيش سلسلة إغلاقات يومية للسهم ده في مصدر السلسلة (${esc(t)}.CA)، فمفيش تقلب محقق يتحسب عليه ستوب ولا مدة.</div>`;
+  const j = st.j, A = fcParse(j);
+  if (A.n < FC_LOOK + FC_H + 1) return `<div class="fcunknown"><b>مش معروف.</b> سلسلة السهم ${bidi(A.n)} جلسة، والخطة محتاجة ${bidi(FC_LOOK + FC_H + 1)} جلسة على الأقل. مفيش ستوب ولا مدة معروضين.</div>`;
+  const spanNow = A.DAY[A.n - 1] - A.DAY[A.n - 1 - FC_LOOK];
+  if (spanNow > FC_LOOK * 2) return `<div class="fcunknown"><b>مش معروف.</b> آخر ${bidi(FC_LOOK)} جلسة متفرقين على ${bidi(Math.round(spanNow))} يوم — السلسلة فيها فجوات كبيرة، والتقلب المحسوب عليها مش تقلب السهم الحقيقي.</div>`;
+  const nowD = new Date();
+  const todayDay = Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth(), nowD.getUTCDate()) / 86400000;
+  if (todayDay - fcDayNum(A.D[A.n - 1]) > FC_STALE) return `<div class="fcunknown"><b>مش معروف.</b> السلسلة واقفة عند ${bidi(fcd(A.D[A.n - 1]))} — أقدم من ${bidi(FC_STALE)} يوم. خطة على تقلب سلسلة واقفة مش خطة للسهم دلوقتي.</div>`;
+  const lastClose = A.C[A.n - 1];
+  if (Math.abs(p / lastClose - 1) > FC_MAXDEV) return `<div class="fcunknown"><b>مش معروف.</b> سعر الجلسة ${bidi(nf(p))} ج.م وآخر إغلاق في السلسلة ${bidi(nf(lastClose))} ج.م — فرق كبير، والسلسلة مش متوافقة مع سعر الجلسة.</div>`;
+
+  let sum = 0, sq = 0;
+  for (let i = A.n - FC_LOOK; i < A.n; i++) { sum += A.R[i]; sq += A.R[i] * A.R[i]; }
+  const mean = sum / FC_LOOK;
+  const sd = Math.sqrt(Math.max(0, sq / FC_LOOK - mean * mean));
+
+  const rows = FC_PLAN.map((P) => {
+    const need = FC_LOOK + P.h + 1;
+    if (A.n < need) return `<div class="plrow"><div class="plh"><b>${P.nm} — ${fcSess(P.h)}</b><span>${P.dur} · ${P.days} في السهم</span></div>
+      <div class="plna">السلسلة ${bidi(A.n)} جلسة بس، والمدة دي محتاجة ${bidi(need)} جلسة. مفيش ستوب معروض للمدة دي.</div></div>`;
+    const stop = p * Math.exp(-FC_Z * sd * Math.sqrt(P.h));
+    const dist = (stop / p - 1) * 100;
+    const bt = fcBacktest(A, P.h);
+    let rec;
+    if (bt.tot === 0) rec = `مفيش نافذة صالحة على المدة دي (اتستبعد ${bidi(bt.excl)} نافذة فيها فجوة).`;
+    else if (bt.tot < FC_MINWIN) rec = `السجل: ${bidi(bt.tot)} نافذة بس على المدة دي — أقل من ${bidi(FC_MINWIN)}، فمش بنعرض نسبة.`;
+    else rec = `السجل على المدة دي: الإغلاق عند نهاية المدة نزل تحت الستوب في <b>${bidi(nf((bt.below / bt.tot) * 100, 1))}%</b> من ${bidi(bt.tot)} نافذة (من ${bidi(fcd(bt.first))} لـ ${bidi(fcd(bt.last))})، وفوق المدى في ${bidi(nf((bt.above / bt.tot) * 100, 1))}%.`;
+    return `<div class="plrow">
+      <div class="plh"><b>${P.nm} — ${fcSess(P.h)}</b><span>${P.dur} · ${P.days} في السهم</span></div>
+      <div class="plg">
+        <div><span>الدخول</span><b>${bidi(nf(p))}</b><i>سعر الجلسة</i></div>
+        <div><span>الستوب</span><b>${bidi(nf(stop))}</b><i>${bidi(nf(dist, 1) + '%')} من الدخول</i></div>
+      </div>
+      <div class="plr">${rec}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="plbox">
+    ${rows}
+    <div class="gnote">الدخول في الخانات دي هو <b>سعر الجلسة نفسه</b> — مفيش مستوى دخول مُحسَّن مخترع هنا. الستوب هو الحد الأدنى للمدى 80% على نفس المدة، محسوب من التقلب المحقق على آخر ${bidi(FC_LOOK)} جلسة (${bidi(nf(sd * 100, 2) + '%')} يومي). مفيش رقم مستهدف ولا حركة متوقعة في الخانة دي.</div>
+    <div class="gnote">نسبة «نزل تحت الستوب» مقاسة على سلسلة السهم نفسها بنفس المدة، فهي وصف لتاريخ الطريقة مش وعد للمستقبل — ولو تقلب السهم اتغير بعد آخر جلسة في السلسلة، الرقم ده مش هيشوف التغيير. ومستويات الدخول والخروج بمنطق المتوسطات وATR فوق في كارت القرار حساب تاني مختلف — الاتنين مكتوب أساسهم.</div>
+    <div class="gnote">السلسلة: ${esc(j.src || 'Yahoo Finance')} (${esc(j.y || t + '.CA')}) — ${bidi(A.n)} جلسة من ${bidi(fcd(A.D[0]))} لـ ${bidi(fcd(A.D[A.n - 1]))}.</div>
+  </div>`;
+}
+
+function fcPlanSection(o) {
+  return `<div class="sec" style="margin-top:14px">
+    <div class="sechd"><h2>خطة الصفقة بالموديل — دخول، ستوب، مدة</h2><span class="hint">${bidi(5)} / ${bidi(21)} / ${bidi(63)} جلسة · من نفس تقلب التوقع</span></div>
+    <div id="fcplan">${fcPlanHTML(o)}</div>
   </div>`;
 }
 
@@ -2508,7 +2597,7 @@ function viewStock(t, tab) {
   const tabbar = `<div class="tabbar">${ST_TABS.map(([k, nm]) => `<a href="#/s/${esc(o.t)}/${k}" class="tab${k === active ? ' on' : ''}">${nm}</a>`).join('')}</div>`;
 
   const T = {};
-  T.decide = `${dataGaps(o)}${decisionTop(o, a)}
+  T.decide = `${dataGaps(o)}${decisionTop(o, a)}${fcPlanSection(o)}
     <div class="sec" style="margin-top:14px">
       <div class="sechd"><h2>تنبيهاتك</h2><span class="hint">محفوظة على جهازك</span></div>
       <div class="grid" style="grid-template-columns:1fr">${alertsBox(o)}</div>
