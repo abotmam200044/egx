@@ -1587,7 +1587,6 @@ function fcBodyHTML(o) {
   for (let i = A.n - FC_LOOK; i < A.n; i++) { sum += A.R[i]; sq += A.R[i] * A.R[i]; }
   const mean = sum / FC_LOOK;
   const sd = Math.sqrt(Math.max(0, sq / FC_LOOK - mean * mean));
-  const FEAT = fcFeat(A);
   const sdPct = sd * 100;
   const sig = sd * Math.sqrt(FC_H);
   const lo = p * Math.exp(-FC_Z * sig), hi = p * Math.exp(FC_Z * sig);
@@ -1682,7 +1681,7 @@ function fcScoreOf(f,H){
   const br=FC_FPCT[H]; if(!br) return null;
   if(z<=br[0]) return 0; if(z>=br[100]) return 100;
   let lo=0,hi=100; while(hi-lo>1){const mid=(lo+hi)>>1; if(br[mid]<=z) lo=mid; else hi=mid;}
-  const span=br[hi]-br[lo]||1; return Math.round(lo+(z-br[lo])/span);
+  const span=br[hi]-br[lo]||1; return Math.round((lo+(z-br[lo])/span)*10)/10;
 }
 
 function fcPlanCore(o) {
@@ -1706,6 +1705,7 @@ function fcPlanCore(o) {
   for (let i = A.n - FC_LOOK; i < A.n; i++) { sum += A.R[i]; sq += A.R[i] * A.R[i]; }
   const mean = sum / FC_LOOK;
   const sd = Math.sqrt(Math.max(0, sq / FC_LOOK - mean * mean));
+  const FEAT = fcFeat(A);
 
   /* نحسب التلات فترات الأول، وبعدين نختار الأنسب من نفس الأرقام اللي بتتعرض — مفيش رقم زيادة */
   const calc = FC_PLAN.map((P) => {
@@ -1775,10 +1775,10 @@ function fcPlanHTML(o) {
     const rec = `المدة المقاسة: من ${bidi(fcd(bt.first))} لـ ${bidi(fcd(bt.last))} — الدخول عند سعر الجلسة والستوب على مدى ${bidi(fcSess(P.h))}.`;
     return `<div class="plcard${isBest ? ' best' : ''}">
       <div class="plctop">${nm}${tag}<span class="plchip ${cc}">${ct}</span></div>
-      <div class="plcsc"><span><b>${nf(x.score, 0)}</b><small>/100</small></span></div>
+      <div class="plcsc"><span><b>${nf(x.score, 1)}</b><small>/100</small></span></div>
       <div class="plcbar"><i style="width:${x.score.toFixed(1)}%"></i><span class="plcmid"></span></div>
       <div class="pldir ${(fcDir(x.above, x.below) || {}).k || 'flat'}">${(fcDirOf(x) || { t: 'مفيش ميل واضح' }).t}</div>
-      <div class="plcbasis">محسوبة على: طلع فوق سقف المدى في <b>${bidi(nf(x.above, 1) + '%')}</b> من ${bidi(bt.tot)} مرة · نزل تحت الستوب في ${bidi(nf(x.below, 1) + '%')} · حركة السهم اليومية ${bidi(nf(sd * 100, 2) + '%')}</div>
+      <div class="plcbasis">الدرجة ${bidi(nf(x.score, 1))} من ${bidi(100)} على مزيج مقاس · وده تاريخ السهم نفسه: طلع فوق سقف المدى في <b>${bidi(nf(x.above, 1) + '%')}</b> من ${bidi(bt.tot)} مرة · نزل تحت الستوب في ${bidi(nf(x.below, 1) + '%')} · حركة السهم اليومية ${bidi(nf(sd * 100, 2) + '%')}</div>
       <div class="plg">
         <div><span>سعر الدخول</span><b>${bidi(nf(p))}</b><i>سعر الجلسة</i></div>
         <div><span>الستوب</span><b>${bidi(nf(x.stop))}</b><i>خسارة ${bidi(nf(Math.abs(x.dist), 1) + '%')}</i></div>
@@ -1790,11 +1790,10 @@ function fcPlanHTML(o) {
   /* سطر شرح العلامة الزرقاء — بيتغير حسب الحالة (أنسب / تعادل / مفيش ميزة / مفيش مقارنة) */
   let markNote;
   if (best) {
-    markNote = `<b>الدرجة دي معناها إيه:</b> 50 + (نسبة الإغلاق فوق المدى − ${bidi(10)}%) × ${bidi(2)}. يعني <b>${bidi(50)} = اللي المدى 80% بيفترضه من غير أي ميزة</b>، وكل نقطة فوق الـ${bidi(50)} = نص نقطة مئوية زيادة فوق الحد ده، وكل نقطة تحته = نص نقطة أقل. العلامة الصغيرة على شريط الدرجة عند النص = خط الـ${bidi(50)}. الدرجة مقاسة على تاريخ السهم نفسه بنفس المدة، ومش عائد متوقع ولا توصية، ومفيش وزن مخترع للتقلب ولا لسعر جوه المعادلة — التقلب ونسبة الستوب مكتوبين في سطر الأساس زي ما هما. و<b>«الأنسب»</b> هو أعلى درجة في التلاتة (${bidi(nf(best.above, 1) + '%')} مقابل ${bidi(elig.filter((z) => z !== best).map((z) => nf(z.above, 1) + '%').join(' و '))}).`
-      + (weak ? ` والنسبة دي أقل من ${bidi(10)}% اللي المدى 80% نفسه بيفترضها فوق، فمفيش ميزة واضحة لأي فترة على السهم ده.` : '')
-      + (best.score < 60 ? ` والدرجة دي ${bidi(nf(best.score, 0))} بس — حوالي المتوقع، يعني مفيش فترة على السهم ده فوق الحد بوضوح، والعلامة دي للأعلى بينهم مش لأداء قوي.` : '');
+    markNote = `<b>الدرجة دي معناها إيه:</b> مش رأي ومش عائد متوقع. دي رتبة السهم على مزيج قياسات اتأكد إنها بتفرق فعلاً على تاريخ ${bidi(210)} سهم و${bidi(96000)} حالة: <b>على الأسبوع</b> الزخم بسيط وبيشتغل، و<b>من شهر لـ3 شهور</b> اللي طلع كتير وبقى بعيد فوق متوسط ${bidi(200)} يوم بيرجع أضعف. الدرجة العالية = المتوقع أفضل من المتوسط، والواطية = الأضعف، وأهم اللي فيها <b>تحذيرها من تحت مش وعدها بفوق</b>. و<b>«الأنسب»</b> هو أعلى درجة في التلاتة (${bidi(nf(best.score, 0))} مقابل ${bidi(elig.filter((z) => z !== best).map((z) => nf(z.score, 0)).join(' و '))}).`
+      + (weak ? ` والدرجة ${bidi(nf(best.score, 0))} — تحت النص، يعني السهم ده مش أفضل من المتوسط على أي فترة.` : '');
   } else if (tie) {
-    markNote = `<b>الدرجة دي معناها إيه:</b> مش رأي ومش عائد متوقع. دي رتبة السهم على مزيج من قياسات اتأكد إنها بتفرق فعلاً على تاريخ ${bidi(210)} سهم و${bidi(96000)} حالة: <b>على الأسبوع</b> الزخم بسيط وبيشتغل (${bidi('t=2.0')})، و<b>من شهر لـ3 شهور</b> اللي طلع كتير وبقى بعيد فوق متوسط ${bidi(200)} يوم بيرجع أضعف (${bidi('t=5.2')}). يعني الدرجة العالية معناها المتوقع أفضل من المتوسط، والواطية معناها الأضعف — <b>وأهم اللي فيها تحذيرها من تحت، مش وعدها بفوق</b>. و<b>«الأنسب»</b> هو أعلى درجة في التلاتة (${bidi(nf(best.score, 0))} مقابل ${bidi(elig.filter((z) => z !== best).map((z) => nf(z.score, 0)).join(' و '))}).`;
+    markNote = `<b>مفيش فترة أعلى من التانية بوضوح.</b> الفترات طالعين بنفس الدرجة تقريباً، فمفيش «أنسب» — والدرجة نفسها (رتبة السهم على المزيج المقاس) موجودة على كل فترة.`;
   } else {
     markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> مفيش فترتين على الأقل عندهم عينة كفاية (${bidi(FC_MINWIN)} نافذة) عشان نقارن بينهم، فمفيش اختيار — والفترة اللي ملهاش عينة كفاية ملهاش درجة أصلاً.`;
   }
@@ -3594,9 +3593,10 @@ function picksForHorizon(hz) {
     const dir = fcDirOf({ score: score });
     if (!dir) return;
     const stop = p * Math.exp(-FC_Z * (row.sd / 100) * Math.sqrt(hz.h));
-    out.push({ o, sym, p, above, below, tot, score, dir, stop, loss: (1 - stop / p) * 100 });
+    const cz = num(row.cz && row.cz[hz.ix]) ? row.cz[hz.ix] : null;
+    out.push({ o, sym, p, above, below, tot, score, cz, dir, stop, loss: (1 - stop / p) * 100 });
   });
-  out.sort((x, y) => y.score - x.score);
+  out.sort((x, y) => y.score - x.score || (num(y.cz) ? y.cz : -99) - (num(x.cz) ? x.cz : -99));
   return out;
 }
 
@@ -3604,7 +3604,7 @@ function pickRow(r, i, isBest) {
   return `<div class="pk${isBest ? ' best' : ''}">
     <div class="pkh"><span class="pkr">${bidi(i + 1)}</span>
       <a class="pkn" href="#/s/${esc(r.o.t)}">${esc(r.o.ar)} <i>${esc(r.o.t)}</i></a>
-      <span class="pks">${bidi(nf(r.score, 0))}<small>/100</small></span></div>
+      <span class="pks">${bidi(nf(r.score, 1))}<small>/100</small></span></div>
     <div class="pkd ${r.dir.k}">${r.dir.t}</div>
     <div class="pkl"><span>دخول <b>${bidi(nf(r.p))}</b></span><span>ستوب <b>${bidi(nf(r.stop))}</b></span><span>خسارة <b>${bidi(nf(r.loss, 1) + '%')}</b> لو نزل</span></div>
     <div class="pkb">الدرجة من مزيج مقاس على التاريخ · فوق سقف المدى ${bidi(nf(r.above, 1) + '%')} · تحت الستوب ${bidi(nf(r.below, 1) + '%')} · ${bidi(r.tot)} مرة</div>

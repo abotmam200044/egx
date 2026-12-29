@@ -65,14 +65,18 @@ function pctOf(z, H) {
   let lo = 0, hi = 100;
   while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (br[mid] <= z) lo = mid; else hi = mid; }
   const span = br[hi] - br[lo] || 1;
-  return Math.round(lo + (z - br[lo]) / span);
+  return Math.round((lo + (z - br[lo]) / span) * 10) / 10;
 }
 /* HS = [1,2,3,4,5,21,63] — 1..4 جلسات بياخدوا مزيج الزخم (القياس الوحيد المتاح عليهم)،
    وهو ضعيف (t≈1.8) فبيتعرض كدرجة مش كوعد. */
 function scoreRow(C, n) {
   const f = feats(C, n);
-  const mom = pctOf(compOf(f, 5), 5);
-  return [mom, mom, mom, mom, mom, pctOf(compOf(f, 21), 21), pctOf(compOf(f, 63), 63)];
+  const z5 = compOf(f, 5), z21 = compOf(f, 21), z63 = compOf(f, 63);
+  const m = pctOf(z5, 5);
+  return {
+    sc: [m, m, m, m, m, pctOf(z21, 21), pctOf(z63, 63)],
+    cz: [z5, z5, z5, z5, z5, z21, z63]
+  };
 }
 
 const today = () => new Intl.DateTimeFormat('en-CA', {
@@ -148,7 +152,7 @@ for (const f of files) {
   const A = parseSeries(d.s);
   if (!A.n) { skipped++; continue; }
   const { sd, p } = planFor(A);
-  stocks[String(d.t || f.slice(0, -5)).toUpperCase()] = { to: d.to, n: A.n, sd, p, sc: scoreRow(A.C, A.n) };
+  stocks[String(d.t || f.slice(0, -5)).toUpperCase()] = { to: d.to, n: A.n, sd, p, sc: scoreRow(A.C, A.n).sc, cz: scoreRow(A.C, A.n).cz };
 }
 
 const out = { built: today(), z: Z, look: LOOK, minwin: MINWIN, hs: HS, stocks };
