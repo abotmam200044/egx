@@ -1005,6 +1005,9 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
 .grm{font-size:var(--fs-2xs);color:var(--mut2);margin-top:6px;line-height:1.7}
 .gmethod,.gtest{font-size:var(--fs-xs);color:var(--mut);line-height:1.8;margin-top:6px}
 .gmethod b,.gtest b{color:var(--txt)}
+.fcunknown{font-size:var(--fs-sm);line-height:1.9;color:var(--mut)}
+#fcblock .gmethod,#fcblock .gtest,#fcblock .gnote,#fcblock .grm{max-width:86ch}
+.fcunknown b{color:var(--warn)}
 html[data-theme="light"] .gbox{background:#F3F4F6}
 html[data-theme="light"] .grange{background:#E9EAEE}
 
@@ -1358,21 +1361,149 @@ function fcCard(f, na) {
   </div>`;
 }
 
-function fcSection(o) {
-  const f = o.f;
-  const HZ = ['short', 'medium', 'long'];
-  const have = HZ.filter((k) => f && f[k]);
-  if (!have.length) {
-    const why = (f && f.na) || 'تقييم الفريم مش محسوب للسهم ده، والتوقع مبني عليه';
-    return `<div class="sec">
-      <div class="sechd"><h2>توقعات السهم</h2><span class="hint">مش متاح</span></div>
-      <div class="card empty"><b>مفيش توقع محسوب للسهم ده.</b> السبب: ${esc(why)}. مش بنحط 50% ولا مدى من عندنا عشان الخانة تبان مليانة.</div>
-    </div>`;
+/* ================== توقع السهم: مدى من التقلب المحقق + سجل الطريقة ==================
+   نفس موديل شاشة الذهب بالحرف: تقلب محقق على آخر 252 جلسة، أفق 21 جلسة، مدى 80%
+   (z = 1.2816)، توزيع طبيعي على العوائد اللوغاريتمية، وسجل الطريقة نفسها على سلسلة
+   السهم — نفس الأفق ونفس النافذة — بعدّ كام نافذة احتوى مداها الإغلاق الفعلي.
+
+   السلسلة اليومية مش من السكانر: السكانر لقطة حقول للجلسة، مش سلسلة زمنية.
+   السلسلة بتيجي من ملف fc/<SYM>.json اللي بيتبني وقت البناء (tools/fc-series.mjs). */
+const FC_LOOK = 252;     /* جلسات نافذة التقلب */
+const FC_H = 21;         /* أفق التوقع بالجلسات */
+const FC_Z = 1.2816;     /* معامل المدى 80% للتوزيع الطبيعي */
+const FC_MINWIN = 60;    /* أقل عدد نوافذ نقبلها عشان نعرض نسبة سجل */
+const FC_STALE = 21;     /* لو آخر جلسة في السلسلة أقدم من كده (أيام) = السلسلة واقفة */
+const FC_MAXDEV = 0.25;  /* أقصى فرق مقبول بين سعر الجلسة وآخر إغلاق في السلسلة */
+const FCS = {};
+
+function fcParse(j) {
+  const parts = String((j && j.s) || '').split(',');
+  const n = parts.length;
+  const D = new Int32Array(n), C = new Float64Array(n), DAY = new Float64Array(n), R = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const k = parts[i].indexOf(':');
+    const d = +parts[i].slice(0, k);
+    D[i] = d; C[i] = +parts[i].slice(k + 1) / 1000;
+    DAY[i] = Date.UTC(Math.floor(d / 10000), (Math.floor(d / 100) % 100) - 1, d % 100) / 86400000;
+    if (i) R[i] = Math.log(C[i] / C[i - 1]);
   }
+  return { D: D, C: C, DAY: DAY, R: R, n: n };
+}
+
+/* سجل الطريقة نفسها: نمشي على السلسلة بنفس الأفق ونفس نافذة التقلب.
+   النافذة اللي فيها فجوة تقويمية أكبر من الضعف بتتستبعد وتتعد، مش بتتكمّل بالاستقراء. */
+function fcBacktest(A) {
+  const n = A.n;
+  let hits = 0, tot = 0, excl = 0, first = null, last = null;
+  if (n < FC_LOOK + FC_H + 1) return { hits: 0, tot: 0, excl: 0, first: null, last: null, rate: null };
+  let sum = 0, sq = 0;
+  for (let k = 1; k <= FC_LOOK; k++) { sum += A.R[k]; sq += A.R[k] * A.R[k]; }
+  for (let i = FC_LOOK; i <= n - 1 - FC_H; i++) {
+    if (i > FC_LOOK) { sum += A.R[i] - A.R[i - FC_LOOK]; sq += A.R[i] * A.R[i] - A.R[i - FC_LOOK] * A.R[i - FC_LOOK]; }
+    const mean = sum / FC_LOOK;
+    const sd = Math.sqrt(Math.max(0, sq / FC_LOOK - mean * mean));
+    if (A.DAY[i + FC_H] - A.DAY[i - FC_LOOK + 1] > (FC_LOOK + FC_H) * 2) { excl++; continue; }
+    const lo = A.C[i] * Math.exp(-FC_Z * sd * Math.sqrt(FC_H));
+    const hi = A.C[i] * Math.exp(FC_Z * sd * Math.sqrt(FC_H));
+    tot++;
+    if (A.C[i + FC_H] >= lo && A.C[i + FC_H] <= hi) hits++;
+    if (first == null) first = A.D[i];
+    last = A.D[i + FC_H];
+  }
+  return { hits: hits, tot: tot, excl: excl, first: first, last: last, rate: tot ? (hits / tot) * 100 : null };
+}
+
+function fcGet(t) {
+  const k = String(t || '').toUpperCase();
+  if (FCS[k]) return FCS[k];
+  FCS[k] = { st: 'load' };
+  fetch('fc/' + encodeURIComponent(k) + '.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
+    .then((j) => { FCS[k] = { st: 'ok', j: j }; })
+    .catch((e) => { FCS[k] = { st: 'none', err: (e && e.message) || 'err' }; })
+    .then(() => fcRepaint(k));
+  return FCS[k];
+}
+function fcRepaint(k) {
+  const box = document.getElementById('fcblock');
+  if (!box) return;
+  const m = /^#\/s\/([^/]+)/.exec(location.hash || '');
+  if (!m || decodeURIComponent(m[1]).toUpperCase() !== k) return;
+  const o = S.byT && S.byT[k];
+  if (!o) return;
+  box.innerHTML = fcBodyHTML(o);
+}
+
+const fcd = (d) => Number(String(d).slice(6, 8)) + ' ' + AR_MON[Number(String(d).slice(4, 6)) - 1] + ' ' + String(d).slice(0, 4);
+const fcUnk = (why) => `<div class="gbox">
+  <div class="fcunknown"><b>مش معروف.</b> ${why}</div>
+  <div class="gnote">مفيش مدى ولا نسبة سجل معروضين هنا — الخانة مش بتتكمّل برقم من عندنا.</div></div>`;
+
+function fcBodyHTML(o) {
+  const t = String(o.t || '').toUpperCase();
+  const p = num(o.p) && o.p > 0 ? o.p : null;
+  if (!p) return fcUnk('مفيش سعر للسهم في الجلسة، والمدى بيتحسب على سعر الجلسة.');
+  const st = fcGet(t);
+  if (st.st === 'load') return `<div class="gbox"><div class="gk2">التوقع</div><div class="gnote">بنجيب سلسلة إغلاقات السهم اليومية…</div></div>`;
+  if (st.st === 'none') return fcUnk(`مفيش سلسلة إغلاقات يومية للسهم ده في مصدر السلسلة (${esc(t)}.CA على Yahoo Finance)${st.err === 'http 404' ? ' — الرمز مش موجود عند المصدر' : ''}. من غير سلسلة مفيش تقلب محقق ومفيش سجل للطريقة، فمفيش توقع.`);
+
+  const j = st.j, A = fcParse(j);
+  const lastClose = A.C[A.n - 1], lastDate = A.D[A.n - 1];
+  const need = FC_LOOK + FC_H + 1;
+  if (A.n < need)
+    return fcUnk(`سلسلة السهم ${bidi(A.n)} جلسة (من ${bidi(fcd(A.D[0]))} لـ ${bidi(fcd(lastDate))})، والطريقة محتاجة ${bidi(need)} جلسة على الأقل: ${bidi(FC_LOOK)} جلسة نافذة تقلب + ${bidi(FC_H)} جلسة أفق. العينة أقل من كده ما تقولش حاجة عن السهم.`);
+
+  const spanNow = A.DAY[A.n - 1] - A.DAY[A.n - 1 - FC_LOOK];
+  if (spanNow > FC_LOOK * 2)
+    return fcUnk(`آخر ${bidi(FC_LOOK)} جلسة في السلسلة متفرقين على ${bidi(Math.round(spanNow))} يوم تقويمي — يعني السلسلة فيها فجوات كبيرة، والتقلب المحسوب عليها مش تقلب السهم الحقيقي.`);
+
+  const now = new Date();
+  const todayDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000;
+  const lag = todayDay - A.DAY[A.n - 1];
+  if (lag > FC_STALE)
+    return fcUnk(`السلسلة واقفة عند ${bidi(fcd(lastDate))} — أقدم من ${bidi(FC_STALE)} يوم من النهارده. تقلب محسوب على سلسلة واقفة مش توقع للسهم دلوقتي.`);
+
+  const dev = Math.abs(p / lastClose - 1);
+  if (dev > FC_MAXDEV)
+    return fcUnk(`سعر الجلسة ${bidi(nf(p))} ج.م وآخر إغلاق في السلسلة ${bidi(nf(lastClose))} ج.م (${bidi(fcd(lastDate))}) — فرق ${bidi(nf(dev * 100, 1) + '%')}. يعني السلسلة مش متوافقة مع سعر الجلسة (تعديل أسهم أو رمز مختلف)، فمش بنبني عليها توقع.`);
+
+  /* ---- التوقع والتقلب ---- */
+  let sum = 0, sq = 0;
+  for (let i = A.n - FC_LOOK; i < A.n; i++) { sum += A.R[i]; sq += A.R[i] * A.R[i]; }
+  const mean = sum / FC_LOOK;
+  const sd = Math.sqrt(Math.max(0, sq / FC_LOOK - mean * mean));
+  const sdPct = sd * 100;
+  const sig = sd * Math.sqrt(FC_H);
+  const lo = p * Math.exp(-FC_Z * sig), hi = p * Math.exp(FC_Z * sig);
+  const bt = fcBacktest(A);
+
+  let rec;
+  if (bt.tot === 0) {
+    rec = `مفيش نافذة واحدة صالحة في السلسلة (اتستبعد ${bidi(bt.excl)} نافذة فيها فجوة) — فمفيش نسبة سجل.`;
+  } else if (bt.tot < FC_MINWIN) {
+    rec = `العينة ${bidi(bt.tot)} نافذة بس (من ${bidi(fcd(bt.first))} لـ ${bidi(fcd(bt.last))}) — أقل من ${bidi(FC_MINWIN)} نافذة، والعينة دي رفيعة أوي عشان نسبة تغطي الحركة الفعلية تبقى معنى. عشان كده مش بنعرض نسبة سجل للسهم ده.`;
+  } else {
+    rec = `المدى احتوى الإغلاق الفعلي في <b>${bidi(nf(bt.rate, 1))}%</b> من الحالات — على ${bidi(bt.tot)} نافذة من ${bidi(fcd(bt.first))} لـ ${bidi(fcd(bt.last))}، والهدف ${bidi(80)}%.`
+      + (bt.excl ? ` اتستبعد ${bidi(bt.excl)} نافذة فيها فجوة في السلسلة.` : ' مفيش نوافذ اتستبعدت.');
+  }
+
+  return `<div class="gbox">
+    <div class="grange">
+      <div class="gk2">المدى المتوقع لسهم ${esc(t)} بعد ${bidi(FC_H)} جلسة</div>
+      <div class="grv">${bidi(nf(lo))} — ${bidi(nf(hi))} <small>ج.م</small></div>
+      <div class="grm">يعني من ${bidi(nf(p))}: حركة محتملة بين ${pct(((lo - p) / p) * 100, 1)} و${pct(((hi - p) / p) * 100, 1)} — الرقم اللي في النص مش موجود، والمدى هو التوقع.</div>
+    </div>
+    <div class="gmethod"><b>الطريقة:</b> السعر × e^(±${bidi(FC_Z)} × σ × √${bidi(FC_H)})، وσ = الانحراف المعياري للعائد اليومي على آخر ${bidi(FC_LOOK)} جلسة (سنة تداول) (${bidi(nf(sdPct, 2) + '%')} يومي، من ${bidi(fcd(A.D[A.n - FC_LOOK]))} لـ ${bidi(fcd(lastDate))}). توزيع طبيعي على العوائد اللوغاريتمية، من غير أي تعديل يدوي.</div>
+    <div class="gtest"><b>سجل الطريقة نفسها على سلسلة السهم:</b> ${rec}</div>
+    <div class="gnote">السجل ده قياس للنموذج على نفس السلسلة اللي اتبنى منها، فهو سقف مش ضمان — مش باكتست لاستراتيجية شراء أو بيع، هو بس قياس إن المدى بيغطي الحركة الفعلية بنفس النسبة اللي بيدّعيها. والمدى مش توصية ولا رقم متوقع للسهم بكره.</div>
+    <div class="gnote">السلسلة: ${esc(j.src || 'Yahoo Finance')} (${esc(j.y || t + '.CA')}) — ${bidi(A.n)} جلسة من ${bidi(fcd(A.D[0]))} لـ ${bidi(fcd(lastDate))}، آخر إغلاق ${bidi(nf(lastClose))} ج.م. سعر الجلسة من سكانر البورصة (TradingView).</div>
+  </div>`;
+}
+
+function fcSection(o) {
   return `<div class="sec">
-    <div class="sechd"><h2>توقعات السهم</h2><span class="hint">تقدير احتمالي من تاريخ السهم وتقلبه — مش وعد</span></div>
-    <div class="fcards">${have.map((k) => fcCard(f[k], null)).join('')}${have.length < 3 ? `<div class="fcard na"><div class="fh"><b>${bidi(3 - have.length)} آجال مش متاحة</b></div><div class="fnote">${esc(HZ.filter((k) => !f[k]).map((k) => (k === 'short' ? 'قصير الأجل' : k === 'medium' ? 'متوسط الأجل' : 'طويل الأجل')).join('، '))} — مفيش تقييم فريم كفاية ليهم، فمش بنطلع لهم رقم.</div></div>` : ''}</div>
-    <div class="fdis">التوقعات دي حساب آلي بالكامل من بيانات الجلسة: تقلب السهم اليومي × جذر عدد الجلسات = مدى الحركة المحتمل، وتقييم الفريم بيزحّح الاتجاه جوه المدى. الرقم احتمال مش وعد، والسوق ممكن يتحرك عكسه في أي وقت. مش توصية ولا ضمان.</div>
+    <div class="sechd"><h2>التوقع — مدى مش رقم</h2><span class="hint">${bidi(FC_H)} جلسة (شهر تداول) · مدى ${bidi(80)}% محسوب من التقلب المحقق</span></div>
+    <div id="fcblock">${fcBodyHTML(o)}</div>
   </div>`;
 }
 
