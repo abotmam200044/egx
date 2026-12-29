@@ -1023,6 +1023,19 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
 .plna{font-size:var(--fs-2xs);color:var(--warn);line-height:1.7}
 .plrow.best{background:var(--bluesoft);border-radius:12px;padding:10px;border-bottom-color:transparent;box-shadow:inset 0 0 0 1px var(--blueline)}
 .plh .plbest{margin-inline-start:0;color:var(--blue);background:rgba(90,169,255,.16);border:1px solid var(--blueline);border-radius:99px;padding:1px 8px;font-size:var(--fs-2xs);font-weight:700;white-space:nowrap}
+/* شريط نسبة «فوق المدى» — نفس المكان في كل فترة، والأنسب بيتقفل بلون كامل */
+.plbar{display:flex;align-items:center;gap:8px;margin-top:8px;padding:5px 8px;border-radius:9px;max-width:560px;background:rgba(90,169,255,.07);border:1px solid rgba(90,169,255,.18)}
+html[data-theme="light"] .plbar{background:rgba(29,111,208,.06);border-color:rgba(29,111,208,.16)}
+.plbar .plbl{font-size:var(--fs-2xs);color:var(--mut2);font-weight:600;white-space:nowrap}
+.plbar .pltrack{position:relative;flex:1;height:7px;min-width:40px;border-radius:99px;background:rgba(90,169,255,.13);overflow:hidden}
+.plbar .pltrack i{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:99px;background:rgba(90,169,255,.62)}
+.plbar .pltick{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--mut2);opacity:.55}
+.plbar b{font-size:var(--fs-2xs);font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;min-width:38px;text-align:end}
+.plbar.best{background:rgba(90,169,255,.16);border-color:var(--blueline)}
+html[data-theme="light"] .plbar.best{background:rgba(29,111,208,.13)}
+.plbar.best .pltrack i{background:var(--blue)}
+.plbar .pltag{font-size:10px;font-weight:700;color:#0d1219;background:var(--blue);border-radius:99px;padding:1px 7px;white-space:nowrap}
+.plbar .pltag.ph{visibility:hidden}
 html[data-theme="light"] .plh .plbest{background:rgba(29,111,208,.12)}
 .plh .pldur{margin-inline-start:auto}
 .plnote{margin-top:8px;font-size:var(--fs-2xs);color:var(--mut2);line-height:1.7;border-top:1px solid var(--line);padding-top:8px}
@@ -1549,7 +1562,15 @@ function fcPlanHTML(o) {
     else if (bt.tot < FC_MINWIN) rec = `السجل: ${bidi(bt.tot)} نافذة بس على المدة دي — أقل من ${bidi(FC_MINWIN)}، فمش بنعرض نسبة.`;
     else rec = `السجل على المدة دي: الإغلاق عند نهاية المدة نزل تحت الستوب في <b>${bidi(nf(x.below, 1) + '%')}</b> من ${bidi(bt.tot)} نافذة (من ${bidi(fcd(bt.first))} لـ ${bidi(fcd(bt.last))})، وفوق المدى في ${bidi(nf(x.above, 1) + '%')} من الحالات.`;
     const isBest = best === x;
-    const chip = isBest ? `<span class="plbest">الأنسب · فوق المدى ${bidi(nf(x.above, 1) + '%')}</span>` : '';
+    const chip = '';
+    /* شريط النسبة: نفس المكان في كل فترة عشان التلاتة يتقارنوا بنظرة. مقياس ثابت 0–40%
+       (أعلى رقم مقاس على الأسهم كلها ~30%) وعليه علامة عند 10% اللي المدى 80% بيفترضها فوق. */
+    const bar = x.hasRate ? `<div class="plbar${isBest ? ' best' : ''}">
+        <span class="plbl">فوق المدى</span>
+        <span class="pltrack"><i style="width:${clamp((x.above / 40) * 100, 0, 100).toFixed(1)}%"></i><span class="pltick" style="inset-inline-start:25%"></span></span>
+        <b>${bidi(nf(x.above, 1) + '%')}</b>
+        ${isBest ? '<span class="pltag">الأنسب</span>' : '<span class="pltag ph" aria-hidden="true">الأنسب</span>'}
+      </div>` : '';
     return `<div class="plrow${isBest ? ' best' : ''}">
       <div class="plh"><b>${P.nm} — ${fcSess(P.h)}</b>${chip}<span class="pldur">${P.dur} · ${P.days} في السهم</span></div>
       <div class="plg">
@@ -1557,18 +1578,19 @@ function fcPlanHTML(o) {
         <div><span>الستوب</span><b>${bidi(nf(x.stop))}</b><i>${bidi(nf(x.dist, 1) + '%')} من الدخول</i></div>
       </div>
       <div class="plr">${rec}</div>
+      ${bar}
     </div>`;
   }).join('');
 
   /* سطر شرح العلامة الزرقاء — بيتغير حسب الحالة (أنسب / تعادل / مفيش ميزة / مفيش مقارنة) */
   let markNote;
   if (best) {
-    markNote = `<b>الفترة المعلَّمة بالأزرق</b> هي اللي نسبة الإغلاق فوق مدى الموديل فيها أعلى من التانيتين على سلسلة السهم نفسها (${bidi(nf(best.above, 1) + '%')} مقابل ${bidi(elig.filter((z) => z !== best).map((z) => nf(z.above, 1) + '%').join(' و '))}) — أعلى نسبة مقاسة، مش عائد متوقع ولا وعد، ومش معناها إن الفترة دي هتكسب.`
+    markNote = `<b>شريط النسبة</b> في كل فترة هو نسبة المرات اللي الإغلاق عند نهاية المدة طلع فيها فوق مدى الموديل على سلسلة السهم نفسها — و<b>الشريط المعلَّم «الأنسب»</b> هو الأعلى فيهم (${bidi(nf(best.above, 1) + '%')} مقابل ${bidi(elig.filter((z) => z !== best).map((z) => nf(z.above, 1) + '%').join(' و '))}). العلامة الصغيرة على الشريط عند ${bidi(10)}% = النسبة اللي المدى 80% بيفترضها فوق من غير أي ميزة، فاللي فوقها أعلى من المتوقع واللي تحتها أقل. دي نسبة مقاسة، مش عائد متوقع ولا وعد إن الفترة هتكسب.`
       + (weak ? ` والنسبة دي أقل من ${bidi(10)}% اللي المدى 80% نفسه بيفترضها فوق، فمفيش ميزة واضحة لأي فترة على السهم ده.` : '');
   } else if (tie) {
-    markNote = `<b>مفيش فترة معلَّمة.</b> الفترتين الأعلى في نسبة الإغلاق فوق المدى متعادلين تقريبًا على السهم ده (فرق أقل من ${bidi('0.05')} نقطة)، فمفيش أساس نفضّل واحدة عليهم.`;
+    markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> الفترتين الأعلى في نسبة الإغلاق فوق المدى متعادلين تقريبًا على السهم ده (فرق أقل من ${bidi('0.05')} نقطة)، فمفيش أساس نفضّل واحدة عليهم — الأشرطة تحت بتعرض نسب كل فترة زي ما هي.`;
   } else {
-    markNote = `<b>مفيش فترة معلَّمة.</b> مفيش فترتين على الأقل عندهم عينة كفاية (${bidi(FC_MINWIN)} نافذة) عشان نقارن بينهم، فمفيش اختيار.`;
+    markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> مفيش فترتين على الأقل عندهم عينة كفاية (${bidi(FC_MINWIN)} نافذة) عشان نقارن بينهم، فمفيش اختيار — والفترة اللي ملهاش عينة كفاية ملهاش شريط نسبة أصلاً.`;
   }
 
   return `<div class="plbox">
