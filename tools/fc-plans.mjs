@@ -31,7 +31,7 @@ const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
 const FC = path.join(ROOT, 'fc');
 const OUT = path.join(FC, 'plans.json');
 
-const LOOK = 252, Z = 1.2816, MINWIN = 60, HS = [1, 5, 21, 63];
+const LOOK = 252, Z = 1.2816, MINWIN = 60, HS = [1, 2, 3, 4, 5, 21, 63];
 const FORCE = process.argv.includes('--force');
 
 const today = () => new Intl.DateTimeFormat('en-CA', {

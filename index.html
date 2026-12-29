@@ -1066,6 +1066,20 @@ html[data-theme="light"] .wday.on{background:rgba(29,111,208,.10)}
 .ansbox{margin-top:12px;border-radius:18px;padding:15px 16px;border:1px solid var(--blueline);background:linear-gradient(180deg,rgba(90,169,255,.13),rgba(90,169,255,.03))}
 html[data-theme="light"] .ansbox{background:linear-gradient(180deg,rgba(29,111,208,.11),rgba(29,111,208,.02))}
 .ansbox.calm{border-color:var(--line);background:var(--card)}
+.mcall{margin-top:10px;border-radius:16px;padding:13px 14px;border:1px dashed var(--line);background:var(--card)}
+.mcall.has{border-style:solid;border-color:var(--line2)}
+.mchd{display:flex;align-items:center;gap:8px;font-size:var(--fs-2xs);font-weight:800;color:var(--mut2);margin-bottom:8px}
+.mchd b{color:var(--fg);font-size:var(--fs-xs)}
+.mcdir{font-size:var(--fs-md);font-weight:800}
+.mcdir.up{color:var(--blue)}
+.mcdir.dn{color:var(--warn)}
+.mcdir.flat{color:var(--mut2)}
+.mcrow{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:var(--fs-xs);color:var(--fg)}
+.mcrow b{font-weight:800;font-variant-numeric:tabular-nums}
+.mcwhy{font-size:var(--fs-xs);color:var(--mut);line-height:1.8;margin-top:8px}
+.mccmp{font-size:var(--fs-2xs);font-weight:700;line-height:1.8;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--mut2)}
+.mccmp.bad{color:var(--warn)}
+.mcempty{font-size:var(--fs-xs);color:var(--mut2);line-height:1.8}
 .anshd{font-size:var(--fs-2xs);font-weight:800;color:var(--blue);margin-bottom:8px}
 .ansbox.calm .anshd{color:var(--mut2)}
 .ansmain{font-size:16px;line-height:1.9;font-weight:700}
@@ -1482,6 +1496,27 @@ function planSumLoad() {
       if (h === 'picks') render();
     });
 }
+/* قراءات الموديل: ملف واحد بيتكتب كل ليلة بعد الإغلاق + سجل تراكمي للقياس.
+   مفيش ملف = مفيش قراية، والشاشة بتقول كده — مفيش قراية مكتوبة بالإيد. */
+const CALLS = { st: 'idle', d: null, score: null };
+function callsLoad() {
+  if (CALLS.st !== 'idle') return;
+  CALLS.st = 'load';
+  fetch('fc/calls/latest.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('none'))))
+    .then((j) => { CALLS.st = 'ok'; CALLS.d = j && j.calls ? j : null; })
+    .catch(() => { CALLS.st = 'none'; CALLS.d = null; })
+    .then(() => fetch('fc/calls/score.json').then((r) => (r.ok ? r.json() : null)).catch(() => null))
+    .then((sc) => {
+      CALLS.score = sc;
+      const h = (location.hash || '').replace(/^#\/?/, '').split('/');
+      if (h[0] === 's' && h[1]) {
+        const el = document.getElementById('fcmodel');
+        const o = S.byT && S.byT[decodeURIComponent(h[1]).toUpperCase()];
+        if (el && o) el.innerHTML = fcModelHTML(o);
+      }
+    });
+}
 const FCSUM = { st: 'idle', d: null };
 function fcSumLoad() {
   if (FCSUM.st !== 'idle') return;
@@ -1731,6 +1766,36 @@ function fcPlanHTML(o) {
     <div class="gnote">الدخول في الخانات دي هو <b>سعر الجلسة نفسه</b> — مفيش مستوى دخول مُحسَّن مخترع هنا. الستوب هو الحد الأدنى للمدى 80% على نفس المدة، محسوب من التقلب المحقق على آخر ${bidi(FC_LOOK)} جلسة (${bidi(nf(sd * 100, 2) + '%')} يومي). مفيش رقم مستهدف ولا حركة متوقعة في الخانة دي.</div>
     <div class="gnote">نسبة «نزل تحت الستوب» مقاسة على سلسلة السهم نفسها بنفس المدة، فهي وصف لتاريخ الطريقة مش وعد للمستقبل — ولو تقلب السهم اتغير بعد آخر جلسة في السلسلة، الرقم ده مش هيشوف التغيير. ومستويات الدخول والخروج بمنطق المتوسطات وATR فوق في كارت القرار حساب تاني مختلف — الاتنين مكتوب أساسهم.</div>
     <div class="gnote">السلسلة: ${esc(j.src || 'Yahoo Finance')} (${esc(j.y || t + '.CA')}) — ${bidi(A.n)} جلسة من ${bidi(fcd(A.D[0]))} لـ ${bidi(fcd(A.D[A.n - 1]))}.</div>
+  </div>`;
+}
+
+/* ===== قراية الموديل: جنب قراية الأرقام، والاتنين مكتوبين ===== */
+const MC_DIR = { up: 'متوقع يطلع', dn: 'متوقع ينزل', flat: 'مفيش ميل' };
+function fcModelHTML(o) {
+  const t = String((o && o.t) || '').toUpperCase();
+  const d = CALLS.d;
+  const call = d && d.calls ? d.calls[t] : null;
+  const head = `<div class="mchd"><b>قراية الموديل</b>${d && d.date ? `<span>آخر قراية: ${fcd(d.date)}</span>` : '<span>لسه مفيش قراية</span>'}</div>`;
+  if (!call) {
+    return `<div class="mcall"><div class="mchd"><b>قراية الموديل</b><span>لسه مفيش قراية للسهم ده</span></div><div class="mcempty">بتتكتب بعد كل إغلاق — ومش بنكتبها بالإيد.</div></div>`;
+  }
+  const c = fcPlanCore(o);
+  const best = c.k === 'ok' ? c.best : null;
+  const arith = best ? fcDir(best.above, best.below) : null;
+  const k = call.dir === 'up' ? 'up' : call.dir === 'dn' ? 'dn' : 'flat';
+  const agree = !arith ? null : (arith.k === 'flat' ? k === 'flat' : arith.k === k);
+  const cmp = arith == null
+    ? `<div class="mccmp">الأرقام على السهم ده مش كفاية لحكم على أي مدى، فالقراية واقفة لوحدها من غير مقارنة.</div>`
+    : `<div class="mccmp${agree ? '' : ' bad'}">${agree ? 'الموديل والأرقام متفقين' : 'الموديل شايف غير الأرقام'} — الأرقام على ${bidi(best.P.plain)}: ${arith.t}.</div>`;
+  const sc = CALLS.score && CALLS.score.n >= 20
+    ? `<div class="mccmp">سجل الموديل المقاس: صح في ${bidi(nf(CALLS.score.hit, 1) + '%')} من ${bidi(CALLS.score.n)} قراية اتقاست.</div>`
+    : `<div class="mccmp">سجل الموديل لسه مش كفاية — محتاج ${bidi(20)} قراية مقاسة على الأقل قبل ما ينشر رقم.</div>`;
+  return `<div class="mcall has">${head}
+    <div class="mcdir ${k}">${MC_DIR[k]}${num(call.conf) ? ` <small style="font-size:11px;color:var(--mut2);font-weight:700">ثقة ${bidi(nf(call.conf, 0))}%</small>` : ''}</div>
+    <div class="mcrow"><span>دخول <b>${bidi(nf(call.entry, 2))}</b></span><span>ستوب <b>${bidi(nf(call.stop, 2))}</b></span></div>
+    ${call.why ? `<div class="mcwhy">${esc(call.why)}</div>` : ''}
+    ${cmp}
+    ${sc}
   </div>`;
 }
 
@@ -2946,6 +3011,7 @@ function viewStock(t, tab) {
   </div>
 
   <div id="fcanswer">${fcAnswerHTML(o)}</div>
+  <div id="fcmodel">${fcModelHTML(o)}</div>
   ${chgBanner(o.t)}
   ${tabbar}
   ${T[active]}`;
@@ -4546,6 +4612,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 function render() {
   if (!S.d) return;                 // البيانات لسه مجتش
   fcSumLoad();                      // ملخص التوقع: طلب واحد للصفحة، وبيرسم تاني لما يوصل
+  callsLoad();                      // قراءات الموديل: ملف بيتكتب كل ليلة، ومفيش ملف = مفيش قراية
   chgBuild();                       // قرار كل سهم مقابل آخر قرار مسجل
   const app = $('#app');
   const h = location.hash.replace(/^#\/?/, '');
