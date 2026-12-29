@@ -985,6 +985,35 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
   .tbl-main td:first-child .stk b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
 }
 
+/* ===== صحة البيانات + سطر الأساس ===== */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:12px;margin:16px 0}
+.hcard{background:var(--card);border-radius:var(--r-lg);padding:14px 16px;min-width:0}
+.hcard .hh{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.hcard .hh b{font-size:var(--fs-md)}
+.hcard .hsub{font-size:var(--fs-2xs);color:var(--mut2);margin:3px 0 8px}
+.hrow{display:flex;align-items:baseline;gap:12px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .hk{font-size:var(--fs-xs);color:var(--mut);flex:0 0 auto}
+.hrow .hv{font-size:var(--fs-sm);font-weight:600;text-align:end;min-width:0}
+.hrow .hv i{display:block;font-style:normal;font-size:10px;color:var(--mut2);font-weight:500;margin-top:2px}
+.hfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.hfield{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.hfield span{font-size:11px;color:var(--mut2)}
+.hfield b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.hfield i{font-style:normal;font-size:10px;color:var(--mut2)}
+.hfield.ok b{color:var(--up)}
+.hnote ul{margin:10px 0 0;padding-inline-start:18px;font-size:var(--fs-xs);color:var(--mut);line-height:1.9}
+.hnote li{margin-bottom:4px}
+.readonly{display:flex;gap:10px;align-items:flex-start;margin-top:14px;border-color:rgba(212,175,55,.3);font-size:var(--fs-sm);line-height:1.7}
+.readonly .roic{color:var(--gold2);font-size:15px;line-height:1.3;flex:0 0 auto}
+.rofoot{margin-top:10px;font-size:var(--fs-xs);color:var(--mut2);line-height:1.7}
+.sblink{color:inherit;text-decoration:none}
+.sblink:hover{color:var(--txt)}
+.evline{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:3px;font-size:var(--fs-2xs);color:var(--mut);line-height:1.65}
+.evline b{color:var(--txt);font-weight:700}
+.evline .evw{color:var(--mut2);font-size:10px}
+html[data-theme="light"] .hcard,html[data-theme="light"] .hfield{background:#F3F4F6}
+
 /* ===== تغيّر القرار ===== */
 .chgline{display:flex;align-items:center;gap:6px;font-size:var(--fs-2xs);color:var(--mut);margin-top:3px;line-height:1.35;min-width:0}
 .chgline.sm{font-size:10px;margin-top:2px}
@@ -1064,6 +1093,7 @@ html[data-theme="light"] .lgstate.o{background:rgba(11,12,14,.07)}
   <div>الأسعار والتقييمات الفنية من بيانات البورصة المصرية (EGX) عبر TradingView scanner — <span id="footDelay">مش لحظية</span>. المصدر نفسه بيعلن تأخيره، ومكتوب فوق وقت آخر سحب — مش وقت تحديث السعر.</div>
   <div class="muted">التحليل هنا حساب آلي للأرقام (فريمات + مؤشرات + قيم)، مش توصية بشرية. القرار النهائي ليك.</div>
   <div class="muted">تنبيهاتك وقائمتك محفوظة في متصفح جهازك بس — مفيش تسجيل ولا بيانات بتطلع من جهازك.</div>
+  <div class="rofoot">Scope أداة تحليل للقراءة بس — مش وسيط ولا منصة تنفيذ، ومش بتنفّذ ولا بتبعت أوامر، ومفيش محفظة ولا حساب تداول عندها. <a class="gold" href="#/health">صحة البيانات</a></div>
 </footer>
 <div class="moresheet" id="moresheet" hidden>
   <div class="msback" data-more="close"></div>
@@ -1072,6 +1102,7 @@ html[data-theme="light"] .lgstate.o{background:rgba(11,12,14,.07)}
     <a href="#/gold" data-nav="gold" class="msitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v8.4M9.4 10.2h5.2M9.4 13.8h5.2"/></svg><span class="msl">الذهب</span><span class="msh">أسعار الصاغة والعيارات</span></a>
     <a href="#/watch" data-nav="watch" class="msitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.8 2.6 5.3 5.9.85-4.25 4.14 1 5.86L12 17.2l-5.25 2.75 1-5.86L3.5 9.95l5.9-.85z"/></svg><span class="msl">قائمتي</span><span class="msh">الأسهم اللي متابعها</span></a>
     <a href="#/alerts" data-nav="alerts" class="msitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.2V11a6 6 0 1 0-12 0v5.2L4.4 18.7h15.2z"/><path d="M9.8 21a2.4 2.4 0 0 0 4.4 0"/></svg><span class="msl">تنبيهات<span class="badge navbadge" hidden></span></span><span class="msh">محفوظة على جهازك</span></a>
+    <a href="#/health" data-nav="health" class="msitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 12h3.5l2.1-5.6 3 11.2 2.3-7.1 1.7 3.5h4.6"/></svg><span class="msl">صحة البيانات</span><span class="msh">المصادر وإمتى وصلت</span></a>
   </div>
 </div>
 <nav class="botnav" aria-label="التنقل السريع">
@@ -1338,37 +1369,37 @@ function decision(o) {
     const pts = s200 > 0 && s50 > 0 ? 100 : s200 > 0 ? 60 : s50 > 0 ? 45 : 15;
     C.push([pts, 0.25, s200 > 0 && s50 > 0 ? 'pos' : s200 > 0 || s50 > 0 ? 'neu' : 'neg',
       s200 > 0 && s50 > 0 ? 'الاتجاه صاعد على المتوسطين' : s200 > 0 ? 'فوق 200 يوم وتحت 50 — تصحيح جوه اتجاه صاعد' : s50 > 0 ? 'فوق 50 وتحت 200 — تعافي مش مؤكد' : 'تحت المتوسطين — اتجاه هابط',
-      `50 يوم ${pct(s50, 1)} · 200 يوم ${pct(s200, 1)}`]);
+      `50 يوم ${pct(s50, 1)} · 200 يوم ${pct(s200, 1)}`, 'trend']);
   }
   if (num(s50)) {
     const pts = s50 >= -2 && s50 <= 8 ? 100 : s50 > 8 && s50 <= 15 ? 65 : s50 > 15 ? 25 : s50 >= -8 ? 70 : 30;
     C.push([pts, 0.15, pts >= 70 ? 'pos' : pts >= 45 ? 'neu' : 'neg',
       s50 > 15 ? 'السهم بعيد فوق متوسط 50 — مطاردة سعر مرتفع' : s50 < -8 ? 'بعيد تحت متوسط 50 — سكين ساقطة' : 'قريب من متوسط 50 — مكان دخول معقول',
-      `${pct(s50, 1)} من متوسط 50 يوم`]);
+      `${pct(s50, 1)} من متوسط 50 يوم`, 'sma50']);
   }
   if (num(rsi)) {
     const pts = rsi >= 40 && rsi <= 60 ? 100 : rsi > 60 && rsi <= 70 ? 70 : rsi > 70 ? 30 : rsi >= 30 ? 75 : 50;
     C.push([pts, 0.15, pts >= 70 ? 'pos' : pts >= 45 ? 'neu' : 'neg',
       rsi > 70 ? 'RSI يومي في تشبع شرائي — الدخول هنا بيستنى تصحيح' : rsi < 30 ? 'RSI في تشبع بيعي — ممكن ارتداد بس محتاج تأكيد' : 'RSI في منطقة متوازنة',
-      `RSI يومي ${nf(rsi, 0)}`]);
+      `RSI يومي ${nf(rsi, 0)}`, 'rsi']);
   }
   if (volR != null) {
     const pts = volR >= 1.5 ? 100 : volR >= 1 ? 80 : volR >= 0.7 ? 55 : 35;
     C.push([pts, 0.15, pts >= 70 ? 'pos' : pts >= 45 ? 'neu' : 'neg',
       volR >= 1 ? 'حجم التداول أعلى من متوسطه — فيه طلب' : 'حجم أقل من المتوسط — مفيش تأكيد',
-      `${nf(volR, 2)}× متوسط الحجم`]);
+      `${nf(volR, 2)}× متوسط الحجم`, 'vol']);
   }
   if (num(pos)) {
     const pts = pos >= 40 && pos <= 85 ? 100 : pos > 85 && pos <= 95 ? 70 : pos > 95 ? 45 : pos >= 15 ? 60 : 30;
     C.push([pts, 0.15, pts >= 70 ? 'pos' : pts >= 45 ? 'neu' : 'neg',
       pos > 95 ? 'عند قمة 52 أسبوع — مساحة الصعود قصيرة' : pos < 15 ? 'قريب من قاع 52 أسبوع — محتاج تأكيد انعكاس' : 'في وسط نطاق 52 أسبوع',
-      `${nf(pos, 0)}% من نطاق 52 أسبوع`]);
+      `${nf(pos, 0)}% من نطاق 52 أسبوع`, 'pos52']);
   }
   if (num(adx)) {
     const pts = adx >= 30 ? 100 : adx >= 25 ? 90 : adx >= 20 ? 70 : adx >= 15 ? 45 : 25;
     C.push([pts, 0.15, pts >= 70 ? 'pos' : pts >= 45 ? 'neu' : 'neg',
       adx >= 25 ? 'فيه اتجاه حقيقي — الإشارات بتشتغل أحسن' : adx >= 20 ? 'اتجاه ضعيف بيبدأ' : 'مفيش اتجاه واضح — السهم عرضي',
-      `ADX ${nf(adx, 0)}`]);
+      `ADX ${nf(adx, 0)}`, 'adx']);
   }
   let sw = 0, ss = 0;
   C.forEach((c) => { ss += c[0] * c[1]; sw += c[1]; });
@@ -1658,7 +1689,7 @@ function statusStrip() {
   return `<div class="statusbar ${st.open ? 'isopen' : ''}">
     <span class="sb-i"><i class="dot" style="background:${dot}"></i>${st.txt}</span>
     <span class="sb-i">آخر تحديث للبيانات ${when}</span>
-    <span class="sb-i sb-live ${LIVE.ok ? 'ok' : LIVE.tries ? 'bad' : ''}" id="livestamp" style="margin-inline-start:auto">${liveStampText()}</span>
+    <a class="sb-i sb-live sblink ${LIVE.ok ? 'ok' : LIVE.tries ? 'bad' : ''}" id="livestamp" href="#/health" title="صحة البيانات — المصادر وإمتى وصلت" style="margin-inline-start:auto">${liveStampText()}</a>
   </div>
   ${stale ? `<div class="stalebar" role="status">
     <span class="stalebar-ic" aria-hidden="true">⏱</span>
@@ -1797,6 +1828,25 @@ function sectorLine(o) {
   return `<div class="dsector">${bits.join(' · ')}</div>`;
 }
 
+/* نسخة الأوزان اللي حسبت التوقيت — بتتغير لما الأوزان تتغير، وبتظهر للمستخدم مع كل قرار */
+const W_VER = 'W1';
+const W_NOTE = 'توقيت = 6 مكوّنات بأوزان 0.25 و0.15، والنهائي = 75% توقيت + 25% نسبة الإشارات الشغالة، والحدود 72/58/45';
+const C_LABEL = { trend: 'اتجاه المتوسطين', sma50: 'قرب متوسط 50', rsi: 'RSI يومي', vol: 'تأكيد بالحجم', pos52: 'موضع 52 أسبوع', adx: 'ADX يومي' };
+/* سطر الأساس: القرار اتحسب من إيه، وإيه اللي كان ناقص، وبأنهي أوزان */
+function evidenceLine(o, D) {
+  if (!D) return '';
+  const have = D.C.map((c) => c[5]).filter(Boolean);
+  const miss = Object.keys(C_LABEL).filter((k) => have.indexOf(k) < 0);
+  const src = o.live
+    ? 'سحب مباشر ' + (LIVE.at ? hhmm(LIVE.at) : '—')
+    : 'بناء ' + fmtBuilt(S.d.built);
+  return `<div class="evline">
+    <div><b>الأساس:</b> ${bidi(have.length)} من ${bidi(Object.keys(C_LABEL).length)} مكوّنات (${have.map((k) => C_LABEL[k]).join('، ')}) + ${bidi(D.live)} من ${bidi(D.sigs.length)} إشارات دخول</div>
+    <div><b>ناقص:</b> ${miss.length ? miss.map((k) => C_LABEL[k]).join('، ') + ' — المدخل بتاعها مش في البيانات' : 'مفيش، كل مكوّنات التوقيت دخلت'}</div>
+    <div><b>نسخة الأوزان:</b> <span class="mono">${W_VER}</span> <span class="evw" title="${esc(W_NOTE)}">(${esc(W_NOTE)})</span> · <b>المدخلات:</b> ${esc(src)}${S.d.feedMode ? ' · ' + esc(S.d.feedMode) : ''}</div>
+  </div>`;
+}
+
 function decisionTop(o, a) {
   const D = decision(o);
   const H = horizonVerdict(o, a);
@@ -1878,6 +1928,7 @@ function decisionTop(o, a) {
       <div class="dv sm" style="color:${col}">${num(D.final) ? bidi(nf(D.final, 0) + '/100') : '—'}</div>
       <div class="dl"><span class="pill ${D.lbl.c}">${D.lbl.t}</span>
         <span class="dnote">توقيت ${bidi(num(D.score) ? nf(D.score, 0) : '—')} · ${bidi(D.live)} من ${bidi(D.sigs.length)} إشارات شغالة</span></div>
+      ${evidenceLine(o, D)}
       ${D.why ? `<div class="dwhy2">${D.why}</div>` : ''}
       <ul class="dwhy">${D.C.map((c) => `<li class="${c[2]}"><span class="ic">${c[2] === 'pos' ? '▲' : c[2] === 'neg' ? '▼' : '●'}</span><div>${c[3]} <i>(${c[4]})</i></div></li>`).join('')}</ul>
     </div>
@@ -3147,9 +3198,11 @@ async function goldTick() {
     if (d.date_cairo) S.d.gold.dateCairo = d.date_cairo;
     S.d.gold.live = true;
     GOLD.at = Date.now(); GOLD.err = false; GOLD.state = 'ok';
+    HEALTH.gold = { lastTry: Date.now(), lastOk: Date.now(), ok: true, rows: grams.length, expect: 5, nulls: Math.max(0, 5 - grams.length), err: null };
   } catch (e) {
     GOLD.err = true; GOLD.state = 'err';
     if (!GOLD.at) GOLD.at = Date.now();
+    HEALTH.gold = Object.assign({}, HEALTH.gold, { lastTry: Date.now(), ok: false, err: (e && e.message) || 'خطأ' });
   }
   goldPaint();
 }
@@ -3165,6 +3218,133 @@ function goldLiveStop() {
   if (GOLD.timer) clearInterval(GOLD.timer);
   if (GOLD.secs) clearInterval(GOLD.secs);
   GOLD.timer = null; GOLD.secs = null;
+}
+
+
+/* ================== صحة البيانات ================== */
+const READONLY_LINE = 'Scope أداة تحليل للقراءة بس — مش وسيط ولا منصة تنفيذ، ومش بتنفّذ ولا بتبعت أوامر، ومفيش محفظة ولا حساب تداول عندها. القرار والتنفيذ بره الموقع.';
+const H_FIELDS = [
+  ['p', 'السعر'], ['ch', 'التغير'], ['vol', 'حجم التداول'], ['turn', 'قيمة التداول'],
+  ['pe', 'مكرر الربحية'], ['pb', 'مكرر الدفترية'], ['roe', 'عائد الحقوق'], ['de', 'ديون/حقوق'],
+  ['dy', 'التوزيعات'], ['atr', 'ATR'], ['hi52', 'أعلى 52 أسبوع'], ['lo52', 'أدنى 52 أسبوع'],
+  ['RD', 'RSI يومي'], ['aD', 'ADX يومي'], ['s50', 'متوسط 50'], ['s200', 'متوسط 200'],
+  ['pos52', 'موضع 52 أسبوع'], ['vola', 'التقلب']
+];
+function hStamp(ts) {
+  if (!ts) return null;
+  const d = new Date(ts);
+  if (isNaN(d)) return null;
+  const day = cairoDay(ts), today = cairoDay(Date.now());
+  const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  return day === today ? hm : logDate(day) + '، ' + hm;
+}
+function hState(s) {
+  if (!s.lastTry && !s.lastOk) return { t: 'لسه ما اتسحبش', c: 'n' };
+  if (s.ok === false) return { t: 'آخر محاولة فشلت', c: 'r' };
+  const age = s.lastOk ? (Date.now() - s.lastOk) / 3600000 : null;
+  if (age == null) return { t: 'مش معروف', c: 'n' };
+  return age > 0.5 ? { t: 'آخر نجاح قديم', c: 'a' } : { t: 'تمام', c: 'g' };
+}
+function hRow(k, v, note) {
+  return `<div class="hrow"><span class="hk">${k}</span><span class="hv">${v}${note ? `<i>${note}</i>` : ''}</span></div>`;
+}
+function viewHealth() {
+  const d = S.d, st = d.stocks || [], n = st.length;
+  const pf = HEALTH.price, ix = HEALTH.idx, gd = HEALTH.gold;
+  const mode = d.feedMode || null;
+  const pfDelay = delayInfo(mode);
+
+  /* فاضية في ملف البيانات نفسه (لو مفيش سحب في الجلسة) */
+  let snapNulls = 0;
+  st.forEach((o) => H_FIELDS.forEach(([k]) => { if (!num(o[k])) snapNulls++; }));
+  const snapCells = H_FIELDS.length * n;
+
+  /* الأخبار: مبنية مع البيانات، مفيش سحب ليها بعد كده */
+  const news = d.news || {};
+  const newsStocks = Object.keys(news).filter((k) => (news[k] || []).length).length;
+  let newsItems = 0, newsBad = 0, newsNewest = null;
+  Object.keys(news).forEach((k) => (news[k] || []).forEach((it) => {
+    newsItems++;
+    if (!it || !it.d || !it.u) newsBad++;
+    if (it && it.d && (!newsNewest || it.d > newsNewest)) newsNewest = it.d;
+  }));
+
+  const g = d.gold || {};
+  const grams = (g.grams || []).length;
+
+  const card = (title, sub, state, rows) => `<div class="hcard">
+    <div class="hh"><b>${title}</b><span class="pill ${state.c}">${state.t}</span></div>
+    <div class="hsub">${sub}</div>
+    ${rows.join('')}
+  </div>`;
+
+  const priceCard = card('أسعار الأسهم', 'TradingView scanner — egypt/scan', hState(pf), [
+    hRow('آخر محاولة سحب', pf.lastTry ? bidi(hStamp(pf.lastTry)) : 'لسه ما اتسحبتش في الجلسة دي'),
+    hRow('آخر سحب ناجح', pf.lastOk ? bidi(hStamp(pf.lastOk)) : 'مفيش في الجلسة دي — الأرقام من ملف البناء'),
+    hRow('التأخير المعلن من المصدر', pfDelay ? `${esc(pfDelay.txt)} <span class="mono">(${esc(pfDelay.mode)})</span>` : 'غير معلن'),
+    hRow('الأسهم اللي رجعت', pf.ok ? `${bidi(pf.rows)} من ${bidi(pf.expect)}` : `${bidi(n)} من ${bidi(n)}`, pf.ok ? '' : 'من ملف البناء'),
+    hRow('خانات فاضية في الرد', pf.ok ? `${bidi(pf.nulls)} من ${bidi(pf.cells)}` : `${bidi(snapNulls)} من ${bidi(snapCells)}`, pf.ok ? '' : 'محسوبة على ملف البناء'),
+    pf.err ? hRow('آخر خطأ', esc(pf.err)) : ''
+  ]);
+
+  const idxMode = ix.mode;
+  const idxDelay = delayInfo(idxMode);
+  const idxCard = card('المؤشرات', 'TradingView symbol — EGX30 / EGX70 / EGX100', hState(ix), [
+    hRow('آخر محاولة سحب', ix.lastTry ? bidi(hStamp(ix.lastTry)) : 'لسه ما اتسحبتش في الجلسة دي'),
+    hRow('آخر سحب ناجح', ix.lastOk ? bidi(hStamp(ix.lastOk)) : 'مفيش في الجلسة دي — الأرقام من ملف البناء'),
+    hRow('التأخير المعلن من المصدر', idxDelay ? `${esc(idxDelay.txt)} <span class="mono">(${esc(idxDelay.mode)})</span>` : 'غير معلن', idxDelay ? '' : 'الرد مفيهوش update_mode'),
+    hRow('المؤشرات اللي رجعت', `${bidi(ix.lastTry ? ix.rows : (d.indices || []).length)} من ${bidi(ix.expect)}`),
+    hRow('قيم فاضية في الرد', ix.lastTry ? bidi(ix.nulls || 0) : '—'),
+    ix.err ? hRow('آخر خطأ', esc(ix.err)) : ''
+  ]);
+
+  const goldCard = card('الذهب', 'gramaty.app — أسعار الصاغة', hState(gd), [
+    hRow('آخر محاولة سحب', gd.lastTry ? bidi(hStamp(gd.lastTry)) : 'لسه ما اتسحبتش في الجلسة دي'),
+    hRow('آخر سحب ناجح', gd.lastOk ? bidi(hStamp(gd.lastOk)) : 'مفيش في الجلسة دي — الأسعار من ملف البناء'),
+    hRow('التأخير المعلن من المصدر', 'غير معلن', 'المصدر مش بيقول تأخير — بيقول آخر فحص للسعر'),
+    hRow('آخر فحص للسعر عند المصدر', g.asof ? bidi(hStamp(Date.parse(g.asof))) : 'مش معروف'),
+    hRow('آخر تغيير للسعر عند المصدر', g.changedAt ? bidi(hStamp(Date.parse(g.changedAt))) : 'مش معروف'),
+    hRow('العيارات اللي رجعت', `${bidi(gd.lastTry ? gd.rows : grams)} من ${bidi(5)}`),
+    gd.err ? hRow('آخر خطأ', esc(gd.err)) : ''
+  ]);
+
+  const newsCard = card('الأخبار', 'TradingView news + Google News RSS — وقت بناء البيانات', { t: 'ثابت وقت البناء', c: 'a' }, [
+    hRow('آخر سحب', bidi(fmtBuilt(d.built))),
+    hRow('التأخير المعلن من المصدر', 'غير معلن', 'مفيش سحب دوري للأخبار — بتتجاب مع بناء البيانات'),
+    hRow('أسهم عندها أخبار', `${bidi(newsStocks)} من ${bidi(n)}`),
+    hRow('أخبار من غير تاريخ أو لينك', bidi(newsBad) + ' من ' + bidi(newsItems)),
+    hRow('أحدث خبر في الملف', newsNewest ? bidi(logDate(newsNewest)) : 'مفيش')
+  ]);
+
+  const fieldRows = H_FIELDS.map(([k, nm]) => {
+    const miss = st.filter((o) => !num(o[k])).length;
+    const pc = n ? (miss / n) * 100 : 0;
+    return `<div class="hfield${miss ? '' : ' ok'}"><span>${nm}</span><b>${miss ? bidi(miss) : '0'}</b><i>${miss ? bidi(nf(pc, 0)) + '% من ' + bidi(n) + ' سهم' : 'مكتمل'}</i></div>`;
+  }).join('');
+
+  return `<div class="dhead"><div class="ttl"><h1>صحة البيانات</h1>
+    <p class="muted">كل رقم هنا من السحب الفعلي أو من ملف البيانات نفسه: آخر محاولة، آخر نجاح، التأخير اللي المصدر نفسه بيعلنه، عدد الصفوف اللي رجعت، والخانات اللي رجعت فاضية. اللي المصدر مش بيعلنه مكتوب «غير معلن»، واللي مش معروف مكتوب «مش معروف» — مفيش خانة بتتكمّل بتقدير.</p></div></div>
+
+  <div class="hgrid">${priceCard}${idxCard}${goldCard}${newsCard}</div>
+
+  <div class="sec">
+    <div class="sechd"><h2>الخانات الناقصة في بيانات الأسهم</h2><span class="hint">${bidi(snapNulls)} خانة فاضية من ${bidi(snapCells)} (${bidi(H_FIELDS.length)} حقل × ${bidi(n)} سهم) — الناقص بيظهر «—» أو «غير متاح» في الشاشات، مش بيتكمّل</span></div>
+    <div class="hfields">${fieldRows}</div>
+  </div>
+
+  <div class="card hnote">
+    <b>اللي بتقوله الشاشة دي واللي مش بتقوله</b>
+    <ul>
+      <li>«آخر سحب ناجح» هو آخر مرة الرد وصل فيه بيانات فعلية من المصدر. المحاولة الفاشلة بتتسجل لوحدها ومش بتمسح آخر نجاح.</li>
+      <li>التأخير بيتقرا من <span class="mono">update_mode</span> في رد المصدر. لو المصدر مبعتش الحقل، بنكتب «غير معلن» بدل ما نفترض رقم.</li>
+      <li>عدد الصفوف مقارنة بعدد الأسهم اللي الموقع شايفها. الرد اللي يرجع أقل من كده معناه إن جزء من السوق مش متغطي في السحب ده.</li>
+      <li>الخانات الفاضية محسوبة على الحقول اللي الموقع بيستخدمها فعلاً (18 حقل لكل سهم) — مش على كل حقول المصدر.</li>
+      <li>الأخبار بتتجاب مع بناء البيانات بس، ومفيش سحب دوري ليها، فتاريخها هو تاريخ البناء.</li>
+      <li>نسخة أوزان التقييم الحالية: <b class="mono">${W_VER}</b> — ${esc(W_NOTE)}.</li>
+    </ul>
+  </div>
+
+  <div class="card readonly"><span class="roic" aria-hidden="true">ⓘ</span><div>${esc(READONLY_LINE)}</div></div>`;
 }
 
 /* ================== الرابحين والخاسرين ================== */
@@ -3295,6 +3475,17 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 
 /* ================== تحديث لايف من TradingView (CORS مفتوح — بدون سيرفر) ================== */
 const LIVE = { at: null, ok: false, err: null, busy: false, timer: null, n: 0, tries: 0 };
+/* ================== صحة البيانات: كل مصدر واخر سحب منه ================== */
+const HEALTH = {
+  price: { lastTry: null, lastOk: null, ok: null, rows: 0, expect: 0, nulls: null, cells: null, err: null },
+  idx: { lastTry: null, lastOk: null, ok: null, rows: 0, expect: 3, nulls: null, err: null },
+  gold: { lastTry: null, lastOk: null, ok: null, rows: 0, expect: 5, nulls: null, err: null }
+};
+function healthNulls(rows, count) {
+  let n = 0, cells = 0;
+  rows.forEach((r) => { for (let i = 0; i < count; i++) { cells++; if (!r.d || r.d[i] == null) n++; } });
+  return { n: n, cells: cells };
+}
 const LIVE_COLS = ['name','close','change','change_abs','volume','average_volume_10d_calc',
   'RSI','RSI|60','RSI|240','RSI|1W','RSI|1M','RSI|15',
   'ADX','ADX|60','ADX|240','ADX|1W','ADX|1M','ADX|15',
@@ -3440,6 +3631,8 @@ async function livePull() {
     const j = await r.json();
     if (!j || !Array.isArray(j.data) || !j.data.length) throw new Error('ملف فاضي');
     liveApply(j.data);
+    const nc = healthNulls(j.data, LIVE_COLS.length);
+    HEALTH.price = { lastTry: Date.now(), lastOk: Date.now(), ok: true, rows: j.data.length, expect: S.d.stocks.length, nulls: nc.n, cells: nc.cells, err: null };
     S.d.stocks.forEach((o) => { o.a = analyze(o); o.f = forecast(o, o.a); });
     Object.keys(PICK_CACHE).forEach((k) => { delete PICK_CACHE[k]; });
     recomputeAggregates();
@@ -3448,24 +3641,30 @@ async function livePull() {
     logRecord();
   } catch (e) {
     LIVE.ok = false; LIVE.err = (e && e.name === 'AbortError') ? 'اتأخر' : ((e && e.message) || 'خطأ');
+    HEALTH.price = Object.assign({}, HEALTH.price, { lastTry: Date.now(), ok: false, err: LIVE.err });
   }
   LIVE.busy = false;
   liveStamp();
   /* أول سحب بعد التحميل مش بيعيد الرسم — البيانات لسه طازة، ومش عايزين نقاطع المستخدم */
-  if (LIVE.ok && LIVE.tries > 1) liveRefreshView();
+  if (LIVE.ok && (LIVE.tries > 1 || (location.hash || '').indexOf('health') >= 0)) liveRefreshView();
 }
 async function liveIdx() {
   const want = [['EGX30', 'EGX%3AEGX30'], ['EGX70', 'EGX%3AEGX70EWI'], ['EGX100', 'EGX%3AEGX100EWI']];
+  let got = 0, nul = 0, err = null, mode = null;
   await Promise.all(want.map(async (pair) => {
     try {
-      const r = await fetch('https://scanner.tradingview.com/symbol?symbol=' + pair[1] + '&fields=close,change,change_abs', { cache: 'no-store' });
-      if (!r.ok) return;
+      const r = await fetch('https://scanner.tradingview.com/symbol?symbol=' + pair[1] + '&fields=close,change,change_abs,update_mode', { cache: 'no-store' });
+      if (!r.ok) { err = 'http ' + r.status; return; }
       const j = await r.json();
-      if (!num(j.close)) return;
+      if (j.update_mode) mode = j.update_mode;
+      if (!num(j.close)) { nul++; return; }
       const it = ((S.d.indices) || []).find((x) => x.k === pair[0]);
-      if (it) { it.v = rd(j.close, 2); it.ch = rd(j.change, 2); it.cha = rd(j.change_abs, 2); }
-    } catch (e) { }
+      if (it) { it.v = rd(j.close, 2); it.ch = rd(j.change, 2); it.cha = rd(j.change_abs, 2); got++; }
+      else nul++;
+    } catch (e) { err = (e && e.message) || 'خطأ'; }
   }));
+  HEALTH.idx = { lastTry: Date.now(), lastOk: got ? Date.now() : HEALTH.idx.lastOk, ok: got === want.length, rows: got, expect: want.length, nulls: nul, err: err, mode: mode || HEALTH.idx.mode };
+  if ((location.hash || '').indexOf('health') >= 0) render();
 }
 function liveStart() {
   liveStop();
@@ -3490,6 +3689,7 @@ function render() {
   else if (parts[0] === 'alerts') { nav = 'alerts'; html = viewAlerts(); }
   else if (parts[0] === 'gold') { nav = 'gold'; html = viewGold(); }
   else if (parts[0] === 'movers') { nav = 'movers'; html = viewMovers(); }
+  else if (parts[0] === 'health') { nav = 'health'; html = viewHealth(); }
   else if (parts[0] === 'log') { nav = 'log'; html = viewLog(); }
   else { html = viewHome(); }
 
@@ -3500,7 +3700,7 @@ function render() {
   if (parts[0] === 's' && parts[1]) tvChart(decodeURIComponent(parts[1]));
   document.querySelectorAll('.nav a, .botnav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
   const nAl = alertsHit().length;
-  const inMore = ['gold', 'watch', 'alerts'].indexOf(nav) >= 0;
+  const inMore = ['gold', 'watch', 'alerts', 'health'].indexOf(nav) >= 0;
   const mb = document.getElementById('morebtn');
   if (mb) mb.classList.toggle('on', inMore);
   document.querySelectorAll('.msitem').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
@@ -3527,6 +3727,9 @@ function render() {
   document.querySelectorAll('[data-mv]').forEach((c) => { c.onclick = () => { S.mvMode = c.dataset.mv; render(); }; });
   document.querySelectorAll('[data-mvmin]').forEach((c) => { c.onclick = () => { S.mvMin = +c.dataset.mvmin; render(); }; });
   if (parts[0] === 'gold') goldLiveStart(); else goldLiveStop();
+  if (parts[0] === 'health' && (!HEALTH.gold.lastTry || Date.now() - HEALTH.gold.lastTry > 60000)) {
+    goldTick().then(() => { if ((location.hash || '').indexOf('health') > 0) render(); });
+  }
   document.querySelectorAll('.chip[data-min]').forEach((c) => { c.onclick = () => {
     S.scrMin = +c.dataset.min;
     document.querySelectorAll('.chip[data-min]').forEach((x) => x.classList.toggle('on', +x.dataset.min === S.scrMin));
