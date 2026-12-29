@@ -1587,6 +1587,7 @@ function fcBodyHTML(o) {
   for (let i = A.n - FC_LOOK; i < A.n; i++) { sum += A.R[i]; sq += A.R[i] * A.R[i]; }
   const mean = sum / FC_LOOK;
   const sd = Math.sqrt(Math.max(0, sq / FC_LOOK - mean * mean));
+  const FEAT = fcFeat(A);
   const sdPct = sd * 100;
   const sig = sd * Math.sqrt(FC_H);
   const lo = p * Math.exp(-FC_Z * sig), hi = p * Math.exp(FC_Z * sig);
@@ -1630,6 +1631,8 @@ const fcSess = (n) => bidi(n + (n >= 3 && n <= 10 ? ' جلسات' : ' جلسة')
 /* اتجاه من الناحيتين اللي الموديل بيقيسهم أصلاً: نسبة النوافذ اللي قفلت فوق سقف المدى
    ونسبة اللي قفلت تحت الأرضية. المدى 80% بيفترض 10% لكل ناحية، فالميل = الفرق بين
    زيادتهم عن الـ10%. أقل من 5 نقاط فرق = مفيش ميل واضح، ومن 12 نقطة = ميل واضح. */
+const fcDirOf = (x) => (!x || !num(x.score)) ? null
+  : (x.score >= 60 ? { k: 'up', t: 'متوقع يطلع' } : x.score <= 40 ? { k: 'dn', t: 'متوقع ينزل' } : { k: 'flat', t: 'مفيش ميل واضح' });
 const fcDir = (above, below) => {
   if (!num(above) || !num(below)) return null;
   const lean = (above - 10) - (below - 10);
@@ -1645,6 +1648,42 @@ const fcUnkCards = (sum, reason) => `<div class="plbox">
   ${FC_PLAN.map((P) => `<div class="plcard">
     <div class="plctop"><div class="plcnm"><b>${P.nm} — ${fcSess(P.h)}</b><i>${P.dur} · ${P.days} في السهم</i></div><span class="plchip c-mid">مش معروف</span></div>
   </div>`).join('')}<div class="plnote">${reason}</div></div>`;
+
+/* ===== الدرجة المقاسة =====
+   اتولدت من tools/fc-accuracy.mjs و tools/fc-edges.mjs على 210 سهم و96 ألف حالة
+   (cross-sectional walk-forward، مفيش أي معلومة من المستقبل).
+   كل ميزة متطبعة على (متوسط، انحراف) تاريخي، والدرجة = رتبة المزيج على توزيعه التاريخي.
+   اتجاه الميزة من قياس العائد الحقيقي بعدها، مش من رأي. */
+const FC_FSTAT={"rsi":[50.796,18.94],"s20":[1.007,9.466],"s200":[14.478,32.265],"vol":[2.542,2.435],"dLo":[9.397,20.289],"mom21":[3.498,23.352],"mom63":[11.341,41.996]};
+const FC_FSPEC={5:[["rsi",1],["s20",1],["mom21",1]],21:[["mom21",-1],["vol",-1],["dLo",-1],["s200",-1]],63:[["mom63",-1],["s200",-1],["dLo",-1]]};
+const FC_FPCT5=[-16.072,-5.252,-4.314,-3.851,-3.569,-3.356,-3.173,-3.021,-2.87,-2.735,-2.608,-2.494,-2.384,-2.284,-2.191,-2.102,-2.02,-1.939,-1.862,-1.783,-1.709,-1.637,-1.566,-1.498,-1.437,-1.374,-1.31,-1.253,-1.196,-1.138,-1.081,-1.024,-0.97,-0.914,-0.859,-0.806,-0.749,-0.695,-0.645,-0.595,-0.543,-0.49,-0.44,-0.391,-0.341,-0.298,-0.298,-0.298,-0.298,-0.298,-0.298,-0.283,-0.233,-0.183,-0.132,-0.079,-0.028,0.027,0.081,0.137,0.196,0.255,0.308,0.369,0.429,0.488,0.554,0.619,0.682,0.745,0.81,0.876,0.944,1.018,1.089,1.165,1.245,1.327,1.411,1.494,1.59,1.684,1.78,1.883,1.993,2.105,2.232,2.352,2.47,2.61,2.753,2.911,3.091,3.306,3.558,3.877,4.253,4.747,5.517,7.019,76.689];
+const FC_FPCT21=[-123.86,-8.94,-6.816,-5.608,-4.797,-4.22,-3.781,-3.398,-3.098,-2.827,-2.583,-2.37,-2.172,-1.999,-1.846,-1.695,-1.559,-1.435,-1.314,-1.205,-1.101,-1.003,-0.911,-0.828,-0.746,-0.668,-0.588,-0.518,-0.444,-0.375,-0.311,-0.249,-0.186,-0.128,-0.068,-0.012,0.039,0.09,0.137,0.187,0.238,0.283,0.325,0.367,0.41,0.45,0.49,0.531,0.57,0.608,0.645,0.682,0.72,0.755,0.79,0.827,0.863,0.899,0.937,0.97,1.003,1.037,1.07,1.104,1.136,1.17,1.203,1.235,1.27,1.304,1.336,1.37,1.403,1.435,1.469,1.502,1.537,1.571,1.606,1.645,1.68,1.716,1.754,1.794,1.836,1.883,1.927,1.974,2.021,2.067,2.106,2.106,2.106,2.11,2.163,2.235,2.317,2.444,2.621,2.999,8.092];
+const FC_FPCT63=[-91.279,-7.888,-5.729,-4.673,-3.987,-3.536,-3.183,-2.924,-2.652,-2.43,-2.223,-2.052,-1.895,-1.75,-1.62,-1.496,-1.381,-1.274,-1.172,-1.078,-0.992,-0.914,-0.836,-0.758,-0.689,-0.621,-0.555,-0.491,-0.43,-0.37,-0.313,-0.26,-0.206,-0.158,-0.109,-0.064,-0.017,0.028,0.073,0.117,0.16,0.201,0.242,0.278,0.316,0.353,0.389,0.423,0.456,0.492,0.525,0.557,0.591,0.624,0.655,0.683,0.712,0.742,0.773,0.801,0.831,0.86,0.891,0.92,0.949,0.977,1.006,1.034,1.062,1.091,1.12,1.15,1.179,1.182,1.182,1.182,1.203,1.232,1.264,1.296,1.327,1.357,1.389,1.423,1.462,1.502,1.544,1.589,1.636,1.687,1.739,1.806,1.879,1.965,2.064,2.176,2.328,2.511,2.786,3.645,6.135];
+const FC_FPCT={5:FC_FPCT5,21:FC_FPCT21,63:FC_FPCT63};
+function fcFeat(A){
+  const C=A.C,n=A.n; if(n<264) return null;
+  let g=0,l=0; for(let k=n-14;k<n;k++){const d=C[k]-C[k-1]; if(d>0)g+=d; else l-=d;}
+  const rsi=(g+l)===0?50:100*g/(g+l);
+  const mav=(p)=>{let s=0;for(let k=n-p;k<n;k++)s+=C[k];return s/p;};
+  let lo=Infinity; for(let k=n-20;k<n;k++) if(C[k]<lo) lo=C[k];
+  let s=0,q=0; for(let k=n-20;k<n;k++){const r=Math.log(C[k]/C[k-1]);s+=r;q+=r*r;}
+  const mm=s/20, vol=Math.sqrt(Math.max(0,q/20-mm*mm))*100;
+  return {rsi:rsi, s20:(C[n-1]/mav(20)-1)*100, s200:(C[n-1]/mav(200)-1)*100,
+          vol:vol, dLo:(C[n-1]/lo-1)*100,
+          mom21:(C[n-1]/C[n-22]-1)*100, mom63:(C[n-1]/C[n-64]-1)*100};
+}
+function fcComp(f,H){
+  const sp=FC_FSPEC[H]; if(!sp||!f) return null;
+  let z=0; for(const [k,sg] of sp){ const st=FC_FSTAT[k]; if(!st||!num(f[k])) return null; z+=sg*(f[k]-st[0])/st[1]; }
+  return z;
+}
+function fcScoreOf(f,H){
+  const z=fcComp(f,H); if(!num(z)) return null;
+  const br=FC_FPCT[H]; if(!br) return null;
+  if(z<=br[0]) return 0; if(z>=br[100]) return 100;
+  let lo=0,hi=100; while(hi-lo>1){const mid=(lo+hi)>>1; if(br[mid]<=z) lo=mid; else hi=mid;}
+  const span=br[hi]-br[lo]||1; return Math.round(lo+(z-br[lo])/span);
+}
 
 function fcPlanCore(o) {
   const t = String(o.t || '').toUpperCase();
@@ -1677,9 +1716,9 @@ function fcPlanCore(o) {
     const above = bt.tot ? (bt.above / bt.tot) * 100 : null;
     const below = bt.tot ? (bt.below / bt.tot) * 100 : null;
     const hasRate = bt.tot >= FC_MINWIN;
-    /* الدرجة من نسبة «فوق المدى» بس: 50 = الحد اللي المدى 80% بيفترضه (10%)،
-       وكل نقطة فوق أو تحت الـ50 = نص نقطة مئوية. مفيش وزن مخترع لتقلب أو غيره. */
-    const score = hasRate ? clamp(50 + (above - 10) * 2, 0, 100) : null;
+    /* الدرجة من المزيج المقاس على التاريخ: أسبوع = زخم، شهر لـ3 شهور = ارتداد.
+       الرقم ده رتبة المزيج على توزيعه التاريخي (0-100) — مش عائد متوقع ولا وعد. */
+    const score = hasRate ? fcScoreOf(FEAT, P.h) : null;
     return { P: P, ok: true, stop: stop, dist: (stop / p - 1) * 100, bt: bt,
       above: above, below: below, hasRate: hasRate, score: score };
   });
@@ -1690,9 +1729,9 @@ function fcPlanCore(o) {
   const elig = calc.filter((x) => x.ok && x.hasRate);
   let best = null, tie = false, weak = false;
   if (elig.length >= 2) {
-    const sorted = elig.slice().sort((x, y) => y.above - x.above);
-    if (sorted[1] && Math.abs(sorted[0].above - sorted[1].above) < 0.05) tie = true;
-    else { best = sorted[0]; weak = sorted[0].above < 10; }
+    const sorted = elig.slice().sort((x, y) => (num(y.score) ? y.score : -1) - (num(x.score) ? x.score : -1));
+    if (sorted[1] && Math.abs(sorted[0].score - sorted[1].score) < 1) tie = true;
+    else { best = sorted[0]; weak = !(num(sorted[0].score) && sorted[0].score >= 50); }
   }
 
   return { k: 'ok', t: t, p: p, A: A, j: j, sd: sd, calc: calc, best: best, tie: tie, weak: weak, elig: elig };
@@ -1738,7 +1777,7 @@ function fcPlanHTML(o) {
       <div class="plctop">${nm}${tag}<span class="plchip ${cc}">${ct}</span></div>
       <div class="plcsc"><span><b>${nf(x.score, 0)}</b><small>/100</small></span></div>
       <div class="plcbar"><i style="width:${x.score.toFixed(1)}%"></i><span class="plcmid"></span></div>
-      <div class="pldir ${(fcDir(x.above, x.below) || {}).k || 'flat'}">${(fcDir(x.above, x.below) || { t: 'مفيش ميل واضح' }).t}</div>
+      <div class="pldir ${(fcDir(x.above, x.below) || {}).k || 'flat'}">${(fcDirOf(x) || { t: 'مفيش ميل واضح' }).t}</div>
       <div class="plcbasis">محسوبة على: طلع فوق سقف المدى في <b>${bidi(nf(x.above, 1) + '%')}</b> من ${bidi(bt.tot)} مرة · نزل تحت الستوب في ${bidi(nf(x.below, 1) + '%')} · حركة السهم اليومية ${bidi(nf(sd * 100, 2) + '%')}</div>
       <div class="plg">
         <div><span>سعر الدخول</span><b>${bidi(nf(p))}</b><i>سعر الجلسة</i></div>
@@ -1755,7 +1794,7 @@ function fcPlanHTML(o) {
       + (weak ? ` والنسبة دي أقل من ${bidi(10)}% اللي المدى 80% نفسه بيفترضها فوق، فمفيش ميزة واضحة لأي فترة على السهم ده.` : '')
       + (best.score < 60 ? ` والدرجة دي ${bidi(nf(best.score, 0))} بس — حوالي المتوقع، يعني مفيش فترة على السهم ده فوق الحد بوضوح، والعلامة دي للأعلى بينهم مش لأداء قوي.` : '');
   } else if (tie) {
-    markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> الفترتين الأعلى في نسبة الإغلاق فوق المدى متعادلين تقريبًا على السهم ده (فرق أقل من ${bidi('0.05')} نقطة)، فمفيش أساس نفضّل واحدة عليهم — كل كارت بيعرض درجته زي ما هي. الدرجة = ${bidi(50)} + (نسبة الإغلاق فوق المدى − ${bidi(10)}%) × ${bidi(2)}، و${bidi(50)} = اللي المدى 80% بيفترضه من غير أي ميزة.`;
+    markNote = `<b>الدرجة دي معناها إيه:</b> مش رأي ومش عائد متوقع. دي رتبة السهم على مزيج من قياسات اتأكد إنها بتفرق فعلاً على تاريخ ${bidi(210)} سهم و${bidi(96000)} حالة: <b>على الأسبوع</b> الزخم بسيط وبيشتغل (${bidi('t=2.0')})، و<b>من شهر لـ3 شهور</b> اللي طلع كتير وبقى بعيد فوق متوسط ${bidi(200)} يوم بيرجع أضعف (${bidi('t=5.2')}). يعني الدرجة العالية معناها المتوقع أفضل من المتوسط، والواطية معناها الأضعف — <b>وأهم اللي فيها تحذيرها من تحت، مش وعدها بفوق</b>. و<b>«الأنسب»</b> هو أعلى درجة في التلاتة (${bidi(nf(best.score, 0))} مقابل ${bidi(elig.filter((z) => z !== best).map((z) => nf(z.score, 0)).join(' و '))}).`;
   } else {
     markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> مفيش فترتين على الأقل عندهم عينة كفاية (${bidi(FC_MINWIN)} نافذة) عشان نقارن بينهم، فمفيش اختيار — والفترة اللي ملهاش عينة كفاية ملهاش درجة أصلاً.`;
   }
@@ -1781,7 +1820,7 @@ function fcModelHTML(o) {
   }
   const c = fcPlanCore(o);
   const best = c.k === 'ok' ? c.best : null;
-  const arith = best ? fcDir(best.above, best.below) : null;
+  const arith = best ? fcDirOf(best) : null;
   const k = call.dir === 'up' ? 'up' : call.dir === 'dn' ? 'dn' : 'flat';
   const agree = !arith ? null : (arith.k === 'flat' ? k === 'flat' : arith.k === k);
   const cmp = arith == null
@@ -1812,13 +1851,13 @@ function fcAnswerHTML(o) {
   if (best && best.score >= 60) {
     const BP = best.P;
     main = `لو ناوي تقعد ${bidi(BP.plain)}: ادخل عند <b>${bidi(nf(p))}</b>، والستوب <b>${bidi(nf(best.stop))}</b> — تخسر ${bidi(nf(Math.abs(best.dist), 1) + '%')} لو نزل.`;
-    const dd = fcDir(best.above, best.below) || { t: 'مفيش ميل واضح' };
+    const dd = fcDirOf(best) || { t: 'مفيش ميل واضح' };
     const belowTxt = best.below === 0 ? 'ولا مرة نزل تحت الستوب' : 'و' + bidi(nf(best.below, 1)) + ' مرة نزل تحت الستوب';
     why = `ليه: ${dd.t} في ${bidi(BP.plain)} — من كل ${bidi(100)} مرة اتعملت بنفس الطريقة على تاريخ السهم ده، ${bidi(nf(best.above, 1))} مرة طلع فوق سقف المدى ${belowTxt}. الدرجة ${bidi(nf(best.score, 0))} من ${bidi(100)}.`;
   } else if (best) {
     calm = true;
     main = `مفيش فترة على السهم ده طلعت فوق المتوقع بوضوح — أعلى درجة ${bidi(nf(best.score, 0))} من ${bidi(100)}.`;
-    why = `${(fcDir(best.above, best.below) || { t: 'مفيش ميل واضح' }).t} في ${bidi(best.P.plain)}: من كل ${bidi(100)} مرة، ${bidi(nf(best.above, 1))} مرة طلع فوق سقف المدى و${bidi(nf(best.below, 1))} مرة نزل تحت الستوب. الأرقام تحت للعلم، مش خطة تستاهل تتنفذ.`;
+    why = `${(fcDirOf(best) || { t: 'مفيش ميل واضح' }).t} في ${bidi(best.P.plain)}: من كل ${bidi(100)} مرة، ${bidi(nf(best.above, 1))} مرة طلع فوق سقف المدى و${bidi(nf(best.below, 1))} مرة نزل تحت الستوب. الأرقام تحت للعلم، مش خطة تستاهل تتنفذ.`;
   } else if (tie) {
     calm = true;
     main = `فترتين على السهم ده متعادلين، فمفيش فترة أرجح من التانية.`;
@@ -3551,7 +3590,7 @@ function picksForHorizon(hz) {
     if (todayDay - fcDayNum(row.to) > FC_STALE) return;
     const [above, below, tot] = row.p[hz.ix];
     if (!(tot >= FC_MINWIN) || !num(above) || !num(below)) return;
-    const score = clamp(50 + (above - 10) * 2, 0, 100);
+    const score = num(row.sc && row.sc[hz.ix]) ? clamp(row.sc[hz.ix], 0, 100) : clamp(50 + (above - 10) * 2, 0, 100);
     const dir = fcDir(above, below);
     if (!dir) return;
     const stop = p * Math.exp(-FC_Z * (row.sd / 100) * Math.sqrt(hz.h));
