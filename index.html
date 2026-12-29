@@ -1279,95 +1279,6 @@ function reasons(o, a) {
   return R;
 }
 
-/* ================== التوقعات ================== */
-function erf(x) {
-  const sgn = x < 0 ? -1 : 1;
-  const ax = Math.abs(x);
-  const t = 1 / (1 + 0.3275911 * ax);
-  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
-  return sgn * y;
-}
-const normCdf = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
-
-const FC_HZ = [
-  { k: 'short', nm: 'قصير الأجل', sub: '~10 جلسات (أسبوعين)', days: 10, fr: 'الساعة' },
-  { k: 'medium', nm: 'متوسط الأجل', sub: '~3 شهور (63 جلسة)', days: 63, fr: 'اليومي' },
-  { k: 'long', nm: 'طويل الأجل', sub: '~سنة (252 جلسة)', days: 252, fr: 'الأسبوعي' }
-];
-/* التوقع مبني على: تقلب السهم اليومي × جذر عدد الجلسات = مدى الحركة،
-   وزحزحة الاتجاه من تقييم الفريم (0–100 → z في حدود ±0.55). مفيش أرقام من برّه الداتا. */
-function volInfo(o) {
-  if (num(o.vola) && o.vola > 0) return { v: o.vola, src: 'vol' };
-  if (num(o.atrp) && o.atrp > 0) return { v: o.atrp, src: 'atr' };
-  if (num(o.hi52) && num(o.lo52) && o.lo52 > 0 && o.hi52 > o.lo52)
-    return { v: clamp((Math.log(o.hi52 / o.lo52) / (1.6 * Math.sqrt(252))) * 100, 0.3, 9), src: 'range' };
-  const perfs = [o.py, o.p6m, o.p3m].filter(num).map(Math.abs);
-  if (perfs.length) return { v: clamp(perfs[0] / Math.sqrt(252), 0.3, 9), src: 'perf' };
-  if (num(S.mktVol) && S.mktVol > 0) return { v: S.mktVol, src: 'mkt' };
-  return null;   // مفيش تقلب مقاس ولا متوسط سوق = مفيش توقع
-}
-function driftInfo(a, k) {
-  const d = k === 'short' ? a.short : k === 'medium' ? a.medium : a.long;
-  if (num(d)) return { sc: d, src: 'frame' };
-  const parts = [a.short, a.medium, a.long].filter(num);
-  if (parts.length) return { sc: parts.reduce((x, y) => x + y, 0) / parts.length, src: 'blend' };
-  return { sc: 50, src: 'none' };
-}
-const VOL_SRC = { vol: 'التقلب اليومي المقاس', atr: 'متوسط الحركة اليومية ATR', range: 'نطاق 52 أسبوع', perf: 'أداء الفترات', mkt: 'متوسط تقلب السوق' };
-
-/* التوقع بيشتغل لكل سهم: لو التقلب المقاس ناقص بنستخرجه من نطاق 52 أسبوع أو من أداء الفترات،
-   ولو تقييم الفريم ناقص بنستخدم متوسط الفريمات المتاحة. وبنقول صريح إيه اللي كان ناقص. */
-function forecast(o, a) {
-  if (!num(o.p) || o.p <= 0) return { na: 'مفيش سعر للسهم في الجلسة' };
-  const vi = volInfo(o);
-  if (!vi) return { na: 'مفيش تقلب مقاس للسهم ولا متوسط تقلب للسوق' };
-  const dvol = clamp(vi.v, 0.25, 9);
-  const liq = num(o.turn) && o.turn >= 5;
-  const out = {};
-  for (const h of FC_HZ) {
-    const di = driftInfo(a, h.k);
-    const adx = h.k === 'short' ? o.a60 : h.k === 'medium' ? o.aD : o.a1w;
-    const sigma = (dvol / 100) * Math.sqrt(h.days);
-    if (di.src === 'none') { out[h.k] = null; continue; }   // مفيش تقييم فريم = مفيش احتمال يتحسب
-    const z = clamp(((di.sc - 50) / 50) * 0.55, -0.55, 0.55);
-    const mu = z * sigma;
-    const strong = num(adx) && adx >= 25;
-    const solid = di.src === 'frame' && vi.src === 'vol';
-    const conf = solid && strong && liq ? 'عالية' : (di.src === 'frame' && (strong || liq)) || (solid && strong) ? 'متوسطة' : 'منخفضة';
-    const missing = [];
-    if (di.src !== 'frame') missing.push('تقييم الفريم');
-    if (vi.src !== 'vol') missing.push('التقلب المقاس');
-    if (!num(adx)) missing.push('ADX');
-    out[h.k] = {
-      nm: h.nm, sub: h.sub, days: h.days, fr: h.fr, sc: di.sc, scSrc: di.src, adx: adx,
-      sigma: sigma, z: z, exp: (Math.exp(mu) - 1) * 100, prob: normCdf(z) * 100,
-      tgt: o.p * Math.exp(mu), lo: o.p * Math.exp(mu - sigma), hi: o.p * Math.exp(mu + sigma),
-      dvol: dvol, volSrc: vi.src, conf: conf, missing: missing
-    };
-  }
-  return out;
-}
-
-function fcCard(f, na) {
-  if (!f) return `<div class="fcard na"><div class="fh"><b>مش متاح</b></div><div class="fnote">${esc(na || 'مفيش تقييم فريم للسهم ده، فمفيش احتمال يتحسب — مش هنحط 50% من عندنا.')}</div></div>`;
-  const up = f.exp >= 0;
-  const cc = f.conf === 'عالية' ? 'g' : f.conf === 'متوسطة' ? 'a' : 'n';
-  const basis = `تقلب ${VOL_SRC[f.volSrc]}` + (f.scSrc === 'frame' ? '' : f.scSrc === 'blend' ? ' + متوسط الفريمات المتاحة' : ' + تقييم محايد (مفيش مؤشرات)');
-  return `<div class="fcard">
-    <div class="fh"><b>${esc(latn(f.nm))}</b><span class="pill ${cc}">ثقة ${f.conf}</span></div>
-    <div class="fsub">${f.sub}</div>
-    <div class="fprob">
-      <div class="lbl"><span>احتمال الصعود</span><b class="${up ? 'up' : 'dn'}">${bidi(f.prob.toFixed(0) + '%')}</b></div>
-      <div class="pbar"><i style="width:${clamp(f.prob, 0, 100).toFixed(0)}%;background:${up ? 'var(--up)' : 'var(--dn)'}"></i></div>
-      <div class="plab"><span>هبوط ${bidi((100 - f.prob).toFixed(0) + '%')}</span><span>صعود ${bidi(f.prob.toFixed(0) + '%')}</span></div>
-    </div>
-    <div class="frow"><span class="k">النطاق المتوقع (68%)</span><span class="v">${rng(f.lo, f.hi)} ج.م</span></div>
-    <div class="frow"><span class="k">الحركة المتوقعة</span><span class="v ${up ? 'up' : 'dn'}">${pct(f.exp, 1)}</span></div>
-    <div class="frow"><span class="k">السعر المستهدف (الوسيط)</span><span class="v">${nf(f.tgt)} ج.م</span></div>
-    <div class="fbasis">الأساس: ${basis} <b>${bidi(nf(f.dvol, 2) + '%')}</b> على ${bidi(f.days)} جلسة (مدى ${bidi('±' + nf(f.sigma * 100, 1) + '%')}) + تقييم ${f.nm} <b>${bidi(nf(f.sc, 0) + '/100')}</b> + ${bidi('ADX ' + (num(f.adx) ? nf(f.adx, 0) : '—'))}.${f.missing.length ? ` <i class="miss">ناقص: ${f.missing.join('، ')} — عشان كده الثقة ${f.conf}.</i>` : ''}</div>
-  </div>`;
-}
-
 /* ================== توقع السهم: مدى من التقلب المحقق + سجل الطريقة ==================
    نفس موديل شاشة الذهب بالحرف: تقلب محقق على آخر 252 جلسة، أفق 21 جلسة، مدى 80%
    (z = 1.2816)، توزيع طبيعي على العوائد اللوغاريتمية، وسجل الطريقة نفسها على سلسلة
@@ -1381,6 +1292,7 @@ const FC_Z = 1.2816;     /* معامل المدى 80% للتوزيع الطبي�
 const FC_MINWIN = 60;    /* أقل عدد نوافذ نقبلها عشان نعرض نسبة سجل */
 const FC_STALE = 21;     /* لو آخر جلسة في السلسلة أقدم من كده (أيام) = السلسلة واقفة */
 const FC_MAXDEV = 0.25;  /* أقصى فرق مقبول بين سعر الجلسة وآخر إغلاق في السلسلة */
+const FC_RAIL_TURN = 50;  /* أقل تداول (مليون ج.م) يدخل ريل الرئيسية — نفس حد «سيولة ممتازة» في الموقع */
 const FCS = {};
 
 function fcParse(j) {
@@ -2448,11 +2360,11 @@ function viewHome() {
       </div>
 
       <div class="sec" id="fcrail">
-        <div class="sechd"><h2>أوسع مدى متوقع</h2><span class="hint">21 جلسة · مرتب بعرض المدى من التقلب المحقق — مش اتجاه ولا احتمال</span></div>
+        <div class="sechd"><h2>أوسع مدى متوقع</h2><span class="hint">21 جلسة · تداول ≥ ${bidi(FC_RAIL_TURN)} مليون ج.م · مرتب بعرض المدى — مش اتجاه ولا احتمال</span></div>
         <div class="movers">${(() => {
           if (FCSUM.st === 'load') return '<div class="empty">بنجيب ملخص التوقع…</div>';
           if (FCSUM.st !== 'ok') return '<div class="empty">ملخص التوقع مش متاح دلوقتي — مفيش مدى معروض مكانه.</div>';
-          const rows = D.stocks.filter((o) => o.turn >= 5).map((o) => [o, fcBrief(o)]).filter((x) => x[1])
+          const rows = D.stocks.filter((o) => num(o.turn) && o.turn >= FC_RAIL_TURN).map((o) => [o, fcBrief(o)]).filter((x) => x[1])
             .sort((x, y) => y[1].half - x[1].half).slice(0, 6);
           return rows.map(([o, b]) => `
           <div class="mv${CHG[o.t] ? ' haschg' : ''}" data-t="${esc(o.t)}" title="${esc(nf(b.lo) + ' — ' + nf(b.hi) + ' ج.م')}"><div class="nm">${esc(o.ar)}</div><div class="px mono">${nf(o.p)}</div>
@@ -4009,7 +3921,7 @@ async function livePull() {
     liveApply(j.data);
     const nc = healthNulls(j.data, LIVE_COLS.length);
     HEALTH.price = { lastTry: Date.now(), lastOk: Date.now(), ok: true, rows: j.data.length, expect: S.d.stocks.length, nulls: nc.n, cells: nc.cells, err: null };
-    S.d.stocks.forEach((o) => { o.a = analyze(o); o.f = forecast(o, o.a); });
+    S.d.stocks.forEach((o) => { o.a = analyze(o); });
     Object.keys(PICK_CACHE).forEach((k) => { delete PICK_CACHE[k]; });
     recomputeAggregates();
     liveIdx();
@@ -4485,7 +4397,6 @@ function ready() {
   recomputeAggregates();
   S.secBy = {};
   (S.d.sectors || []).forEach((x) => { S.secBy[x.k] = x; });
-  S.d.stocks.forEach((o) => { o.f = forecast(o, o.a); });
   head(); render();
   liveStamp(); liveStart();
   setTimeout(() => { const n = logRecord(); if (n) { const r = document.querySelector('#logbadge'); if (r) r.textContent = ''; } }, 1400);
