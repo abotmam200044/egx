@@ -1008,36 +1008,42 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
 .gmethod,.gtest{font-size:var(--fs-xs);color:var(--mut);line-height:1.8;margin-top:6px}
 .gmethod b,.gtest b{color:var(--txt)}
 .fcunknown{font-size:var(--fs-sm);line-height:1.9;color:var(--mut)}
-.plbox{background:var(--card);border-radius:var(--r-lg);padding:12px 14px}
-.plrow{border-bottom:1px solid var(--line);padding:10px 0}
-.plrow:last-of-type{border-bottom:0}
-.plh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px}
-.plh b{font-size:var(--fs-sm);font-weight:700}
-.plh span{font-size:var(--fs-2xs);color:var(--mut2);margin-inline-start:auto}
-.plg{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:560px}
+.plbox{background:transparent;padding:0;display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+@media(min-width:860px){.plbox{grid-template-columns:repeat(3,minmax(0,1fr))}.plcsc b{font-size:40px}}
+.plbox .plnote,.plbox .gnote,.plbox .fcunknown{grid-column:1/-1}
+.plcard{background:var(--card);border-radius:16px;padding:14px 14px 12px;border:1px solid var(--line);min-width:0}
+.plcard.best{border-color:var(--blueline);background:linear-gradient(180deg,rgba(90,169,255,.10),rgba(90,169,255,.04))}
+html[data-theme="light"] .plcard.best{background:linear-gradient(180deg,rgba(29,111,208,.09),rgba(29,111,208,.03))}
+.plctop{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.plcnm{flex:1;min-width:0}
+.plcnm b{display:block;font-size:var(--fs-sm);font-weight:700}
+.plcnm i{display:block;font-style:normal;font-size:var(--fs-2xs);color:var(--mut2);margin-top:2px}
+.plchip{font-size:var(--fs-2xs);font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap;border:1px solid transparent}
+.plchip.c-up{color:var(--blue);background:rgba(90,169,255,.14);border-color:var(--blueline)}
+html[data-theme="light"] .plchip.c-up{background:rgba(29,111,208,.11)}
+.plchip.c-mid{color:var(--mut);background:rgba(255,255,255,.05);border-color:var(--line)}
+html[data-theme="light"] .plchip.c-mid{background:rgba(0,0,0,.04)}
+.plchip.c-dn{color:var(--warn);background:rgba(240,163,43,.12);border-color:rgba(240,163,43,.35)}
+.plbesttag{font-size:10px;font-weight:800;color:#0d1219;background:var(--blue);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.plcsc{display:flex;justify-content:flex-end;margin-top:10px}
+.plcsc>span{display:inline-flex;align-items:baseline;gap:3px;direction:ltr}
+.plcsc b{font-size:34px;font-weight:800;letter-spacing:-1.2px;line-height:1;font-variant-numeric:tabular-nums}
+.plcsc small{font-size:var(--fs-xs);color:var(--mut2);font-weight:600}
+.plcsc .plcnone{font-size:var(--fs-md);font-weight:700;color:var(--mut2);letter-spacing:0}
+.plcbar{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.06);margin-top:10px;overflow:hidden}
+html[data-theme="light"] .plcbar{background:rgba(0,0,0,.07)}
+.plcbar i{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:99px;background:rgba(90,169,255,.45)}
+.plcard.best .plcbar i{background:var(--blue)}
+.plcbar .plcmid{position:absolute;top:-2px;bottom:-2px;inset-inline-start:50%;width:1px;background:var(--mut2);opacity:.6}
+.plcbasis{font-size:var(--fs-2xs);color:var(--mut);line-height:1.7;margin-top:8px}
+.plcbasis b{color:var(--fg);font-weight:700}
+.plg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .plg>div{background:var(--card2);border-radius:10px;padding:7px 9px;min-width:0}
 .plg span{display:block;font-size:var(--fs-2xs);color:var(--mut2);font-weight:600}
 .plg b{display:block;direction:rtl;text-align:right;font-size:var(--fs-md);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
 .plg i{display:block;direction:rtl;text-align:right;font-style:normal;font-size:10px;color:var(--mut2);margin-top:1px}
-.plr{font-size:var(--fs-2xs);color:var(--mut);line-height:1.7;margin-top:6px}
-.plna{font-size:var(--fs-2xs);color:var(--warn);line-height:1.7}
-.plrow.best{background:var(--bluesoft);border-radius:12px;padding:10px;border-bottom-color:transparent;box-shadow:inset 0 0 0 1px var(--blueline)}
-.plh .plbest{margin-inline-start:0;color:var(--blue);background:rgba(90,169,255,.16);border:1px solid var(--blueline);border-radius:99px;padding:1px 8px;font-size:var(--fs-2xs);font-weight:700;white-space:nowrap}
-/* شريط نسبة «فوق المدى» — نفس المكان في كل فترة، والأنسب بيتقفل بلون كامل */
-.plbar{display:flex;align-items:center;gap:8px;margin-top:8px;padding:5px 8px;border-radius:9px;max-width:560px;background:rgba(90,169,255,.07);border:1px solid rgba(90,169,255,.18)}
-html[data-theme="light"] .plbar{background:rgba(29,111,208,.06);border-color:rgba(29,111,208,.16)}
-.plbar .plbl{font-size:var(--fs-2xs);color:var(--mut2);font-weight:600;white-space:nowrap}
-.plbar .pltrack{position:relative;flex:1;height:7px;min-width:40px;border-radius:99px;background:rgba(90,169,255,.13);overflow:hidden}
-.plbar .pltrack i{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:99px;background:rgba(90,169,255,.62)}
-.plbar .pltick{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--mut2);opacity:.55}
-.plbar b{font-size:var(--fs-2xs);font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;min-width:38px;text-align:end}
-.plbar.best{background:rgba(90,169,255,.16);border-color:var(--blueline)}
-html[data-theme="light"] .plbar.best{background:rgba(29,111,208,.13)}
-.plbar.best .pltrack i{background:var(--blue)}
-.plbar .pltag{font-size:10px;font-weight:700;color:#0d1219;background:var(--blue);border-radius:99px;padding:1px 7px;white-space:nowrap}
-.plbar .pltag.ph{visibility:hidden}
-html[data-theme="light"] .plh .plbest{background:rgba(29,111,208,.12)}
-.plh .pldur{margin-inline-start:auto}
+.plr{font-size:var(--fs-2xs);color:var(--mut);line-height:1.7;margin-top:8px}
+.plna{font-size:var(--fs-2xs);color:var(--warn);line-height:1.7;margin-top:8px}
 .plnote{margin-top:8px;font-size:var(--fs-2xs);color:var(--mut2);line-height:1.7;border-top:1px solid var(--line);padding-top:8px}
 .plnote b{color:var(--blue)}
 
@@ -1507,22 +1513,26 @@ const FC_PLAN = [
 
 const fcSess = (n) => bidi(n + (n >= 3 && n <= 10 ? ' جلسات' : ' جلسة'));
 
+const fcUnkCards = (reason) => `<div class="plbox">${FC_PLAN.map((P) => `<div class="plcard">
+    <div class="plctop"><div class="plcnm"><b>${P.nm} — ${fcSess(P.h)}</b><i>${P.dur} · ${P.days} في السهم</i></div><span class="plchip c-mid">مش معروف</span></div>
+  </div>`).join('')}<div class="plnote">${reason}</div></div>`;
+
 function fcPlanHTML(o) {
   const t = String(o.t || '').toUpperCase();
   const p = num(o.p) && o.p > 0 ? o.p : null;
-  if (!p) return '<div class="fcunknown"><b>مش معروف.</b> مفيش سعر للسهم في الجلسة، والخطة كلها بتتحسب على سعر الجلسة.</div>';
+  if (!p) return fcUnkCards('<b>مش معروف.</b> مفيش سعر للسهم في الجلسة، والخطة كلها بتتحسب على سعر الجلسة — فمفيش درجة ولا ستوب لأي فترة.');
   const st = fcGet(t);
   if (st.st === 'load') return '<div class="gnote">بنجيب سلسلة إغلاقات السهم…</div>';
-  if (st.st === 'none') return `<div class="fcunknown"><b>مش معروف.</b> مفيش سلسلة إغلاقات يومية للسهم ده في مصدر السلسلة (${esc(t)}.CA)، فمفيش تقلب محقق يتحسب عليه ستوب ولا مدة.</div>`;
+  if (st.st === 'none') return fcUnkCards(`<b>مش معروف.</b> مفيش سلسلة إغلاقات يومية للسهم ده في مصدر السلسلة (${esc(t)}.CA)، فمفيش تقلب محقق يتحسب عليه ستوب ولا مدة — ومفيش نسبة تتقاس عليها درجة.`);
   const j = st.j, A = fcParse(j);
-  if (A.n < FC_LOOK + FC_H + 1) return `<div class="fcunknown"><b>مش معروف.</b> سلسلة السهم ${bidi(A.n)} جلسة، والخطة محتاجة ${bidi(FC_LOOK + FC_H + 1)} جلسة على الأقل. مفيش ستوب ولا مدة معروضين.</div>`;
+  if (A.n < FC_LOOK + FC_H + 1) return fcUnkCards(`<b>مش معروف.</b> سلسلة السهم ${bidi(A.n)} جلسة، وأطول فترة محتاجة ${bidi(FC_LOOK + FC_H + 1)} جلسة على الأقل. مفيش ستوب ولا مدة معروضين، ومفيش عينة تتقاس عليها درجة.`);
   const spanNow = A.DAY[A.n - 1] - A.DAY[A.n - 1 - FC_LOOK];
-  if (spanNow > FC_LOOK * 2) return `<div class="fcunknown"><b>مش معروف.</b> آخر ${bidi(FC_LOOK)} جلسة متفرقين على ${bidi(Math.round(spanNow))} يوم — السلسلة فيها فجوات كبيرة، والتقلب المحسوب عليها مش تقلب السهم الحقيقي.</div>`;
+  if (spanNow > FC_LOOK * 2) return fcUnkCards(`<b>مش معروف.</b> آخر ${bidi(FC_LOOK)} جلسة متفرقين على ${bidi(Math.round(spanNow))} يوم — السلسلة فيها فجوات كبيرة، والتقلب المحسوب عليها مش تقلب السهم الحقيقي.`);
   const nowD = new Date();
   const todayDay = Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth(), nowD.getUTCDate()) / 86400000;
-  if (todayDay - fcDayNum(A.D[A.n - 1]) > FC_STALE) return `<div class="fcunknown"><b>مش معروف.</b> السلسلة واقفة عند ${bidi(fcd(A.D[A.n - 1]))} — أقدم من ${bidi(FC_STALE)} يوم. خطة على تقلب سلسلة واقفة مش خطة للسهم دلوقتي.</div>`;
+  if (todayDay - fcDayNum(A.D[A.n - 1]) > FC_STALE) return fcUnkCards(`<b>مش معروف.</b> السلسلة واقفة عند ${bidi(fcd(A.D[A.n - 1]))} — أقدم من ${bidi(FC_STALE)} يوم. خطة على تقلب سلسلة واقفة مش خطة للسهم دلوقتي.`);
   const lastClose = A.C[A.n - 1];
-  if (Math.abs(p / lastClose - 1) > FC_MAXDEV) return `<div class="fcunknown"><b>مش معروف.</b> سعر الجلسة ${bidi(nf(p))} ج.م وآخر إغلاق في السلسلة ${bidi(nf(lastClose))} ج.م — فرق كبير، والسلسلة مش متوافقة مع سعر الجلسة.</div>`;
+  if (Math.abs(p / lastClose - 1) > FC_MAXDEV) return fcUnkCards(`<b>مش معروف.</b> سعر الجلسة ${bidi(nf(p))} ج.م وآخر إغلاق في السلسلة ${bidi(nf(lastClose))} ج.م — فرق كبير، والسلسلة مش متوافقة مع سعر الجلسة.`);
 
   let sum = 0, sq = 0;
   for (let i = A.n - FC_LOOK; i < A.n; i++) { sum += A.R[i]; sq += A.R[i] * A.R[i]; }
@@ -1535,10 +1545,14 @@ function fcPlanHTML(o) {
     if (A.n < need) return { P: P, ok: false, need: need };
     const stop = p * Math.exp(-FC_Z * sd * Math.sqrt(P.h));
     const bt = fcBacktest(A, P.h);
+    const above = bt.tot ? (bt.above / bt.tot) * 100 : null;
+    const below = bt.tot ? (bt.below / bt.tot) * 100 : null;
+    const hasRate = bt.tot >= FC_MINWIN;
+    /* الدرجة من نسبة «فوق المدى» بس: 50 = الحد اللي المدى 80% بيفترضه (10%)،
+       وكل نقطة فوق أو تحت الـ50 = نص نقطة مئوية. مفيش وزن مخترع لتقلب أو غيره. */
+    const score = hasRate ? clamp(50 + (above - 10) * 2, 0, 100) : null;
     return { P: P, ok: true, stop: stop, dist: (stop / p - 1) * 100, bt: bt,
-      above: bt.tot ? (bt.above / bt.tot) * 100 : null,
-      below: bt.tot ? (bt.below / bt.tot) * 100 : null,
-      hasRate: bt.tot >= FC_MINWIN };
+      above: above, below: below, hasRate: hasRate, score: score };
   });
 
   /* الأنسب = أعلى نسبة إغلاق فوق المدى، بين الفترات اللي عندها عينة كفاية.
@@ -1552,45 +1566,59 @@ function fcPlanHTML(o) {
     else { best = sorted[0]; weak = sorted[0].above < 10; }
   }
 
+  const chipOf = (sc) => sc >= 75 ? ['c-up', 'فوق المتوقع بفارق']
+    : sc >= 60 ? ['c-up', 'فوق المتوقع']
+    : sc >= 45 ? ['c-mid', 'حوالي المتوقع']
+    : sc >= 30 ? ['c-dn', 'تحت المتوقع']
+    : ['c-dn', 'أقل بكتير من المتوقع'];
+
   const rows = calc.map((x) => {
     const P = x.P;
-    if (!x.ok) return `<div class="plrow"><div class="plh"><b>${P.nm} — ${fcSess(P.h)}</b><span class="pldur">${P.dur} · ${P.days} في السهم</span></div>
-      <div class="plna">السلسلة ${bidi(A.n)} جلسة بس، والمدة دي محتاجة ${bidi(x.need)} جلسة. مفيش ستوب معروض للمدة دي.</div></div>`;
-    const bt = x.bt;
-    let rec;
-    if (bt.tot === 0) rec = `مفيش نافذة صالحة على المدة دي (اتستبعد ${bidi(bt.excl)} نافذة فيها فجوة).`;
-    else if (bt.tot < FC_MINWIN) rec = `السجل: ${bidi(bt.tot)} نافذة بس على المدة دي — أقل من ${bidi(FC_MINWIN)}، فمش بنعرض نسبة.`;
-    else rec = `السجل على المدة دي: الإغلاق عند نهاية المدة نزل تحت الستوب في <b>${bidi(nf(x.below, 1) + '%')}</b> من ${bidi(bt.tot)} نافذة (من ${bidi(fcd(bt.first))} لـ ${bidi(fcd(bt.last))})، وفوق المدى في ${bidi(nf(x.above, 1) + '%')} من الحالات.`;
     const isBest = best === x;
-    const chip = '';
-    /* شريط النسبة: نفس المكان في كل فترة عشان التلاتة يتقارنوا بنظرة. مقياس ثابت 0–40%
-       (أعلى رقم مقاس على الأسهم كلها ~30%) وعليه علامة عند 10% اللي المدى 80% بيفترضها فوق. */
-    const bar = x.hasRate ? `<div class="plbar${isBest ? ' best' : ''}">
-        <span class="plbl">فوق المدى</span>
-        <span class="pltrack"><i style="width:${clamp((x.above / 40) * 100, 0, 100).toFixed(1)}%"></i><span class="pltick" style="inset-inline-start:25%"></span></span>
-        <b>${bidi(nf(x.above, 1) + '%')}</b>
-        ${isBest ? '<span class="pltag">الأنسب</span>' : '<span class="pltag ph" aria-hidden="true">الأنسب</span>'}
-      </div>` : '';
-    return `<div class="plrow${isBest ? ' best' : ''}">
-      <div class="plh"><b>${P.nm} — ${fcSess(P.h)}</b>${chip}<span class="pldur">${P.dur} · ${P.days} في السهم</span></div>
+    const tag = isBest ? '<span class="plbesttag">الأنسب</span>' : '';
+    const nm = `<div class="plcnm"><b>${P.nm} — ${fcSess(P.h)}</b><i>${P.dur} · ${P.days} في السهم</i></div>`;
+    if (!x.ok) return `<div class="plcard">
+      <div class="plctop">${nm}<span class="plchip c-mid">مفيش سلسلة كفاية</span></div>
+      <div class="plna">السلسلة ${bidi(A.n)} جلسة بس، والمدة دي محتاجة ${bidi(x.need)} جلسة. مفيش درجة ولا ستوب للمدة دي.</div>
+    </div>`;
+    const bt = x.bt;
+    if (!x.hasRate) {
+      const why = bt.tot === 0 ? `مفيش نافذة صالحة على المدة دي (اتستبعد ${bidi(bt.excl)} نافذة فيها فجوة).`
+        : `العينة ${bidi(bt.tot)} نافذة بس على المدة دي — أقل من ${bidi(FC_MINWIN)}، فمش بنطلع درجة ولا نسبة.`;
+      return `<div class="plcard">
+        <div class="plctop">${nm}<span class="plchip c-mid">مفيش عينة كفاية</span></div>
+        <div class="plna">${why}</div>
+        <div class="plg">
+          <div><span>الدخول</span><b>${bidi(nf(p))}</b><i>سعر الجلسة</i></div>
+          <div><span>الستوب</span><b>${bidi(nf(x.stop))}</b><i>${bidi(nf(x.dist, 1) + '%')} من الدخول</i></div>
+        </div>
+      </div>`;
+    }
+    const [cc, ct] = chipOf(x.score);
+    const rec = `النوافذ من ${bidi(fcd(bt.first))} لـ ${bidi(fcd(bt.last))} — الدخول عند سعر الجلسة والستوب على مدى ${bidi(fcSess(P.h))}.`;
+    return `<div class="plcard${isBest ? ' best' : ''}">
+      <div class="plctop">${nm}${tag}<span class="plchip ${cc}">${ct}</span></div>
+      <div class="plcsc"><span><b>${nf(x.score, 0)}</b><small>/100</small></span></div>
+      <div class="plcbar"><i style="width:${x.score.toFixed(1)}%"></i><span class="plcmid"></span></div>
+      <div class="plcbasis">الأساس: الإغلاق فوق المدى <b>${bidi(nf(x.above, 1) + '%')}</b> من ${bidi(bt.tot)} نافذة · الستوب اتضرب ${bidi(nf(x.below, 1) + '%')} · التقلب ${bidi(nf(sd * 100, 2) + '%')} يومي</div>
       <div class="plg">
         <div><span>الدخول</span><b>${bidi(nf(p))}</b><i>سعر الجلسة</i></div>
         <div><span>الستوب</span><b>${bidi(nf(x.stop))}</b><i>${bidi(nf(x.dist, 1) + '%')} من الدخول</i></div>
       </div>
       <div class="plr">${rec}</div>
-      ${bar}
     </div>`;
   }).join('');
 
   /* سطر شرح العلامة الزرقاء — بيتغير حسب الحالة (أنسب / تعادل / مفيش ميزة / مفيش مقارنة) */
   let markNote;
   if (best) {
-    markNote = `<b>شريط النسبة</b> في كل فترة هو نسبة المرات اللي الإغلاق عند نهاية المدة طلع فيها فوق مدى الموديل على سلسلة السهم نفسها — و<b>الشريط المعلَّم «الأنسب»</b> هو الأعلى فيهم (${bidi(nf(best.above, 1) + '%')} مقابل ${bidi(elig.filter((z) => z !== best).map((z) => nf(z.above, 1) + '%').join(' و '))}). العلامة الصغيرة على الشريط عند ${bidi(10)}% = النسبة اللي المدى 80% بيفترضها فوق من غير أي ميزة، فاللي فوقها أعلى من المتوقع واللي تحتها أقل. دي نسبة مقاسة، مش عائد متوقع ولا وعد إن الفترة هتكسب.`
-      + (weak ? ` والنسبة دي أقل من ${bidi(10)}% اللي المدى 80% نفسه بيفترضها فوق، فمفيش ميزة واضحة لأي فترة على السهم ده.` : '');
+    markNote = `<b>الدرجة من إيه:</b> 50 + (نسبة الإغلاق فوق المدى − ${bidi(10)}%) × ${bidi(2)}. يعني <b>${bidi(50)} = اللي المدى 80% بيفترضه من غير أي ميزة</b>، وكل نقطة فوق الـ${bidi(50)} = نص نقطة مئوية زيادة فوق الحد ده، وكل نقطة تحته = نص نقطة أقل. العلامة الصغيرة على شريط الدرجة عند النص = خط الـ${bidi(50)}. الدرجة مقاسة على تاريخ السهم نفسه بنفس المدة، ومش عائد متوقع ولا توصية، ومفيش وزن مخترع للتقلب ولا لسعر جوه المعادلة — التقلب ونسبة الستوب مكتوبين في سطر الأساس زي ما هما. و<b>«الأنسب»</b> هو أعلى درجة في التلاتة (${bidi(nf(best.above, 1) + '%')} مقابل ${bidi(elig.filter((z) => z !== best).map((z) => nf(z.above, 1) + '%').join(' و '))}).`
+      + (weak ? ` والنسبة دي أقل من ${bidi(10)}% اللي المدى 80% نفسه بيفترضها فوق، فمفيش ميزة واضحة لأي فترة على السهم ده.` : '')
+      + (best.score < 60 ? ` والدرجة دي ${bidi(nf(best.score, 0))} بس — حوالي المتوقع، يعني مفيش فترة على السهم ده فوق الحد بوضوح، والعلامة دي للأعلى بينهم مش لأداء قوي.` : '');
   } else if (tie) {
-    markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> الفترتين الأعلى في نسبة الإغلاق فوق المدى متعادلين تقريبًا على السهم ده (فرق أقل من ${bidi('0.05')} نقطة)، فمفيش أساس نفضّل واحدة عليهم — الأشرطة تحت بتعرض نسب كل فترة زي ما هي.`;
+    markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> الفترتين الأعلى في نسبة الإغلاق فوق المدى متعادلين تقريبًا على السهم ده (فرق أقل من ${bidi('0.05')} نقطة)، فمفيش أساس نفضّل واحدة عليهم — كل كارت بيعرض درجته زي ما هي. الدرجة = ${bidi(50)} + (نسبة الإغلاق فوق المدى − ${bidi(10)}%) × ${bidi(2)}، و${bidi(50)} = اللي المدى 80% بيفترضه من غير أي ميزة.`;
   } else {
-    markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> مفيش فترتين على الأقل عندهم عينة كفاية (${bidi(FC_MINWIN)} نافذة) عشان نقارن بينهم، فمفيش اختيار — والفترة اللي ملهاش عينة كفاية ملهاش شريط نسبة أصلاً.`;
+    markNote = `<b>مفيش فترة معلَّمة «الأنسب».</b> مفيش فترتين على الأقل عندهم عينة كفاية (${bidi(FC_MINWIN)} نافذة) عشان نقارن بينهم، فمفيش اختيار — والفترة اللي ملهاش عينة كفاية ملهاش درجة أصلاً.`;
   }
 
   return `<div class="plbox">
