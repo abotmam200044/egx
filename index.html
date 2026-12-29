@@ -1008,6 +1008,12 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
 .fcunknown{font-size:var(--fs-sm);line-height:1.9;color:var(--mut)}
 #fcblock .gmethod,#fcblock .gtest,#fcblock .gnote,#fcblock .grm{max-width:86ch}
 .fcunknown b{color:var(--warn)}
+/* ريل «أوسع مدى»: الاسم سطر لوحده والأرقام تحته — الأسماء العربية الطويلة كانت بتزحم السعر */
+#fcrail .mv{flex-wrap:wrap;row-gap:3px}
+#fcrail .mv .nm{flex:1 0 100%;order:0;overflow:hidden;text-overflow:ellipsis}
+#fcrail .mv .px{order:1}
+#fcrail .mv .ch{order:2}
+#fcrail .mv .pill{order:3;margin-inline-start:auto}
 html[data-theme="light"] .gbox{background:#F3F4F6}
 html[data-theme="light"] .grange{background:#E9EAEE}
 
@@ -1086,6 +1092,7 @@ html[data-theme="light"] .lgstate.o{background:rgba(11,12,14,.07)}
 @media(max-width:760px){.tbl-log .c-d,.tbl-log .c-g,.tbl-log .c-t,.tbl-log .c-sl,.tbl-log .c-s{display:none}}
 @media(max-width:430px){.tbl-log .c-cur{display:none}.tbl-log td,.tbl-log th{padding:6px 4px;font-size:11px}}
 @media(max-width:380px){.tbl-log td,.tbl-log th{padding:6px 3px;font-size:10.5px}.tbl-log .nm{max-width:30vw}}
+
 
 </style>
 </head>
@@ -1432,6 +1439,42 @@ function fcRepaint(k) {
   const o = S.byT && S.byT[k];
   if (!o) return;
   box.innerHTML = fcBodyHTML(o);
+}
+
+/* ===== ملخص التوقع لكل سهم =====
+   الرئيسية والفلترة والجداول مش بتنزّل 210 سلسلة: بتقرا fc/summary.json (تقلب + سجل
+   لكل سهم، محسوبين وقت البناء من نفس السلاسل). المدى بيتحسب هنا على سعر الجلسة الحالي،
+   بنفس معادلة بلوك السهم بالحرف. */
+const FCSUM = { st: 'idle', d: null };
+function fcSumLoad() {
+  if (FCSUM.st !== 'idle') return;
+  FCSUM.st = 'load';
+  fetch('fc/summary.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
+    .then((j) => { FCSUM.st = 'ok'; FCSUM.d = j.stocks || {}; })
+    .catch(() => { FCSUM.st = 'none'; FCSUM.d = null; })
+    .then(() => {
+      const h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+      if (['', 'screen', 'movers', 'picks'].indexOf(h) >= 0) render();
+    });
+}
+const fcDayNum = (d) => Date.UTC(+String(d).slice(0, 4), +String(d).slice(4, 6) - 1, +String(d).slice(6, 8)) / 86400000;
+/* بيرجّع المدى المختصر أو null لو السهم مالوش توقع محسوب (نفس شروط بلوك السهم) */
+function fcBrief(o) {
+  const s = FCSUM.d && FCSUM.d[String(o.t || '').toUpperCase()];
+  const p = num(o.p) && o.p > 0 ? o.p : null;
+  if (!s || !p || !(s.n >= FC_LOOK + FC_H + 1) || !(s.sd > 0) || !(s.lc > 0)) return null;
+  if (Math.abs(p / s.lc - 1) > FC_MAXDEV) return null;
+  const now = new Date();
+  const todayDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000;
+  if (todayDay - fcDayNum(s.to) > FC_STALE) return null;
+  const sig = (s.sd / 100) * Math.sqrt(FC_H);
+  return {
+    lo: p * Math.exp(-FC_Z * sig), hi: p * Math.exp(FC_Z * sig),
+    half: FC_Z * sig * 100,
+    rate: s.tot >= FC_MINWIN ? (s.hits / s.tot) * 100 : null,
+    tot: s.tot, sd: s.sd, to: s.to
+  };
 }
 
 const fcd = (d) => Number(String(d).slice(6, 8)) + ' ' + AR_MON[Number(String(d).slice(4, 6)) - 1] + ' ' + String(d).slice(0, 4);
@@ -2223,7 +2266,7 @@ function head() {
 const COLS = [
   ['السهم', 'name', 0], ['القطاع', 'sec', 0], ['السعر', 'p', 1], ['التغير', 'ch', 1], ['أداء الفترات', 'spk', 0],
   ['قصير الأجل', 'short', 1], ['متوسط الأجل', 'medium', 1], ['طويل الأجل', 'long', 1],
-  ['القيمة', 'value', 1], ['توقع 3 شهور', 'fexp', 1], ['السيولة', 'turn', 1], ['الأفق الأنسب', 'hz', 0]
+  ['القيمة', 'value', 1], ['المدى (21 جلسة)', 'frange', 1], ['السيولة', 'turn', 1], ['الأفق الأنسب', 'hz', 0]
 ];
 function rowsTable(list, opts = {}) {
   const showHor = opts.showHor !== false;
@@ -2233,8 +2276,8 @@ function rowsTable(list, opts = {}) {
   }).join('');
   const body = list.map((o) => {
     const a = o.a, ch = o.ch, L = liq(o.turn);
-    const fmed = o.f && o.f.medium ? o.f.medium : null;
     const noTrade = !num(ch) && !(o.vol > 0);
+    const fb = fcBrief(o);
     return `<tr data-t="${esc(o.t)}">
       <td><div class="stk"><b>${esc(o.ar)}</b><span class="mono">${esc(o.t)}</span></div>${chgLine(o.t, true)}</td>
       <td class="muted" style="font-size:12px">${esc(o.secur)}</td>
@@ -2245,7 +2288,7 @@ function rowsTable(list, opts = {}) {
       <td>${sbar(a.medium)}</td>
       <td>${sbar(a.long)}</td>
       <td>${sbar(a.value)}</td>
-      <td class="num mono ${fmed ? cls(fmed.exp) : ''}" title="${fmed ? 'احتمال صعود ' + fmed.prob.toFixed(0) + '% — ثقة ' + fmed.conf : 'مفيش توقع متاح'}">${fmed ? pct(fmed.exp, 1) : '<span class="muted">—</span>'}</td>
+      <td class="num mono" title="${fb ? 'المدى المتوقع ' + bidi(nf(fb.lo) + ' — ' + nf(fb.hi) + ' ج.م') + ' على 21 جلسة — ده نص عرض المدى، مش حركة متوقعة' : 'مفيش مدى محسوب للسهم ده (مفيش سلسلة كفاية)'}">${fb ? bidi('±' + nf(fb.half, 1) + '%') : '<span class="muted">—</span>'}</td>
       <td><span class="pill ${L.c}">${nf(o.turn, 0)}م</span></td>
       ${showHor ? `<td><span class="pill n" style="font-size:11px">${horizonOf(a)}</span></td>` : ''}
     </tr>`;
@@ -2259,7 +2302,7 @@ function sortList(list) {
     if (k === 'sec') return o.secur;
     if (k === 'hz') return horizonOf(o.a);
     if (['short', 'medium', 'long', 'value', 'overall', 'risk'].includes(k)) return o.a[k];
-    if (k === 'fexp') return o.f && o.f.medium ? o.f.medium.exp : null;
+    if (k === 'frange') { const b = fcBrief(o); return b ? b.half : null; }
     return o[k];
   };
   return list.slice().sort((x, y) => {
@@ -2404,12 +2447,18 @@ function viewHome() {
         <div class="carousel" id="gaincar">${gainerPages()}</div>
       </div>
 
-      <div class="sec">
-        <div class="sechd"><h2>أقوى توقعات الصعود</h2><span class="hint">احتمال صعود ≥ 55% على 3 شهور، بين الأسهم اللي فيها سيولة</span></div>
-        <div class="movers">${D.stocks.filter((o) => o.turn >= 5 && o.f && o.f.medium && o.f.medium.prob >= 55)
-          .sort((x, y) => y.f.medium.prob - x.f.medium.prob).slice(0, 6).map((o) => `
-          <div class="mv${CHG[o.t] ? ' haschg' : ''}" data-t="${esc(o.t)}"><div class="nm">${esc(o.ar)}</div><div class="px mono">${nf(o.p)}</div>
-          <div class="ch up">${bidi(o.f.medium.prob.toFixed(0) + '%')}</div><span class="pill g">${pct(o.f.medium.exp, 1)}</span>${chgLine(o.t)}</div>`).join('') || '<div class="empty">مفيش توقعات صعود واضحة في الجلسة دي</div>'}</div>
+      <div class="sec" id="fcrail">
+        <div class="sechd"><h2>أوسع مدى متوقع</h2><span class="hint">21 جلسة · مرتب بعرض المدى من التقلب المحقق — مش اتجاه ولا احتمال</span></div>
+        <div class="movers">${(() => {
+          if (FCSUM.st === 'load') return '<div class="empty">بنجيب ملخص التوقع…</div>';
+          if (FCSUM.st !== 'ok') return '<div class="empty">ملخص التوقع مش متاح دلوقتي — مفيش مدى معروض مكانه.</div>';
+          const rows = D.stocks.filter((o) => o.turn >= 5).map((o) => [o, fcBrief(o)]).filter((x) => x[1])
+            .sort((x, y) => y[1].half - x[1].half).slice(0, 6);
+          return rows.map(([o, b]) => `
+          <div class="mv${CHG[o.t] ? ' haschg' : ''}" data-t="${esc(o.t)}" title="${esc(nf(b.lo) + ' — ' + nf(b.hi) + ' ج.م')}"><div class="nm">${esc(o.ar)}</div><div class="px mono">${nf(o.p)}</div>
+          <div class="ch gold">${bidi('±' + nf(b.half, 1) + '%')}</div><span class="pill n">${b.rate == null ? 'سجل مش كفاية' : 'سجل ' + bidi(nf(b.rate, 0) + '%')}</span>${chgLine(o.t)}</div>`).join('') || '<div class="empty">مفيش أسهم بمدى محسوب في الجلسة دي</div>';
+        })()}</div>
+        <div class="gnote">الرقم ده نص عرض المدى (المدى المتوقع 80% حوالين سعر الجلسة) — مش حركة متوقعة ولا اتجاه. «سجل» = نسبة النوافذ اللي احتوى مداها الإغلاق الفعلي على سلسلة السهم نفسها.</div>
       </div>
 
       <div class="sec">
@@ -2445,11 +2494,11 @@ function screenerHTML() {
       <option value="liq" ${S.scrHor === 'liq' ? 'selected' : ''}>سيولة قوية فقط</option>
     </select>
     <select id="ffc">
-      <option value="all" ${S.scrFc === 'all' ? 'selected' : ''}>كل التوقعات</option>
-      <option value="up60" ${S.scrFc === 'up60' ? 'selected' : ''}>توقع صعود قوي (احتمال ≥ 60%)</option>
-      <option value="up55" ${S.scrFc === 'up55' ? 'selected' : ''}>توقع صعود (≥ 55%)</option>
-      <option value="dn" ${S.scrFc === 'dn' ? 'selected' : ''}>توقع هبوط (≤ 45%)</option>
-      <option value="big" ${S.scrFc === 'big' ? 'selected' : ''}>حركة متوقعة ≥ 5%</option>
+      <option value="all" ${S.scrFc === 'all' ? 'selected' : ''}>كل الأسهم (فلتر المدى مقفول)</option>
+      <option value="wide" ${S.scrFc === 'wide' ? 'selected' : ''}>مدى واسع (نص العرض ≥ 10%)</option>
+      <option value="narrow" ${S.scrFc === 'narrow' ? 'selected' : ''}>مدى ضيق (≤ 5%)</option>
+      <option value="rec80" ${S.scrFc === 'rec80' ? 'selected' : ''}>سجل الطريقة ≥ 80% (عينته ≥ 60 نافذة)</option>
+      <option value="nofc" ${S.scrFc === 'nofc' ? 'selected' : ''}>مفيش مدى محسوب</option>
     </select>
     <div class="chips">
       ${[[0, 'بدون حد'], [55, nb('≥55')], [65, nb('≥65')], [72, nb('≥72')]].map(([v, t]) => `<span class="chip ${S.scrMin === v ? 'on' : ''}" data-min="${v}">${t}</span>`).join('')}
@@ -2478,12 +2527,14 @@ function filtered() {
     const val = S.scrHor === 'liq' || S.scrHor === 'all' ? o.a.overall : o.a[S.scrHor] || o.a.overall;
     if (S.scrHor !== 'liq' && S.scrMin > 0 && (val || 0) < S.scrMin) return false;
     if (S.scrFc !== 'all') {
-      const fm = o.f && o.f.medium;
-      if (!fm) return false;
-      if (S.scrFc === 'up60' && !(fm.prob >= 60)) return false;
-      if (S.scrFc === 'up55' && !(fm.prob >= 55)) return false;
-      if (S.scrFc === 'dn' && !(fm.prob <= 45)) return false;
-      if (S.scrFc === 'big' && !(Math.abs(fm.exp) >= 5)) return false;
+      const fb = fcBrief(o);
+      if (S.scrFc === 'nofc') { if (fb) return false; }
+      else {
+        if (!fb) return false;
+        if (S.scrFc === 'wide' && !(fb.half >= 10)) return false;
+        if (S.scrFc === 'narrow' && !(fb.half <= 5)) return false;
+        if (S.scrFc === 'rec80' && !(fb.rate != null && fb.rate >= 80)) return false;
+      }
     }
     return true;
   });
@@ -3686,7 +3737,7 @@ function viewMovers() {
       <td class="num mono ${cls(o.cha)} col-opt">${num0(o.cha)}</td>
       <td class="num mono col-opt">${nf(o.turn, 0)}م</td>
       <td class="col-opt">${sbar(o.a.overall)}</td>
-      <td class="num mono ${o.f && o.f.medium ? cls(o.f.medium.exp) : ''}">${o.f && o.f.medium ? pct(o.f.medium.exp, 1) : '—'}</td>
+      <td class="num mono" title="نص عرض المدى المتوقع على 21 جلسة — مش حركة متوقعة">${(() => { const b = fcBrief(o); return b ? bidi('±' + nf(b.half, 1) + '%') : '—'; })()}</td>
     </tr>`).join('');
   return `<div class="sec" style="margin-top:20px">
     <div class="sechd"><h1>${mode === 'up' ? 'أعلى الرابحين' : 'أعلى الخاسرين'}</h1><span class="hint">${bidi(base.length)} سهم اتداولوا في الجلسة — مرتبين بالنسبة المئوية</span></div>
@@ -3700,8 +3751,8 @@ function viewMovers() {
       </div>
       <span class="count">${bidi(list.length)} سهم معروض</span>
     </div>
-    <div class="tablewrap"><table class="tbl-fit"><thead><tr>
-      <th>السهم</th><th class="col-opt">القطاع</th><th>السعر</th><th>التغير</th><th class="col-opt">التغير (ج.م)</th><th class="col-opt">التداول</th><th class="col-opt">التقييم</th><th>توقع 3 شهور</th>
+    <div class="tablewrap"><table class="tbl-scroll"><thead><tr>
+      <th>السهم</th><th class="col-opt">القطاع</th><th>السعر</th><th>التغير</th><th class="col-opt">التغير (ج.م)</th><th class="col-opt">التداول</th><th class="col-opt">التقييم</th><th>المدى (21 جلسة)</th>
     </tr></thead><tbody>${rows || '<tr><td colspan="8" class="empty">مفيش أسهم بالفلتر ده</td></tr>'}</tbody></table></div>
     <div class="fdis">الترتيب بالنسبة المئوية لتغير الجلسة. السهم اللي طلع 20% في يوم ممكن ينزل 20% بكرة — الرابحين قايمة للمتابعة مش إشارة شراء.</div>
   </div>`;
@@ -4002,6 +4053,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 
 function render() {
   if (!S.d) return;                 // البيانات لسه مجتش
+  fcSumLoad();                      // ملخص التوقع: طلب واحد للصفحة، وبيرسم تاني لما يوصل
   chgBuild();                       // قرار كل سهم مقابل آخر قرار مسجل
   const app = $('#app');
   const h = location.hash.replace(/^#\/?/, '');
