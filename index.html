@@ -939,6 +939,43 @@ body[data-route="gold"] .goldscreen{margin-bottom:0;padding-bottom:0}
 .tabbar .tab.on{background:var(--gold);color:#0A0B0D;border-color:transparent}
 
 /* ===== أفضل الصفقات ===== */
+.alloc{background:var(--card);border:1px solid var(--blueline);border-radius:16px;padding:13px 13px 12px;margin-top:10px}
+.alloc h3{margin:0 0 9px;font-size:var(--fs-sm);font-weight:800}
+.allocin{width:100%;box-sizing:border-box;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--fg);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.allocin::placeholder{font-weight:600;color:var(--mut2);direction:rtl;text-align:right}
+.allochips{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.ach2{min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:var(--fs-xs);font-weight:800;font-family:inherit;cursor:pointer}
+.ach2.on{background:rgba(90,169,255,.16);border-color:var(--blueline);color:var(--blue)}
+html[data-theme="light"] .ach2.on{background:rgba(29,111,208,.12)}
+.allocgo{width:100%;min-height:44px;margin-top:9px;border-radius:11px;border:0;background:var(--blue);color:#0d1219;font-size:var(--fs-sm);font-weight:800;font-family:inherit;cursor:pointer}
+html[data-theme="light"] .allocgo{color:#fff}
+.allocnote{font-size:var(--fs-2xs);color:var(--mut2);line-height:1.7;margin-top:8px}
+.allocsum{font-size:var(--fs-xs);font-weight:700;line-height:1.8;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.allocrow2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.allocrow2:last-child{border-bottom:0}
+.allocrow2 .an{flex:1;min-width:0;font-size:var(--fs-sm);font-weight:700}
+.allocrow2 .as{font-size:var(--fs-xs);font-weight:800;color:var(--blue)}
+.allocrow2 .ad{width:100%;font-size:var(--fs-2xs);color:var(--mut2);line-height:1.7}
+.allocbad{font-size:var(--fs-xs);line-height:1.8;color:var(--warn);margin-top:9px}
+.pseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}
+.psegb{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:var(--fs-sm);font-weight:800;text-decoration:none;line-height:1.25}
+.psegb.on{background:var(--blue);border-color:var(--blue);color:#0d1219}
+html[data-theme="light"] .psegb.on{color:#fff}
+.pabout{font-size:var(--fs-xs);color:var(--mut);line-height:1.8;margin-top:10px}
+.wdays{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+.wday{display:block;text-align:center;padding:7px 2px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;line-height:1.3;min-width:0}
+.wday b{display:block;font-size:10px;font-weight:800;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wday i{display:block;font-style:normal;font-size:9px;color:var(--mut2);margin-top:1px}
+.wday s{display:block;text-decoration:none;font-size:9px;font-weight:700;color:var(--blue);margin-top:2px}
+.wday.past s{color:var(--mut2)}
+.wday.past{opacity:.55}
+.wday.on{border-color:var(--blue);background:rgba(90,169,255,.12)}
+html[data-theme="light"] .wday.on{background:rgba(29,111,208,.10)}
+.pwk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.pwkb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;font-size:var(--fs-2xs);color:var(--mut2);font-weight:700}
+.pwkb b{display:block;font-size:18px;font-weight:800;color:var(--fg);font-variant-numeric:tabular-nums}
+.pwkb.up b{color:var(--blue)}
+.pwkb.dn b{color:var(--warn)}
 .pk{background:var(--card);border-radius:14px;padding:12px 13px;border:1px solid var(--line)}
 .pk.best{border-color:var(--blueline);background:linear-gradient(180deg,rgba(90,169,255,.09),rgba(90,169,255,.02))}
 .pkh{display:flex;align-items:center;gap:8px}
@@ -3385,10 +3422,52 @@ function pickCard(p) {
 /* الصفقات: تلات آفاق (بكرة / الأسبوع / الشهر)، مرتبة بنفس درجة صفحة السهم.
    الدرجة = clamp(50 + (نسبة فوق سقف المدى − 10%) × 2) على نفس السلسلة ونفس الباك-تيست،
    والدخول سعر الجلسة والستوب حد المدى 80% على المدة. أقل من 60 نافذة = السهم مش ظاهر. */
-const PICK_HZ = [
-  { k: 'd', nm: 'بكرة', ix: 0, h: 1, plain: 'بكره' },
-  { k: 'w', nm: 'الأسبوع ده', ix: 1, h: 5, plain: 'الأسبوع الجاي' },
-  { k: 'm', nm: 'الشهر ده', ix: 2, h: 21, plain: 'الشهر الجاي' }
+/* ترتيب الآفاق في fc/plans.json (tools/fc-plans.mjs بيكتب بنفس الترتيب) */
+const PICK_HZ = {
+  d: { k: 'd', nm: 'بكرة', ix: 0, h: 1, plain: 'بكره' },
+  w: { k: 'w', nm: 'الأسبوع ده', ix: 4, h: 5, plain: 'الأسبوع الجاي' },
+  m: { k: 'm', nm: 'الشهر ده', ix: 5, h: 21, plain: 'الشهر الجاي' },
+  l: { k: 'l', nm: '3 شهور', ix: 6, h: 63, plain: '3 شهور' }
+};
+const WEEK_NM = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس'];
+
+/* خمس جلسات الأسبوع: لكل يوم عدد الجلسات اللي بعده من آخر إغلاق في السلسلة،
+   وهل اليوم ده اتداول خلاص ولا لسه جاي. الحساب من تاريخ القاهرة ومن آخر
+   تاريخ في fc/plans.json — مفيش تاريخ مخترع. */
+function weekDays() {
+  const D = PLANSUM.d;
+  if (!D || !D.stocks) return null;
+  const tos = Object.keys(D.stocks).map((k) => D.stocks[k].to).filter((x) => x > 0);
+  if (!tos.length) return null;
+  const lastTo = Math.max.apply(null, tos);
+  const toDay = (ymd) => Date.UTC(Math.floor(ymd / 10000), (Math.floor(ymd / 100) % 100) - 1, ymd % 100) / 86400000;
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const p = iso.split('-').map(Number);
+  const todayDay = Date.UTC(p[0], p[1] - 1, p[2]) / 86400000;
+  const todayYmd = p[0] * 10000 + p[1] * 100 + p[2];
+  const sunday = todayDay - new Date(todayDay * 86400000).getUTCDay();
+  const lastToDay = toDay(lastTo);
+  const isSess = (day) => { const w = new Date(day * 86400000).getUTCDay(); return w >= 0 && w <= 4; };
+  return WEEK_NM.map((nm, i) => {
+    const day = sunday + i;
+    const dt = new Date(day * 86400000);
+    const ymd = dt.getUTCFullYear() * 10000 + (dt.getUTCMonth() + 1) * 100 + dt.getUTCDate();
+    let h = 0;
+    for (let d = lastToDay + 1; d <= day; d++) if (isSess(d)) h++;
+    const st = ymd <= lastTo ? 'traded' : ymd < todayYmd ? 'missed' : ymd === todayYmd ? 'today' : 'ahead';
+    return { nm, ymd, h, st, lastTo, lastToDay,
+      label: bidi(String(dt.getUTCDate())) + ' ' + AR_MON[dt.getUTCMonth()] };
+  });
+}
+
+/* تلات أقسام فوق بعض: كل قسم بيوري الآفاق اللي بتخصه بس، والتبويب جواه */
+const PICK_SEC = [
+  { k: 'trd', nm: 'تداول', hz: ['d', 'w'],
+    about: 'مدى قصير: من جلسة واحدة لأسبوع. الستوب قريب والمدى ضيق، والصفقة بتتقفل بسرعة.' },
+  { k: 'inv', nm: 'استثمار', hz: ['m', 'l'],
+    about: 'مدى طويل: شهر أو 3 شهور. الستوب أوسع عشان يستحمل حركة السهم في المدة دي.' },
+  { k: 'week', nm: 'توقعات الأسبوع', hz: ['w'],
+    about: 'نظرة الأسبوع الجاي لكل الأسهم اللي عندها عينة كفاية: مين متوقع يطلع ومين مفيش ميل عنده، بالنسبتين اللي الحكم مبني عليهم.' }
 ];
 
 function picksForHorizon(hz) {
@@ -3427,21 +3506,191 @@ function pickRow(r, i, isBest) {
   </div>`;
 }
 
+/* ===== خانة التحليل: المبلغ + نوع الصفقة =====
+   المبلغ بيفضل في المتغير ده على الصفحة — مفيش تخزين ولا إرسال. كل الأرقام
+   حساب على سعر الجلسة نفسه: عدد أسهم صحيح، تكلفة، خسارة لو ضرب الستوب بالجنيه
+   وبالنسبة، والباقي. مفيش عمولة سمسرة محسوبة (مش مقاسة هنا) وبنقولها. */
+const ALLOC = { amt: null, hz: 'w' };
+const allocCnt = (n) => (n === 1 ? 'صفقة واحدة' : bidi(n) + (n === 2 ? ' صفقتين' : n <= 10 ? ' صفقات' : ' صفقة'));
+const ALLOC_TICKET = 1000;   /* أقل مبلغ للصفقة الواحدة */
+const ALLOC_MAX = 5;         /* أقصى عدد صفقات */
+
+const allocNum = (v) => {
+  const ar = '٠١٢٣٤٥٦٧٨٩';
+  let t = String(v == null ? '' : v);
+  for (let i = 0; i < 10; i++) t = t.split(ar[i]).join(String(i));
+  t = t.replace(/[^0-9.]/g, '');
+  const n = Number(t);
+  return isFinite(n) && n > 0 ? n : null;
+};
+
+function allocBox() {
+  const chips = [['d', 'بكره'], ['w', 'أسبوع'], ['m', 'شهر'], ['l', '3 شهور']]
+    .map(([k, nm]) => `<button type="button" class="ach2${ALLOC.hz === k ? ' on' : ''}" data-ahz="${k}">${nm}</button>`).join('');
+  return `<div class="alloc">
+    <h3>عندك مبلغ وعايز تعرف تشتري إيه؟</h3>
+    <input id="allocamt" class="allocin" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب المبلغ بالجنيه" value="${ALLOC.amt ? String(Math.round(ALLOC.amt)) : ''}">
+    <div class="allochips" id="allochips">${chips}</div>
+    <button type="button" class="allocgo" id="allocgo">احسب الأنسب</button>
+    <div class="allocnote">المبلغ بيفضل على جهازك — مش بيتسجل ولا بيتبعت لأي حاجة. الحساب كله على سعر الجلسة الحالي، ومفيش عمولة سمسرة ولا مصاريف محسوبة هنا (مش مقاسة في الموقع).</div>
+    <div id="allocout">${ALLOC.amt ? allocResult() : ''}</div>
+  </div>`;
+}
+
+function allocResult() {
+  const amt = ALLOC.amt;
+  if (!amt) return '';
+  const hz = PICK_HZ[ALLOC.hz] || PICK_HZ.w;
+  const all = (picksForHorizon(hz) || []).slice();
+  if (!all.length) return `<div class="allocbad">مفيش سهم عدّى شرط العينة (${bidi(FC_MINWIN)} نافذة) على مدى ${hz.nm}، فمفيش اقتراح أقدر أقدمه.</div>`;
+
+  const cheapest = all.reduce((m, r) => (m == null || r.p < m ? r.p : m), null);
+  if (amt < cheapest) {
+    return `<div class="allocbad">المبلغ ${bidi(nf(amt, 0))} ج.م ميكفيش سهم واحد من الأسهم اللي عدّت الشرط على مدى ${hz.nm} — أرخص واحد سعره ${bidi(nf(cheapest, 0))} ج.م. مش هقترح حاجة على مبلغ ميكملش سهم.</div>`;
+  }
+
+  const nPos = clamp(Math.floor(amt / ALLOC_TICKET), 1, ALLOC_MAX);
+  const per = amt / nPos;
+  const picks = [];
+  for (const r of all) {
+    if (picks.length >= nPos) break;
+    const sh = Math.floor(per / r.p);
+    if (sh < 1) continue;
+    picks.push({ r, sh, cost: sh * r.p, loss: sh * (r.p - r.stop) });
+  }
+  if (!picks.length) {
+    return `<div class="allocbad">المبلغ ${bidi(nf(amt, 0))} ج.م ميكفيش سهم واحد بأي سهم من اللي عدّوا الشرط على مدى ${hz.nm}. محتاج ${bidi(nf(cheapest, 0))} ج.م على الأقل لسهم واحد.</div>`;
+  }
+
+  const used = picks.reduce((t, x) => t + x.cost, 0);
+  const left = amt - used;
+  const lossAll = picks.reduce((t, x) => t + x.loss, 0);
+  const rows = picks.map((x) => `<div class="allocrow2">
+      <span class="an">${esc(x.r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(x.r.o.t)}</i></span>
+      <span class="as">${bidi(nf(x.r.score, 0))} من ${bidi(100)} · ${x.r.dir.t}</span>
+      <span class="ad">${bidi(x.sh)} سهم × ${bidi(nf(x.r.p, 2))} = <b>${bidi(nf(x.cost, 0))}</b> ج.م · ستوب ${bidi(nf(x.r.stop, 2))} · لو ضرب الستوب تخسر <b>${bidi(nf(x.loss, 0))}</b> ج.م (${bidi(nf((1 - x.r.stop / x.r.p) * 100, 1) + '%')})</span>
+    </div>`).join('');
+
+  const spreadNote = nPos === 1
+    ? `<div class="allocbad">المبلغ صغير لتوزيعه: أقل من ${bidi(nf(ALLOC_TICKET * 2, 0))} ج.م بيدخل في صفقة واحدة، ومش هقسمه على أكتر عشان مايبقاش سهم واحد في كل حاجة.</div>`
+    : '';
+
+  return `${spreadNote}
+    <div class="allocsum">المبلغ ${bidi(nf(amt, 0))} ج.م على ${allocCnt(picks.length)} — حوالي ${bidi(nf(per, 0))} ج.م للصفقة.</div>
+    ${rows}
+    <div class="allocsum">المستخدم <b>${bidi(nf(used, 0))}</b> ج.م · الفاضي <b>${bidi(nf(left, 0))}</b> ج.م${left > 0 && left < cheapest ? ' (ميكفيش سهم إضافي)' : ''} · لو ضربت كل الستوبات تخسر <b>${bidi(nf(lossAll, 0))}</b> ج.م (${bidi(nf((lossAll / used) * 100, 1) + '%')} من المستخدم).</div>
+    <div class="allocnote">المبالغ لأقرب جنيه. دي أرقام حساب على سعر الجلسة، مش توصية: الدرجة والاتجاه بيتقاسوا على تاريخ السهم على مدى ${hz.nm}، ومفيش هنا وعد إن السهم هيطلع. لو الستوب ضرب، الخسارة بالجنيه مكتوبة فوق.</div>`;
+}
+
+function allocWire() {
+  const box = document.getElementById('allochips');
+  if (box && !box.dataset.wired) {
+    box.dataset.wired = '1';
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ahz]');
+      if (!b) return;
+      ALLOC.hz = b.getAttribute('data-ahz');
+      box.querySelectorAll('[data-ahz]').forEach((x) => x.classList.toggle('on', x === b));
+      const out = document.getElementById('allocout');
+      if (out) out.innerHTML = ALLOC.amt ? allocResult() : '';
+    });
+  }
+  const go = document.getElementById('allocgo');
+  if (go && !go.dataset.wired) {
+    go.dataset.wired = '1';
+    go.addEventListener('click', () => {
+      const inp = document.getElementById('allocamt');
+      ALLOC.amt = allocNum(inp && inp.value);
+      const out = document.getElementById('allocout');
+      if (out) out.innerHTML = ALLOC.amt ? allocResult() : '<div class="allocbad">اكتب المبلغ الأول (أرقام بس).</div>';
+      if (inp && ALLOC.amt) inp.value = String(Math.round(ALLOC.amt));
+    });
+  }
+}
+
 function viewPicks(sub) {
   planSumLoad();
-  const hz = PICK_HZ.filter((x) => x.k === sub)[0] || PICK_HZ[1];
-  const all = picksForHorizon(hz);
-  const tabs = `<div class="tabbar">${PICK_HZ.map((x) => `<a href="#/picks/${x.k}" class="tab${x.k === hz.k ? ' on' : ''}">${x.nm}</a>`).join('')}</div>`;
+  const seg = String(location.hash || '').replace(/^#\/?/, '').split('/');
+  const sec = PICK_SEC.filter((x) => x.k === (sub || seg[1]))[0] || PICK_SEC[0];
+
+  const switcher = `<div class="pseg">${PICK_SEC.map((x) => `<a href="#/picks/${x.k}" class="psegb${x.k === sec.k ? ' on' : ''}">${x.nm}</a>`).join('')}</div>`;
+
   if (!PLANSUM.d || PLANSUM.st === 'load') {
-    return `<div class="sec"><div class="sechd"><h2>الصفقات — الأفضل في كل مدى</h2></div>${tabs}
+    return `<div class="sec"><div class="sechd"><h2>الصفقات</h2></div>${switcher}
+    ${allocBox()}
       <div class="card empty">بنجيب أرقام الصفقات…</div></div>`;
   }
+
+  /* ===== قسم توقعات الأسبوع: خمس جلسات، كل واحدة بمداها ===== */
+  if (sec.k === 'week') {
+    const days = weekDays() || [];
+    const live = days.filter((d) => (d.st === 'today' || d.st === 'ahead') && d.h >= 1 && d.h <= 63);
+    const want = parseInt(seg[2], 10);
+    let sel = days[want];
+    if (!sel) sel = live[0] || days[days.length - 1];
+    const stTxt = (d) => d.st === 'traded' ? 'اتداولت' : d.st === 'missed' ? 'عدّت' : d.st === 'today' ? 'النهاردة' : 'لسه جاية';
+    const dayTabs = `<div class="wdays">${days.map((d, i) => `<a href="#/picks/week/${i}" class="wday${d === sel ? ' on' : ''}${d.st === 'traded' || d.st === 'missed' ? ' past' : ''}">
+      <b>${d.nm}</b><i>${d.label}</i><s>${stTxt(d)}</s></a>`).join('')}</div>`;
+
+    if (!sel) return `<div class="sec"><div class="sechd"><h2>الصفقات</h2></div>${switcher}
+    ${allocBox()}${dayTabs}<div class="card empty">مفيش أيام أسبوع معروفة.</div></div>`;
+
+    if (sel.st === 'missed') {
+      return `<div class="sec"><div class="sechd"><h2>الصفقات</h2><span class="hint">توقعات الأسبوع · ${sel.nm}</span></div>
+        ${switcher}
+    ${allocBox()}
+        <div class="pabout">${sec.about}</div>
+        ${dayTabs}
+        <div class="card empty">جلسة ${sel.nm} (${sel.label}) عدّت، ولسه مفيش إغلاقها في السلسلة (آخر إغلاق ${bidi(fcd(sel.lastTo))}). مفيش توقع ليها — التوقع بيبدأ من الجلسة اللي بعد آخر إغلاق.</div>
+      </div>`;
+    }
+
+    if (sel.st === 'traded') {
+      return `<div class="sec"><div class="sechd"><h2>الصفقات</h2><span class="hint">توقعات الأسبوع</span></div>
+        ${switcher}
+    ${allocBox()}
+        <div class="pabout">${sec.about}</div>
+        ${dayTabs}
+        <div class="card empty">جلسة ${sel.nm} (${sel.label}) اتداولت خلاص — آخر إغلاق في السلسلة ${bidi(fcd(sel.lastTo))}. التوقع بيخص الجلسات اللي لسه جاية بس، عشان كده اليوم ده من غير قايمة.</div>
+      </div>`;
+    }
+
+    const hz = { k: 'w' + sel.h, nm: sel.nm, ix: sel.h - 1, h: sel.h, plain: sel.nm };
+    const all = picksForHorizon(hz) || [];
+    const upN = all.filter((r) => r.dir.k === 'up').length;
+    const dnN = all.filter((r) => r.dir.k === 'dn').length;
+    const flatN = all.length - upN - dnN;
+    const list = all.slice(0, 15);
+    const body = list.length ? list.map((r, i) => pickRow(r, i, i === 0 && r.score >= 60)).join('')
+      : `<div class="card empty">مفيش سهم عدّى شرط العينة (${bidi(FC_MINWIN)} نافذة) على مدى ${bidi(fcSess(sel.h))} — اليوم ده من غير توقع عن قصد مش ناقص.</div>`;
+    return `<div class="sec">
+      <div class="sechd"><h2>الصفقات</h2><span class="hint">توقعات الأسبوع · ${sel.nm}</span></div>
+      ${switcher}
+    ${allocBox()}
+      <div class="pabout">${sec.about}</div>
+      ${dayTabs}
+      <div class="pabout"><b>${sel.nm} ${sel.label}</b> — ${sel.st === 'today' ? 'جلسة النهاردة' : 'لسه جاية'}، على بعد ${bidi(fcSess(sel.h))} من آخر إغلاق (${bidi(fcd(sel.lastTo))}). ${bidi(upN)} متوقع يطلع · ${bidi(flatN)} مفيش ميل واضح · ${bidi(dnN)} متوقع ينزل.</div>
+      <div class="pnote">الترتيب بنفس درجة صفحة السهم، والدخول سعر الجلسة والستوب حد المدى 80% على مدى ${bidi(fcSess(sel.h))}. الاتجاه = الفرق بين زيادة نسبة «فوق سقف المدى» عن 10% وزيادة نسبة «تحت الأرضية» عن 10% — أقل من 5 نقاط = مفيش ميل واضح. مفيش توصية شراء أو بيع، ده وصف لتاريخ السهم على المدى ده.</div>
+      <div class="picks" style="display:grid;gap:8px">${body}</div>
+    </div>`;
+  }
+
+  /* ===== تداول / استثمار: تبويب مدى جوه القسم ===== */
+  const hzKey = sec.hz.indexOf(seg[2]) >= 0 ? seg[2] : sec.hz[0];
+  const hz = PICK_HZ[hzKey];
+  const all = picksForHorizon(hz);
+  const tabs = sec.hz.length > 1
+    ? `<div class="tabbar">${sec.hz.map((k) => `<a href="#/picks/${sec.k}/${k}" class="tab${k === hzKey ? ' on' : ''}">${PICK_HZ[k].nm}</a>`).join('')}</div>`
+    : '';
   const list = (all || []).slice(0, 15);
   const upN = (all || []).filter((r) => r.dir.k === 'up').length;
   const body = list.length ? list.map((r, i) => pickRow(r, i, i === 0 && r.score >= 60)).join('')
-    : '<div class="card empty">مفيش سهم عدّى شرط العينة (60 نافذة على المدة دي) في الجلسة دي.</div>';
+    : `<div class="card empty">مفيش سهم عدّى شرط العينة (${bidi(FC_MINWIN)} نافذة على المدة دي) في الجلسة دي — القسم ده فاضي عن قصد مش ناقص.</div>`;
   return `<div class="sec">
-    <div class="sechd"><h2>الصفقات — الأفضل ${hz.nm}</h2><span class="hint">${bidi(list.length)} سهم من ${bidi(all.length)} عندهم عينة كفاية · ${bidi(upN)} منهم متوقع يطلع</span></div>
+    <div class="sechd"><h2>الصفقات</h2><span class="hint">${bidi(list.length)} من ${bidi((all || []).length)} سهم عندهم عينة كفاية · ${hz.nm}</span></div>
+    ${switcher}
+    ${allocBox()}
+    <div class="pabout">${sec.about}</div>
     ${tabs}
     <div class="pnote">الترتيب بنفس درجة صفحة السهم: 50 = اللي المدى بيفترضه من غير أي ميزة، وكل نقطة فوق أو تحت 50 = نص نقطة مئوية من نسبة المرات اللي السهم طلع فيها فوق سقف المدى على المدة دي. الدخول سعر الجلسة، والستوب حد المدى 80% على نفس المدة. الاتجاه من الناحيتين: الفرق بين زيادة نسبة «فوق سقف المدى» عن 10% وزيادة نسبة «تحت الأرضية» عن 10% — أقل من 5 نقاط = مفيش ميل واضح، ومن 12 نقطة = ميل واضح. مفيش توصية شراء أو بيع هنا — ده وصف لتاريخ السهم على المدة دي.</div>
     <div class="picks" style="display:grid;gap:8px">${body}</div>
@@ -4346,6 +4595,7 @@ function render() {
   const ffc = $('#ffc'); if (ffc) ffc.onchange = () => { S.scrFc = ffc.value; paintScr(); };
   document.querySelectorAll('[data-mv]').forEach((c) => { c.onclick = () => { S.mvMode = c.dataset.mv; render(); }; });
   document.querySelectorAll('[data-mvmin]').forEach((c) => { c.onclick = () => { S.mvMin = +c.dataset.mvmin; render(); }; });
+  if (parts[0] === 'picks') allocWire();
   if (parts[0] === 'gold') goldLiveStart(); else goldLiveStop();
   if (parts[0] === 'health' && (!HEALTH.gold.lastTry || Date.now() - HEALTH.gold.lastTry > 60000)) {
     goldTick().then(() => { if ((location.hash || '').indexOf('health') > 0) render(); });
