@@ -130,3 +130,17 @@
 Every verdict the terminal reaches is recorded on the device: type, score, entry price, target, stop, and the movement after it. Hit and stop rates stay hidden until at least 20 decisions resolve, and the page states its own limits (same-day prices, first price of the day as entry, movement is not realised return).
 
 Decision types are مناسبة / بشروط / انتظار / مش وقته rather than buy/sell wording, so nothing reads as an order.
+
+## التحديث اليومي التلقائي
+
+السلسلة اليومية وسجل التوقع وأرشيف الذهب بيتحدّثوا لوحدهم، من غير أي بوش من حد: GitHub Actions في نفس الريبو بيشغّل `tools/` كل يوم.
+
+- **إمتى:** الأحد–الخميس الساعة 16:00 و21:00 بتوقيت القاهرة (بعد إغلاق الجلسة 14:30). التوقيت في `.github/workflows/daily.yml` كـ cron بتوقيت UTC: `0 14,19 * * 0-4`. التشغيل التاني بيغطي الأيام اللي إغلاق اليوم بيظهر فيها متأخر على Yahoo — لو مفيش جديد، مفيش كوميت.
+- **بيعمل إيه:**
+  1. `node tools/fc-series.mjs` — آخر 3 سنين إغلاقات يومية لكل سهم من Yahoo (`<SYM>.CA`)، ملف لكل سهم في `fc/`. الملف بيتكتب بس لو محتواه اتغير.
+  2. `node tools/fc-summary.mjs` — التقلب وسجل الطريقة لكل سهم في `fc/summary.json` (نفس الموديل: 21 جلسة، 80%، σ على 252 جلسة).
+  3. `node tools/gold-arch.mjs` — بيكمّل أيام أرشيف الذهب الجديدة في `index.html` (`window.__GOLD_ARCH__`) من gramaty، وبيحدّث سعر الدولار في `window.__GOLD_FX__` من Yahoo على نفس تاريخي الأرشيف.
+- **بعد كده:** كوميت على `main` باسم `scope-refresh`، وGitHub Pages بينشر لوحده.
+- **اللي مش محتاج تحديث يومي:** الأسعار نفسها — الصفحة بتسحبها لايف من سكانر البورصة وهي مفتوحة. اللي بيتحدّث هنا هو التاريخ اللي بيتحسب عليه التوقع وأرشيف الذهب. الأساسيات (P/E، التوزيعات) لسه snapshot وقت البناء وبتتغير ربع سنوي.
+- **لو المصدر وقع:** مفيش ملف بيتكتب بقيمة ناقصة — السلسلة القديمة بتفضل زي ما هي، والتشغيل بيتحول للأحمر لما عدد الأسهم اللي رجعت يقل عن 150، و`fc/refresh.json` بيسجل وقت المحاولة وعدد اللي نجح وفشل.
+- **تشغيل بإيدك:** تبويب Actions → daily-refresh → Run workflow. محليًا: `node tools/fc-series.mjs && node tools/fc-summary.mjs && node tools/gold-arch.mjs`.
