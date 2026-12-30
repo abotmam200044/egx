@@ -1224,7 +1224,7 @@ html[data-theme="light"] .lgstate.o{background:rgba(11,12,14,.07)}
   #anwrap{max-width:100%;overflow:hidden}
   .anchart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px;overflow:hidden}
   .anchart svg{display:block;width:100%;height:auto;direction:ltr}
-  .angrid{stroke:rgba(147,163,184,.16);stroke-width:1}
+  .anchgrid{stroke:rgba(147,163,184,.16);stroke-width:1}
   .anpx{fill:none;stroke:var(--gold2);stroke-width:1.6;vector-effect:non-scaling-stroke}
   .anma1{fill:none;stroke:#4b8ef7;stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.9}
   .anma2{fill:none;stroke:rgba(147,163,184,.75);stroke-width:1.1;vector-effect:non-scaling-stroke}
@@ -3175,7 +3175,7 @@ function anChartHTML(A, S2) {
   return `<div class="anchart">
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="سلسلة إغلاق ${'السهم'}">
       <rect x="0" y="${PADT}" width="${W}" height="${hh}" fill="transparent"/>
-      ${gridY.map((v) => `<line x1="0" y1="${y(v).toFixed(1)}" x2="${W}" y2="${y(v).toFixed(1)}" class="angrid"/>`).join('')}
+      ${gridY.map((v) => `<line x1="0" y1="${y(v).toFixed(1)}" x2="${W}" y2="${y(v).toFixed(1)}" class="anchgrid"/>`).join('')}
       <path d="${ddArea}" class="andd"/>
       <path d="${line(S2.ma200arr)}" class="anma2"/>
       <path d="${line(S2.ma50arr)}" class="anma1"/>
