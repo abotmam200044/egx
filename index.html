@@ -3255,7 +3255,7 @@ function anBlocksHTML(o, A, st) {
   const call = card ? card.call : null;
   const dec = box('القرار', [
     ['القرار', card ? esc(card.call) : 'مش على شاشة القرار', card ? (call === 'شراء' ? 'up' : call === 'لا' ? 'dn' : '') : ''],
-    ['السبب', card ? esc(dxWhy(card)) : 'خارج الأسماء اللي الشاشة بتغطيها (فلتر السيولة والترتيب)', '']
+    ['السبب', card ? dxWhy(card) : 'خارج الأسماء اللي الشاشة بتغطيها (فلتر السيولة والترتيب)', '']
   ], card ? '' : 'شاشة القرار بتغطي أسماء السيولة الأعلى. السهم ده مش عليها، والحكم هنا هو أرقامه اللي فوق، مش قرار.');
   return `<div class="angrid">${mkt}${mom}${risk}${sk}${dec}</div>`;
 }
@@ -4064,7 +4064,7 @@ function viewDecide() {
         <div class="dxn">${esc(c.ar || '')}</div>
         <div class="dxs">${esc(c.secur || c.sec || '')}</div>
         <div class="dxrow"><b>السيولة</b>متوسط التداول ${adv} في اليوم · سقف الشاشة ${bidi(nf(2, 0))} مليون</div>
-        <div class="dxwhy">${esc(dxWhy(c))}</div></a>`;
+        <div class="dxwhy">${dxWhy(c)}</div></a>`;
     }
     return `<a class="dxc ${k}" href="#/s/${esc(c.sym)}">
       <div class="dxh"><span class="dxsym">${esc(c.sym)}</span>${c.inBasket ? '<span class="dxinb">في السلة</span>' : ''}<span class="dxpx">${bidi(nf(c.price, 2))} ج.م</span><span class="dxb ${k}">${esc(c.call)}</span></div>
@@ -4074,7 +4074,7 @@ function viewDecide() {
       <div class="dxrow"><b>الزخم</b>ترتيب ${bidi(nf(c.pct, 0))} من ${bidi(100)} · قوة نسبية ${bidi(nf(c.rs, 0))} نقطة · RSI ${bidi(nf(c.rsi, 0))} · عائد ٥ جلسات ${bidi(nf(c.ret5, 1))}%</div>
       <div class="dxrow"><b>المخاطر</b>ATR ${bidi(nf(c.atr, 2))} · الوقف ${bidi(nf(c.stop, 2))} على بعد ${bidi(nf(c.riskPct, 1))}% تحت · حجم المركز ${bidi(nf(c.sizePct, 1))}% من رأس المال · سقف السيولة ${bidi(nf(c.advCap, 0))} ج.م في اليوم</div>
       <div class="dxrow"><b>المشكك</b>${(c.vetoes && c.vetoes.length) ? 'رفض' : (c.flags && c.flags.length) ? 'تنبيه بس' : 'مفيش اعتراض'}</div>
-      <div class="dxwhy">${esc(dxWhy(c))}</div></a>`;
+      <div class="dxwhy">${dxWhy(c)}</div></a>`;
   }).join('');
   return `<div class="sec dx">${decideStyle()}${head}
     <div class="pabout">جلسة ${bidi(fcd(D.date))} · كل قاعدة هنا مقيسة على نفس التاريخ المعدّل (١٢ سنة)، أفق ٥ جلسات، فلتر ٢ مليون جنيه، تكلفة ٠.٣٪، ووسيط على كل بدايات القياس بدل رقم واحد. السقف ${bidi('|t| ≥ 3.0')} — ومفيش قاعدة عدّته.</div>
