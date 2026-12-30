@@ -2,16 +2,22 @@
  "built": "2026-12-30",
  "rules": {
   "horizon": 20,
+  "horizons": [
+   5,
+   10,
+   20,
+   40
+  ],
   "cost": 0.3,
   "minHist": 200,
   "cond": "close>MA50 & close>MA20 & week pct>=80 & ret5<=10"
  },
- "n": 61906,
+ "n": 61909,
  "med": -0.3,
  "mean": 2.04,
  "sd": 15.8,
  "beat": 42,
- "beatN": 61906,
+ "beatN": 61909,
  "benchMean": 2.12,
  "worst": {
   "sym": "AMES",
@@ -25,7 +31,81 @@
  },
  "span": {
   "from": 20151026,
-  "to": 20261201
+  "to": 20261229
+ },
+ "h": {
+  "5": {
+   "n": 62280,
+   "med": -0.3,
+   "mean": 0.2,
+   "sd": 7.41,
+   "beat": 41,
+   "benchMean": 0.41,
+   "worst": {
+    "sym": "ENGC",
+    "d": 20210616,
+    "v": -48.6
+   },
+   "best": {
+    "sym": "SCEM",
+    "d": 20240811,
+    "v": 106.7
+   }
+  },
+  "10": {
+   "n": 62157,
+   "med": -0.3,
+   "mean": 0.78,
+   "sd": 10.8,
+   "beat": 42,
+   "benchMean": 0.95,
+   "worst": {
+    "sym": "AMES",
+    "d": 20260826,
+    "v": -59.5
+   },
+   "best": {
+    "sym": "SCEM",
+    "d": 20240808,
+    "v": 236.5
+   }
+  },
+  "20": {
+   "n": 61909,
+   "med": -0.3,
+   "mean": 2.04,
+   "sd": 15.8,
+   "beat": 42,
+   "benchMean": 2.12,
+   "worst": {
+    "sym": "AMES",
+    "d": 20260826,
+    "v": -67.1
+   },
+   "best": {
+    "sym": "BTFH",
+    "d": 20160207,
+    "v": 288.3
+   }
+  },
+  "40": {
+   "n": 61589,
+   "med": 0,
+   "mean": 4.72,
+   "sd": 23.38,
+   "beat": 42,
+   "benchMean": 4.7,
+   "worst": {
+    "sym": "AMES",
+    "d": 20260826,
+    "v": -80.5
+   },
+   "best": {
+    "sym": "IDRE",
+    "d": 20200416,
+    "v": 431.3
+   }
+  }
  },
  "bench": "equal-weight of every stock with a series on both ends of the window"
 }

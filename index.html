@@ -4222,6 +4222,10 @@ function decideStyle() {
   .dxrow{font-size:11px;color:var(--mut);border-top:1px dashed var(--line);padding:4px 0;line-height:1.65}
   .dxrow b{color:var(--txt);font-weight:600;margin-inline-end:5px}
   .dxwhy{font-size:11.5px;color:var(--txt);background:var(--bluesoft);border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.65}
+  .dxverdict{background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35);border-radius:11px;padding:9px 11px;margin-top:16px;font-size:12px;line-height:1.75;color:var(--txt)}
+  .dxmark{font-size:10px;color:var(--warn);margin-top:5px;font-weight:700}
+  .sp-hz{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:10.5px;color:var(--mut);margin:9px 0 0}
+  .sp-hz span{white-space:nowrap}
   .dxhist{font-size:10.5px;color:var(--mut);border-top:1px dashed var(--line);margin-top:5px;padding-top:5px;line-height:1.6}
   .dxhist b{color:var(--txt)}
   .dxflip{font-size:10.5px;color:var(--gold2);border-top:1px dashed rgba(212,175,55,.35);margin-top:6px;padding-top:5px;line-height:1.6}
@@ -4315,6 +4319,7 @@ function sigPerfHTML() {
       ${cell(sign(d.worst.v), 'أسوأ صفقة · ' + esc(d.worst.sym), 'dn')}
       ${cell(sign(d.best.v), 'أفضل صفقة · ' + esc(d.best.sym), 'up')}
     </div>
+    ${d.h ? `<div class="sp-hz">${[5, 10, 20, 40].map((h) => { const x = d.h[h]; if (!x) return ''; return `<span>${bidi(h)} جلسة: وسيط ${x.med > 0 ? '+' : ''}${bidi(nf(x.med, 1))}% · ${bidi(nf(x.beat, 0))}% كسبوا السوق · السوق ${x.benchMean > 0 ? '+' : ''}${bidi(nf(x.benchMean, 1))}%</span>`; }).join('')}</div>` : ''}
     <div class="sp-n">المقارنة على متوسط السوق المتساوي الوزن، لأن تاريخ EGX 30 مش متاح من هنا. القياس على الأسهم اللي عندها سلسلة في الموقع، فاللي خرج من القيد مش في العينة — ده تحيز في اتجاه التفاؤل. وفلتر السيولة مش قابل للتطبيق على التاريخ: السلاسل فيها إغلاق من غير كمية.</div>
   </div>`;
 }
@@ -4366,7 +4371,7 @@ function viewDecide() {
       <div class="dxrow"><b>الزخم</b>ترتيب ${bidi(nf(c.pct, 0))} من ${bidi(100)} · قوة نسبية ${bidi(nf(c.rs, 0))} نقطة · RSI ${bidi(nf(c.rsi, 0))} · عائد ٥ جلسات ${bidi(nf(c.ret5, 1))}%</div>
       <div class="dxrow"><b>المخاطر</b>ATR ${bidi(nf(c.atr, 2))} · الوقف ${bidi(nf(c.stop, 2))} على بعد ${bidi(nf(c.riskPct, 1))}% تحت · حجم المركز ${bidi(nf(c.sizePct, 1))}% من رأس المال · سقف السيولة ${bidi(nf(c.advCap, 0))} ج.م في اليوم</div>
       <div class="dxrow"><b>المشكك</b>${(c.vetoes && c.vetoes.length) ? 'رفض' : (c.flags && c.flags.length) ? 'تنبيه بس' : 'مفيش اعتراض'}</div>
-      <div class="dxwhy">${dxWhy(c)}</div>${flipLine(c)}${buyHist(c)}</a>`;
+      <div class="dxwhy">${dxWhy(c)}</div>${flipLine(c)}${buyHist(c)}${c.call === 'شراء' ? '<div class="dxmark">سجل الشاشة على إشاراتها: ٤٢٪ كسبوا السوق</div>' : ''}</a>`;
   }).join('');
   return `<div class="sec dx">${decideStyle()}${head}
     ${sigPerfHTML()}
@@ -4382,6 +4387,7 @@ function viewDecide() {
     <div class="sechd" style="margin-top:18px"><h2>سجل القواعد</h2><span class="hint">اللي عدّى واللي ما عدّاش</span></div>
     <div class="dxwrap"><table class="dxtab"><tr><th>القاعدة</th><th class="c2">البلوك</th><th class="c3">بتقتل/يوم</th><th class="c4">اللي عدّى</th><th class="c5">اللي اتقتل</th><th>الفرق</th><th>t</th><th class="c8">وسيط الأطوار</th><th>الحالة</th></tr>${rows}</table></div>
     <div class="pnote">الفرق = عائد ٥ جلسات للأسهم اللي عدّت ناقص اللي اتقتلت، بعد التكلفة. اللي تحت الصفر مقفولة.</div>
+    <div class="dxverdict">الإشارات دي ما غلبتش السوق في ١١ سنة — ${bidi(42)}٪ بس منها كسبت السوق، ووسيط الصفقة صفر قبل التكلفة. يعني «شراء» هنا فلتر للحاجات اللي تستاهل النظر، مش سبب للشراء.</div>
     <div class="sechd" style="margin-top:18px"><h2>القرار والسبب لكل سهم</h2><span class="hint">${bidi(shownCards.length)} سهم${DF ? ' · مقفول على ' + (DF === 'skeptic' ? 'رفض المشكك' : DF === 'thin' ? 'خارج الفلتر' : DF === 'buy' ? 'شراء' : DF === 'wait' ? 'استنى' : 'لا') : ''}</span></div>
     <div class="dxgrid">${cards}</div>
     <div class="pnote">سطر «نفس الإشارة» محسوب من سلسلة السهم نفسه: كل مرة تحققت فيها شروط الشراء الأربعة قبل كده، وعائد ٥ و١٠ و٢٠ جلسة بعدها، بعد ٠.٣٪ تكلفة. الشروط ثابتة، ومفيش ضبط عليها.</div>
