@@ -4666,6 +4666,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 
 function render() {
   if (!S.d) return;                 // البيانات لسه مجتش
+  planSumLoad();                    // خطة كل سهم: محتاجة في صفحة السهم كمان مش في الصفقات بس
   fcSumLoad();                      // ملخص التوقع: طلب واحد للصفحة، وبيرسم تاني لما يوصل
   callsLoad();                      // قراءات الموديل: ملف بيتكتب كل ليلة، ومفيش ملف = مفيش قراية
   chgBuild();                       // قرار كل سهم مقابل آخر قرار مسجل
