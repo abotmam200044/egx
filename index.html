@@ -1363,7 +1363,7 @@ const sbar = (v) => {
 };
 const liq = (t) => (!num(t) || t < 2 ? { t: 'ضعيفة', c: 'r' } : t < 10 ? { t: 'متوسطة', c: 'a' } : t < 50 ? { t: 'جيدة', c: 'g' } : { t: 'قوية', c: 'g' });
 /* التداول بالمليون — الدقة بتزيد لما الرقم صغير، عشان 1,860 جنيه ماتطلعش 0 */
-const mil = (t) => (!num(t) ? '—' : t < 0.1 ? nf(t, 3) : t < 1 ? nf(t, 2) : nf(t, 0));
+const mil = (t) => (!num(t) ? '—' : t < 0.01 ? nf(t, 4) : t < 1 ? nf(t, 2) : nf(t, 0));
 
 function horizonOf(a) {
   const arr = [[a.short, 'قصير الأجل'], [a.medium, 'متوسط الأجل'], [a.long, 'طويل الأجل']].filter((x) => num(x[0]));
@@ -3323,7 +3323,7 @@ function stratRisk(o) {
     <ul>
       <li><span class="ic mid">●</span><div>تقلب يومي (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i></div></li>
       <li><span class="ic mid">●</span><div>بيتا <i>(${num(o.beta) ? nf(o.beta, 2) : 'غير متاح'})</i></div></li>
-      <li><span class="ic ${L.c === 'g' ? 'ok' : L.c === 'r' ? 'no' : 'mid'}">${L.c === 'g' ? '✓' : L.c === 'r' ? '✕' : '—'}</span><div>سيولة <i>(${num(o.turn) ? mil(o.turn) + ' مليون جنيه — ' + L.t : 'غير متاح'})</i></div></li>
+      <li><span class="ic ${L.c === 'g' ? 'ok' : L.c === 'r' ? 'no' : 'mid'}">${L.c === 'g' ? '✓' : L.c === 'r' ? '✕' : '—'}</span><div>سيولة <i>(${!num(o.turn) ? 'غير متاح' : o.turn < 0.01 ? bidi(nf(o.vol, 0)) + ' سهم · ' + bidi(nf(o.turn * 1000000, 0)) + ' جنيه في الجلسة — ' + L.t : mil(o.turn) + ' مليون جنيه — ' + L.t})</i></div></li>
     </ul>
     <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">درجة الهدوء ${num(rs) ? bidi(nf(rs, 0)) : '—'} من ${bidi(100)} (أعلى = أهدأ) — من التقلب والبيتا وATR${thin ? ' · السيولة تحت 2 مليون بتخلي المخاطرة عالية مهما كان التقلب' : ''}</div>
   </div>`;
