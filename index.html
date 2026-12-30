@@ -2430,8 +2430,8 @@ function decisionTop(o, a) {
   const rrVerdict = !num(D.rr) ? { t: 'مش محسوب', c: 'n', why: num(D.t1) && num(D.p) && D.p >= D.t1 ? 'الهدف الأول تحت السعر الحالي — السهم سبقه، فالنسبة من هنا مالهاش معنى' : 'محتاج ستوب واضح تحت السعر' }
     : D.rr >= 2 ? { t: 'عائد/مخاطرة كويس', c: 'g', why: 'الهدف الأول بيغطي ضعف المخاطرة على الستوب' }
     : D.rr >= 1.5 ? { t: 'عائد/مخاطرة مقبول', c: 'a', why: 'الهدف بيغطي المخاطرة بفارق معقول، مش سخي' }
-    : D.rr >= 1 ? { t: 'عائد/مخاطرة ضعيف', c: 'a', why: 'المكسب المحتمل قريب من الخسارة المحتملة — مش مستاهل الدخول من هنا' }
-    : { t: 'الصفقة دي وحشة', c: 'r', why: 'المخاطرة على الستوب أكبر من مكسب الهدف الأول — الأرقام نفسها بتقول لأ' };
+    : D.rr >= 1 ? { t: 'عائد/مخاطرة ضعيف من هنا', c: 'a', why: 'المكسب المحتمل قريب من الخسارة المحتملة من السعر الحالي — الدخول من منطقة أقرب بيحسّنها' }
+    : { t: 'الدخول من السعر ده غالي', c: 'r', why: 'من السعر الحالي، المخاطرة على الستوب أكبر من مكسب الهدف الأول — يعني المشكلة في سعر الدخول مش في السهم' };
   const entryState = D.farBelow
     ? { t: 'السعر فوق المنطقة', c: 'a', why: `السعر الحالي ${bidi(nf(D.p) + ' ج.م')} فوق أعلى منطقة الدخول بـ ${pct(((D.p - D.entryHi) / D.p) * 100, 1)} — الدخول من هنا مش من المنطقة` }
     : D.p < D.stop ? { t: 'السعر تحت الستوب', c: 'r', why: 'السعر الحالي تحت مستوى إلغاء السيناريو — الفكرة كلها ساقطة' }
@@ -2476,9 +2476,9 @@ function decisionTop(o, a) {
     <div class="dcard">
       <div class="dk">توقيت الدخول</div>
       <div class="dnote" style="margin:2px 0 6px">ده عن اللحظة، مش عن الاتجاه. الاتجاه من الموديل المقاس في بلوك «الخطة باختصار» فوق.</div>
-      <div class="dv sm" style="color:${col}">${num(D.final) ? bidi(nf(D.final, 0) + '/100') : '—'}</div>
+      <div class="dv sm" style="color:${col}"><span style="font-size:12px;font-weight:600;color:var(--mut);display:block">توقيت الدخول</span>${num(D.final) ? bidi(nf(D.final, 0) + '/100') : '—'}</div>
       <div class="dl"><span class="pill ${D.lbl.c}">${lblT(D.lbl)}</span>
-        <span class="dnote">توقيت ${bidi(num(D.score) ? nf(D.score, 0) : '—')} · ${bidi(D.live)} من ${bidi(D.sigs.length)} إشارات شغالة</span></div>
+        <span class="dnote">الرقم ده بعد دمج الإشارات · المكوّنات لوحدها ${bidi(num(D.score) ? nf(D.score, 0) : '—')} · ${bidi(D.live)} من ${bidi(D.sigs.length)} إشارات شغالة</span></div>
       ${(() => { const m = fcMeasured(o.t);
         return m ? `<div class="dwhy2">الاتجاه من الموديل المقاس: <b>${m.v >= 60 ? 'متوقع يطلع' : m.v <= 40 ? 'متوقع ينزل' : 'مفيش ميل واضح'}</b> — ${bidi(nf(m.v, 1))} من ${bidi(100)} على ${bidi(m.nm)}. والتوقيت تحت بيقول السعر دلوقتي في مكان دخول كويس ولا لأ — حاجتين مختلفتين.</div>` : ''; })()}
       ${evidenceLine(o, D)}
