@@ -34,7 +34,11 @@ try {
     for (const o of j.stocks || []) if (Number.isFinite(o.turn)) turn[String(o.t).toUpperCase()] = o.turn;
   }
 } catch (e) { turn = null; }
-console.log(turn ? 'liquidity filter on (' + Object.keys(turn).length + ' symbols have turnover)' : 'no turnover data: logging unfiltered');
+{
+  const pass = turn ? Object.values(turn).filter((v) => Number.isFinite(v) && v >= MIN_TURN).length : 0;
+  if (turn && pass < 30) { console.log('turnover looks missing (' + pass + ' symbols pass) - logging unfiltered'); turn = null; }
+  else console.log(turn ? 'liquidity filter on (' + pass + ' symbols pass)' : 'no turnover data: logging unfiltered');
+}
 
 /* آخر إغلاق لكل سهم من سلسلته */
 const last = {};

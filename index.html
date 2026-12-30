@@ -1411,6 +1411,13 @@ const FC_Z = 1.2816;     /* معامل المدى 80% للتوزيع الطبي�
 const FC_MINWIN = 60;    /* أقل عدد نوافذ نقبلها عشان نعرض نسبة سجل */
 const FC_STALE = 21;     /* لو آخر جلسة في السلسلة أقدم من كده (أيام) = السلسلة واقفة */
 const FC_MIN_TURN = 2;   /* أقل تداول يومي بالجنيه المليون — تحت كده السهم مينفعش يتنفذ */
+/* الفلتر بيتطبق بس لو الداتا نفسها سليمة: لو التداول راجع صفر لمعظم السوق
+   يبقى ده نقص بيانات مش سوق واقف، وساعتها منفلترش */
+let _liqCount = null;
+function liqUsable() {
+  if (_liqCount == null) _liqCount = (S.d.stocks || []).filter((o) => num(o.turn) && o.turn >= FC_MIN_TURN).length;
+  return _liqCount >= 30;
+}
 const FC_MAXDEV = 0.25;  /* أقصى فرق مقبول بين سعر الجلسة وآخر إغلاق في السلسلة */
 const FC_RAIL_TURN = 50;  /* أقل تداول (مليون ج.م) يدخل ريل الرئيسية — نفس حد «سيولة ممتازة» في الموقع */
 const FCS = {};
@@ -3731,7 +3738,7 @@ function picksForHorizon(hz) {
     const p = num(o.p) && o.p > 0 ? o.p : null;
     if (!p || !(row.sd > 0)) return;
     if (todayDay - fcDayNum(row.to) > FC_STALE) return;
-    if (!(num(o.turn) && o.turn >= FC_MIN_TURN)) return;   /* سيولة: القايمة بعد فلتر تداول */
+    if (liqUsable() && !(num(o.turn) && o.turn >= FC_MIN_TURN)) return;   /* سيولة: القايمة بعد فلتر تداول */
     const [above, below, tot] = row.p[hz.ix];
     if (!(tot >= FC_MINWIN) || !num(above) || !num(below)) return;
     const score = num(row.sc && row.sc[hz.ix]) ? clamp(row.sc[hz.ix], 0, 100) : clamp(50 + (above - 10) * 2, 0, 100);
