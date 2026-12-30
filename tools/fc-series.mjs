@@ -43,7 +43,7 @@ function arg(name, dflt) {
 const YEARS = Number(arg('years', '3'));
 /* --from YYYY-MM-DD بياخد أطول سلسلة عند Yahoo من التاريخ ده (period1/period2)
    بدل range=Ny، وبيسيب كل سهم باللي عنده فعلاً */
-const FROM = arg('from', '');
+const FROM = arg('from', '2015-01-01');   /* الافتراضي أطول سلسلة عند Yahoo: القياس كله مبني على ١٢ سنة، وسكوت الفلاج مرة رجّع البيانات لـ٣ سنين */
 const P1 = FROM ? Math.floor(Date.parse(FROM + 'T00:00:00Z') / 1000) : null;
 const P2 = Math.floor(Date.now() / 1000) + 86400;
 const CONC = Number(arg('concurrency', '6'));
