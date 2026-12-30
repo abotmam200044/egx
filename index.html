@@ -3733,7 +3733,7 @@ function pickRow(r, i, isBest) {
       <span class="pks">${bidi(nf(r.score, 1))}<small>/100</small></span></div>
     <div class="pkd ${r.dir.k}">${r.dir.t}</div>
     <div class="pkl"><span>دخول <b>${bidi(nf(r.p))}</b></span><span>ستوب <b>${bidi(nf(r.stop))}</b></span><span>خسارة <b>${bidi(nf(r.loss, 1) + '%')}</b> لو نزل</span></div>
-    <div class="pkb">${streakTxt(r.o.t, r.hz.h) ? streakTxt(r.o.t, r.hz.h) + ' · ' : ''}${pickWhy(r.o, r.hz) ? pickWhy(r.o, r.hz) + ' · ' : ''}الدرجة من مزيج مقاس · فوق سقف المدى ${bidi(nf(r.above, 1) + '%')} · تحت الستوب ${bidi(nf(r.below, 1) + '%')}</div>
+    <div class="pkb">${streakTxt(r.o.t, r.hz.h) ? streakTxt(r.o.t, r.hz.h) + ' · ' : ''}${pickWhy(r.o, r.hz) ? pickWhy(r.o, r.hz) + ' · ' : ''}الدرجة من مزيج مقاس · فوق سقف المدى&nbsp;${bidi(nf(r.above, 1) + '%')} · تحت الستوب&nbsp;${bidi(nf(r.below, 1) + '%')}</div>
   </div>`;
 }
 
