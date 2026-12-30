@@ -1630,6 +1630,21 @@ const fcSess = (n) => bidi(n + (n >= 3 && n <= 10 ? ' جلسات' : ' جلسة')
 /* اتجاه من الناحيتين اللي الموديل بيقيسهم أصلاً: نسبة النوافذ اللي قفلت فوق سقف المدى
    ونسبة اللي قفلت تحت الأرضية. المدى 80% بيفترض 10% لكل ناحية، فالميل = الفرق بين
    زيادتهم عن الـ10%. أقل من 5 نقاط فرق = مفيش ميل واضح، ومن 12 نقطة = ميل واضح. */
+const LBL_TXT = { 'لحظة مناسبة': 'الدخول مناسب دلوقتي', 'مناسبة بشروط': 'الدخول بشروط', 'الأفضل انتظار': 'استنى سعر أقرب للمنطقة', 'مش وقته': 'الدخول متأخر', 'بيانات ناقصة': 'بيانات ناقصة' };
+const lblT = (l) => (l && LBL_TXT[l.t]) || (l ? l.t : '');
+/* الاتجاه من الموديل المقاس، مش من تقييم التوقيت — الحاجتين مختلفتين ومينفعش يتقالوا بنفس الصيغة */
+function fcMeasured(sym) {
+  const D = PLANSUM.d;
+  if (!D || !D.stocks) return null;
+  const r = D.stocks[String(sym || '').toUpperCase()];
+  if (!r || !r.sc) return null;
+  const cand = [[5, 'أسبوع'], [21, 'شهر'], [63, '3 شهور']]
+    .map(([ix, nm], k) => ({ ix: k, nm: nm, v: r.sc[ix] }))
+    .filter((x) => num(x.v));
+  if (!cand.length) return null;
+  const b = cand.slice().sort((a, b2) => b2.v - a.v)[0];
+  return { v: b.v, nm: b.nm };
+}
 const fcDirOf = (x) => (!x || !num(x.score)) ? null
   : (x.score >= 60 ? { k: 'up', t: 'متوقع يطلع' } : x.score <= 40 ? { k: 'dn', t: 'متوقع ينزل' } : { k: 'flat', t: 'مفيش ميل واضح' });
 const fcDir = (above, below) => {
@@ -2454,15 +2469,18 @@ function decisionTop(o, a) {
         ${(() => { const s2 = D.atr > 0 && num(D.t1) ? Math.round((D.t1 - D.p) / D.atr) : null;
           return s2 != null && s2 > 0 ? `<div class="lvl sub"><span>الوقت للهدف الأول على تقلبه</span><b>≈ ${bidi(nf(s2, 0) + ' جلسة')}</b></div>` : ''; })()}
         <div class="dbasis">${D.t1Basis}</div>
-        ${num(D.final) && D.final < 45 ? `<div class="dwhy2" style="color:var(--dn)">توقيت الدخول نفسه ${bidi(nf(D.final, 0))}/100 — ${D.lbl.t}. حتى لو المستويات مظبوطة، اللحظة مش لحظة دخول.</div>` : ''}
+        ${num(D.final) && D.final < 45 ? `<div class="dwhy2" style="color:var(--dn)">توقيت الدخول نفسه ${bidi(nf(D.final, 0))}/100 — ${lblT(D.lbl)}. ده عن اللحظة مش عن الاتجاه: المستويات ممكن تكون مظبوطة والسعر لسه بعيد عنها.</div>` : ''}
       </div>
     </div>
 
     <div class="dcard">
       <div class="dk">توقيت الدخول</div>
+      <div class="dnote" style="margin:2px 0 6px">ده عن اللحظة، مش عن الاتجاه. الاتجاه من الموديل المقاس في بلوك «الخطة باختصار» فوق.</div>
       <div class="dv sm" style="color:${col}">${num(D.final) ? bidi(nf(D.final, 0) + '/100') : '—'}</div>
-      <div class="dl"><span class="pill ${D.lbl.c}">${D.lbl.t}</span>
+      <div class="dl"><span class="pill ${D.lbl.c}">${lblT(D.lbl)}</span>
         <span class="dnote">توقيت ${bidi(num(D.score) ? nf(D.score, 0) : '—')} · ${bidi(D.live)} من ${bidi(D.sigs.length)} إشارات شغالة</span></div>
+      ${(() => { const m = fcMeasured(o.t);
+        return m ? `<div class="dwhy2">الاتجاه من الموديل المقاس: <b>${m.v >= 60 ? 'متوقع يطلع' : m.v <= 40 ? 'متوقع ينزل' : 'مفيش ميل واضح'}</b> — ${bidi(nf(m.v, 1))} من ${bidi(100)} على ${bidi(m.nm)}. والتوقيت تحت بيقول السعر دلوقتي في مكان دخول كويس ولا لأ — حاجتين مختلفتين.</div>` : ''; })()}
       ${evidenceLine(o, D)}
       ${D.why ? `<div class="dwhy2">${D.why}</div>` : ''}
       <ul class="dwhy">${D.C.map((c) => `<li class="${c[2]}"><span class="ic">${c[2] === 'pos' ? '▲' : c[2] === 'neg' ? '▼' : '●'}</span><div>${c[3]} <i>(${c[4]})</i></div></li>`).join('')}</ul>
