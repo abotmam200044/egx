@@ -14,8 +14,8 @@ import path from 'node:path';
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
 const FC = path.join(ROOT, 'fc');
 const FILES = fs.readdirSync(FC).filter((f) => /^[A-Z0-9]+\.json$/.test(f));
-const FSTAT = {"rsi":[50.782,18.936],"s20":[1.004,9.46],"s200":[14.434,32.257],"vol":[2.541,2.433],"dLo":[9.388,20.27],"mom21":[3.481,23.334],"mom63":[11.295,41.97]};
-const FSPEC = {5:[["rsi",1],["s20",1],["mom21",1]],21:[["rsi",-1]],63:[["mom63",-1],["s200",-1]]};
+const FSTAT = {"rsi":[50.782,18.936],"s20":[1.004,9.46],"s200":[14.434,32.257],"vol":[2.541,2.433],"dLo":[9.388,20.27],"mom21":[3.481,23.334],"mom63":[11.295,41.97],"ret5":[0.496,6.876]};
+const FSPEC = {5:[["rsi",1],["s20",1],["ret5",1]],21:[["rsi",-1]],63:[["mom63",-1],["s200",-1]]};
 const HS = [5, 21, 63];
 const TOPN = 15;
 const BACK = 5;            /* كام جلسة نرجع بالظبط */
@@ -35,7 +35,7 @@ function comp(C, i, H) {
   if (m200 == null || v == null) return null;
   let lo = Infinity; for (let k = i - 19; k <= i; k++) if (C[k] < lo) lo = C[k];
   const f = { rsi: rsi(C, i), s20: (C[i] / m20 - 1) * 100, s200: (C[i] / m200 - 1) * 100,
-    vol: v * 100, dLo: (C[i] / lo - 1) * 100, mom21: (C[i] / C[i - 21] - 1) * 100, mom63: (C[i] / C[i - 63] - 1) * 100 };
+    vol: v * 100, dLo: (C[i] / lo - 1) * 100, mom21: (C[i] / C[i - 21] - 1) * 100, mom63: (C[i] / C[i - 63] - 1) * 100 ,ret5: (C[i] / C[i - 5] - 1) * 100};
   let z = 0;
   for (const [k, sg] of FSPEC[H]) { if (!Number.isFinite(f[k])) return null; z += sg * (f[k] - FSTAT[k][0]) / FSTAT[k][1]; }
   return z;

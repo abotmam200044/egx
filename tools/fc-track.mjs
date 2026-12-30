@@ -19,8 +19,8 @@ const NS = [10, 20, 40];
 const FILES = fs.readdirSync(FC).filter((f) => /^[A-Z0-9]+\.json$/.test(f));
 
 /* نفس أرقام index.html و fc-plans.mjs */
-const FSTAT = {"rsi":[50.796,18.94],"s20":[1.007,9.466],"s200":[14.478,32.265],"vol":[2.542,2.435],"dLo":[9.397,20.289],"mom21":[3.498,23.352],"mom63":[11.341,41.996]};
-const FSPEC = {5:[["rsi",1],["s20",1],["mom21",1]],21:[["rsi",-1]],63:[["mom63",-1],["s200",-1]]};
+const FSTAT = {"rsi":[50.782,18.936],"s20":[1.004,9.46],"s200":[14.434,32.257],"vol":[2.541,2.433],"dLo":[9.388,20.27],"mom21":[3.498,23.352],"mom63":[11.341,41.996],"ret5":[0.496,6.876]};
+const FSPEC = {5:[["rsi",1],["s20",1],["ret5",1]],21:[["rsi",-1]],63:[["mom63",-1],["s200",-1]]};
 
 function load(f) {
   const j = JSON.parse(fs.readFileSync(path.join(FC, f), 'utf8'));
@@ -38,7 +38,7 @@ function feats(C, i) {
   if (m200 == null || v == null) return null;
   let lo = Infinity; for (let k = i - 19; k <= i; k++) if (C[k] < lo) lo = C[k];
   return { rsi: rsi(C, i), s20: (C[i] / m20 - 1) * 100, s200: (C[i] / m200 - 1) * 100,
-    vol: v * 100, dLo: (C[i] / lo - 1) * 100, mom21: (C[i] / C[i - 21] - 1) * 100, mom63: (C[i] / C[i - 63] - 1) * 100 };
+    vol: v * 100, dLo: (C[i] / lo - 1) * 100, mom21: (C[i] / C[i - 21] - 1) * 100, mom63: (C[i] / C[i - 63] - 1) * 100 ,ret5: (C[i] / C[i - 5] - 1) * 100};
 }
 function comp(f, H) {
   const sp = FSPEC[H]; if (!sp || !f) return null;
