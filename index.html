@@ -1497,6 +1497,7 @@ function streakLoad() {
 function streakOf(t, h) {
   const D = STREAK.d;
   if (!D || !D.hs || !D.hs[h]) return null;
+  if (!rankFresh()) return null;
   return D.hs[h][String(t || '').toUpperCase()] || null;
 }
 function streakTxt(t, h) {
@@ -1515,10 +1516,22 @@ function rankLoad() {
     .catch(() => { RANK.st = 'none'; RANK.d = null; })
     .then(() => { if ((location.hash || '').indexOf('picks') >= 0) render(); });
 }
+/* آخر جلسة موجودة في بيانات التوقعات — البلوك بيتخفي لو مش محسوب عليها */
+function latestSession() {
+  const D = PLANSUM.d;
+  if (!D || !D.stocks) return null;
+  let m = 0;
+  Object.keys(D.stocks).forEach((k) => { const t = D.stocks[k].to; if (num(t) && t > m) m = t; });
+  return m || null;
+}
+function rankFresh() {
+  const R = RANK.d, L = latestSession();
+  return !!(R && L && Number(R.date) === Number(L));
+}
 /* اللي دخل وخرج من القايمة بين آخر جلستين — محسوب من نفس الدرجة على التاريخ */
 function rankBlock() {
   const D = RANK.d;
-  if (!D || !D.hs) return '';
+  if (!D || !D.hs || !rankFresh()) return '';
   const nm = (s) => `<a href="#/s/${esc(s)}" style="color:var(--blue);text-decoration:none">${esc(s)}</a>`;
   const one = (lbl, o) => {
     if (!o || (!o.in.length && !o.out.length)) return `<div style="margin-top:4px"><b>${bidi(lbl)}:</b> مفيش تغيير في الـ${bidi(D.topN)}</div>`;
