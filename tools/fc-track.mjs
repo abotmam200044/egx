@@ -20,7 +20,7 @@ const FILES = fs.readdirSync(FC).filter((f) => /^[A-Z0-9]+\.json$/.test(f));
 
 /* نفس أرقام index.html و fc-plans.mjs */
 const FSTAT = {"rsi":[50.796,18.94],"s20":[1.007,9.466],"s200":[14.478,32.265],"vol":[2.542,2.435],"dLo":[9.397,20.289],"mom21":[3.498,23.352],"mom63":[11.341,41.996]};
-const FSPEC = {5:[["rsi",1],["s20",1],["mom21",1]],21:[["mom21",-1],["vol",-1],["dLo",-1],["s200",-1]],63:[["mom63",-1],["s200",-1],["dLo",-1]]};
+const FSPEC = {5:[["rsi",1],["s20",1],["mom21",1]],21:[["rsi",-1]],63:[["mom63",-1],["s200",-1]]};
 
 function load(f) {
   const j = JSON.parse(fs.readFileSync(path.join(FC, f), 'utf8'));
