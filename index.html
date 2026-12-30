@@ -1596,7 +1596,7 @@ function trackBlock() {
     const p = v.phase && num(v.phase.median) ? v.phase : null;
     const t = num(v.t) ? v.t : null;
     const weak = t != null && t < 2;
-    let right = `${n1(p ? p.median : v.edge)} وسطي`;
+    let right = `وسطي ${n1(p ? p.median : v.edge)}`;
     if (p && num(p.min) && num(p.max)) right += ` · من ${n1(p.min)} لـ ${n1(p.max)}`;
     const flaky = p && num(p.min) && num(p.median) && p.min < 0 && p.median > 0;
     if (flaky) right += ' · حسب البداية';
