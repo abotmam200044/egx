@@ -1369,6 +1369,216 @@ function riskSc(o) {
 }
 
 /* ================== محرّك التحليل ================== */
+
+/* ================== أسماء الشركات ==================
+   الاسم بيتطبع بس لو مصدرين مستقلين اتفقوا عليه (مباسر، ستارتا، فودالينس، عرب فاينانس)،
+   ومقارنة الأسماء بعد تطبيع الحروف، والاتفاق = اسم قصير كل كلماته موجودة بالترتيب في الاسم الأطول.
+   اللي مصدره واحد أو مفيش: بيتطبع الكود لوحده. اسم غلط على صفحة حيّة أسوأ من كود. */
+const ARN = {
+  "AALR": "العامة لاستصلاح الأراضي والتنمية والتعمير",
+  "ABUK": "أبو قير للاسمدة و الصناعات الكيماوية",
+  "ACAMD": "الشركة العربية لإدارة وتطوير الأصول",
+  "ACAP": "ايه كابيتال القابضة",
+  "ACFR": "الاسكندرية للحراريات",
+  "ACGC": "العربية لحليج الأقطان",
+  "ACTF": "أكت فاينانشال للاستشارات",
+  "ADCI": "العربية للأدوية والصناعات الكيماوية",
+  "ADIB": "مصرف أبو ظبي الإسلامي - مصر",
+  "ADPC": "العربية لمنتجات الألبان\" آراب ديرى - باندا\"",
+  "ADRI": "أراب للتنمية و الاستثمار العقاري",
+  "AFDI": "الاهلي للتنمية والاستثمار",
+  "AFMC": "مطاحن ومخابز الإسكندرية",
+  "AIDC": "ارابيا للاستثمار والتنمية",
+  "AIFI": "اطلس للاستثمار والصناعات الغذائية",
+  "AIHC": "ارابيا انفستمنتس هولدنج",
+  "AJWA": "مجموعة اجواء للصناعات الغذائية - مصر",
+  "ALCN": "الاسكندرية لتداول الحاويات والبضائع",
+  "ALEX": "الإسكندرية لأسمنت بورتلاند",
+  "ALUM": "الالومنيوم العربية",
+  "AMER": "عامر جروب القابضة",
+  "AMES": "المركز الطبي الجديد - الإسكندرية",
+  "AMIA": "الملتقى العربي للاستثمارات",
+  "AMII": "العربية للصناعات المعدنية",
+  "AMOC": "الإسكندرية للزيوت المعدنية",
+  "ARAB": "المطورون العرب القابضة",
+  "ARCC": "العربية للأسمنت",
+  "AREH": "المجموعة المصرية العقارية",
+  "ASCM": "اسيك للتعدين",
+  "ASPI": "أسباير كابيتال القابضة",
+  "ATLC": "ايه تي ليس",
+  "AXPH": "الاسكندرية للادوية",
+  "BIDI": "بي اي دي – البدر للاستثمار والتنمية",
+  "BIGP": "بى اى جى للتجارة والاستثمار",
+  "BINV": "بي إنفستمنتس القابضة",
+  "BIOC": "جلاكسو سميثكلاين مصر",
+  "BONY": "بنيان للتنمية والتجارة",
+  "BTFH": "بلتون المالية القابضة",
+  "CAED": "القاهرة للخدمات التعليمية",
+  "CANA": "بنك قناة السويس",
+  "CCAP": "القلعة للاستثمارات المالية",
+  "CCRS": "الخليجية الكندية للاستثمار العقاري العربي",
+  "CEFM": "مطاحن مصر الوسطى",
+  "CERA": "العربية للخزف (ريماس)",
+  "CICH": "سي اي كابيتال القابضة",
+  "CIEB": "كريدي أجريكول مصر",
+  "CIRA": "القاهره للإستثمار و التنمية العقاريه سيرا للتعليم",
+  "CNFN": "كونتكت المالية القابضة",
+  "COMI": "البنك التجاري الدولي",
+  "COSG": "القاهرة للزيوت والصابون",
+  "CPCI": "القاهرة للأدوية والصناعات الكيماوية",
+  "CSAG": "القناة للتوكيلات الملاحية",
+  "DAPH": "التعمير والاستشارات الهندسية",
+  "DEIN": "الدلتا للتأمين",
+  "DGTZ": "ديجيتايز للاستثمار والتقنية",
+  "DTPP": "دلتا للطباعة والتغليف",
+  "EALR": "العربية لاستصلاح الاراضي",
+  "EAST": "ايسترن كومباني",
+  "EBSC": "اصول إى إس بى للوساطة في الاوراق المالية",
+  "EDFM": "مطاحن شرق الدلتا",
+  "EEII": "العربية للصناعات الهندسية",
+  "EFIC": "المالية والصناعية المصرية",
+  "EFID": "إيديتا للصناعات الغذائية",
+  "EFIH": "اي فاينانس للاستثمارات المالية والرقمية",
+  "EGAL": "مصر للالومنيوم",
+  "EGAS": "غاز مصر",
+  "EGBE": "البنك المصري الخليجي",
+  "EGREF": "وثائق شركة صندوق استثمار المصريين للاستثمار العقاري",
+  "EGSA": "نايل سات",
+  "EGTS": "المصرية للمنتجعات السياحية",
+  "EHDR": "المصريين للإسكان والتنمية والتعمير",
+  "EITP": "المصرية للمشروعات السياحية العالمية",
+  "ELAB": "المصرية لانتاج الالكيل بنزين الخطى (إيلاب)",
+  "ELEC": "الكابلات الكهربائية المصرية",
+  "ELKA": "القاهرة للإسكان والتعمير",
+  "ELNA": "النصر لتصنيع الحاصلات الزراعية",
+  "ELSH": "الشمس للإسكان والتعمير",
+  "EMFD": "إعمار مصر",
+  "ENGC": "الصناعات الهندسية (أيكون)",
+  "EOSB": "العروبة للسمسرة فى الأوراق المالية",
+  "EPCO": "المصرية للدواجن",
+  "EPPK": "الاهرام للطباعة والتغليف",
+  "ETEL": "المصرية للاتصالات",
+  "EXPA": "البنك المصري لتنمية الصادرات",
+  "FAIT": "بنك فيصل الإسلامي المصري",
+  "FAITA": "بنك فيصل الإسلامي المصري",
+  "FIRE": "الأولى للاستثمار",
+  "FNAR": "الفنار للمقاولات",
+  "FTNS": "فتنس برايم للاندية الصحية",
+  "FWRY": "فوري لتكنولوجيا البنوك والمدفوعات الالكترونية",
+  "GDWA": "جدوى للتنمية الصناعية",
+  "GGCC": "الجيزة العامة للمقاولات",
+  "GGRN": "جو جرين للاستثمار الزراعي والتنمية",
+  "GIHD": "الغربية الاسلامية للتنمية العمرانية",
+  "GMCI": "جي إم سي جروب",
+  "GOUR": "جورميه إيجيبت",
+  "GPPL": "جولدن بيراميدز بلازا",
+  "GRCA": "جراند انفستمنت القابضة للاستثمارات المالية",
+  "GSSC": "العامة للصوامع والتخزين",
+  "GTWL": "جولدن تكس للأصواف",
+  "HDBK": "بنك التعمير والاسكان",
+  "HELI": "مصر الجديدة للاسكان",
+  "IBCT": "انترناشيونال بزنيس كوربوريشن",
+  "ICFC": "الدولية للأسمدة",
+  "ICID": "العالمية للاستثمار والتنمية",
+  "ICLE": "الدولية للتأجير التمويلي",
+  "IDRE": "الإسماعيلية الجديدة للتطوير العمراني",
+  "IEEC": "المشروعات الصناعية والهندسية",
+  "IFAP": "الدولية للمحاصيل الزراعية",
+  "INEG": "المجموعة المتكاملة للاعمال الهندسية",
+  "INFI": "الإسماعيلية الوطنية للصناعات الغذائية",
+  "IRAX": "العز الدخيلة للصلب",
+  "IRON": "الحديد والصلب المصرية",
+  "ISMA": "الاسماعيلية مصر للدواجن",
+  "ISMQ": "الحديد والصلب للمناجم والمحاجر",
+  "ISPH": "ابن سينا فارما",
+  "JUFO": "جهينة للصناعات الغذائية",
+  "KABO": "النصر للملابس والمنسوجات (كابو)",
+  "KORA": "قرة لمشروعات الطاقة والاستثمار",
+  "KWIN": "القاهرة الوطنية للاستثمار والاوراق المالية",
+  "KZPC": "كفر الزيات للمبيدات والكيماويات",
+  "LUTS": "لوتس للتنمية والاستثمار الزراعي",
+  "MASR": "مدينة مصر للاسكان والتعمير",
+  "MBEG": "إم بي",
+  "MBSC": "مصر بنى سويف للأسمنت",
+  "MCQE": "مصر للأسمنت - قنا",
+  "MEGM": "الشرق الأوسط لصناعة الزجاج",
+  "MENA": "مينا للاستثمار السياحي والعقاري",
+  "MEPA": "العبوات الطبية",
+  "MFSC": "مصر للاسواق الحرة",
+  "MILS": "مطاحن شمال القاهرة",
+  "MIPH": "مينا فارم للأدوية",
+  "MISR": "ايجى ستون",
+  "MOED": "المصرية لنظم التعليم الحديثة",
+  "MOIN": "المهندس للتأمين",
+  "MOSC": "مصر للزيوت والصابون",
+  "MPCI": "ممفيس للادوية",
+  "MPCO": "المنصورة للدواجن",
+  "MPRC": "مدينة الانتاج الاعلامى",
+  "MTIE": "إم إم جروب للصناعة والتجارة العالمية",
+  "NAHO": "النعيم القابضة",
+  "NAPR": "الوطنية للطباعة",
+  "NBKE": "بنك الكويت الوطني - مصر",
+  "NCCW": "النصر للأعمال المدنية",
+  "NCGC": "النيل لحليج الاقطان",
+  "NDRL": "الحفر الوطنية",
+  "NHPS": "الوطنية للاسكان",
+  "NINH": "مستشفى النزهه الدولي",
+  "NIPH": "النيل للأدوية والصناعات الكيماوية",
+  "OBRI": "العبور للاستثمار العقارى",
+  "OCDI": "السادس من أكتوبر للتنمية والاستثمار",
+  "OCPH": "اكتوبر فارما",
+  "ODIN": "أودن للاستثمارات",
+  "OFH": "أو بي المالية القابضة",
+  "OIH": "أوراسكوم للاستثمار القابضة",
+  "OLFI": "عبور لاند للصناعات الغذائية",
+  "ORAS": "اوراسكوم كونستراكشون ليميتد",
+  "ORHD": "اوراسكوم للتنمية مصر",
+  "ORWE": "النساجون الشرقيون",
+  "PHDC": "بالم هيلز للتعمير",
+  "PHGC": "بريميم هيلثكير جروب",
+  "POCO": "بورسعيد لتداول الحاويات والبضائع",
+  "POUL": "القاهرة للدواجن",
+  "PRDC": "بايونيرز بروبرتيز للتنمية العمرانية بي ار اي جروب",
+  "PRMH": "برايم القابضة",
+  "QNBE": "بنك قطر الوطني الأهلي",
+  "RACC": "راية لخدمات مراكز الاتصالات",
+  "SAIB": "بنك الشركة المصرفية العربية الدولية",
+  "SAUD": "بنك البركة مصر",
+  "SCEM": "اسمنت سيناء",
+  "SCFM": "مطاحن جنوب القاهرة والجيزة",
+  "SCTS": "قناة السويس لتوطين التكنولوجيا",
+  "SEIG": "السعودية المصرية للاستثمار والتمويل",
+  "SKPC": "سيدي كرير للبتروكيماويات",
+  "SNFC": "الشرقية الوطنية للامن الغذائي",
+  "SPHT": "الشمس بيراميدز للفنادق",
+  "SPIN": "الإسكندرية للغزل والنسيج",
+  "SPMD": "شركة سبيد ميديكال",
+  "SUCE": "هايدلبرج ماتريالز -السويس للأسمنت",
+  "SUGR": "الدلتا للسكر",
+  "SVCE": "جنوب الوادي للاسمنت",
+  "SWDY": "السويدي اليكتريك",
+  "TALM": "تعليم لخدمات الإدارة",
+  "TANM": "تنمية للاستثمار العقاري",
+  "TAQA": "طاقة عربية",
+  "TMGH": "مجموعة طلعت مصطفى",
+  "TORA": "اسمنت طرة",
+  "TRTO": "عبر المحيطات للسياحة",
+  "TWSA": "توسع للتخصيم",
+  "UBEE": "المصرف المتحد",
+  "UEFM": "مطاحن مصر العليا",
+  "UEGC": "الصعيد العامة للمقاولات",
+  "UNIT": "المتحدة للإسكان والتعمير",
+  "UPMS": "الاتحاد الصيدلى",
+  "VLMR": "فالمور القابضة للاستثمار",
+  "VLMRA": "فالمور القابضة للاستثمار بالجنيه",
+  "WCDF": "مطاحن وسط وغرب الدلتا",
+  "WKOL": "وادي كوم أمبو لاستصلاح الأراضي",
+  "ZEOT": "الزيوت المستخلصة ومنتجاتها",
+  "ZMID": "زهراء المعادي للاستثمار والتعمير"
+};
+const nmOf = (o) => (o && ARN[o.t]) ? ARN[o.t] : ((o && o.t) || '');
+const nmT = (t) => ARN[t] || t;
+
 function analyze(o) {
   const value = wavg([[peSc(o.pe), 0.32], [pbSc(o.pb), 0.24], [roeSc(o.roe), 0.22], [deSc(o.de), 0.12], [dySc(o.dy), 0.10]]);
   const quality = wavg([[roeSc(o.roe), 0.5], [num(o.roa) ? clamp(o.roa * 7 + 25, 0, 100) : null, 0.22], [deSc(o.de), 0.28]]);
@@ -2809,7 +3019,7 @@ function rowsTable(list, opts = {}) {
     const noTrade = !num(ch) && !(o.vol > 0);
     const fb = fcBrief(o);
     return `<tr data-t="${esc(o.t)}">
-      <td><div class="stk"><b>${esc(o.ar)}</b><span class="mono">${esc(o.t)}</span></div>${chgLine(o.t, true)}</td>
+      <td><div class="stk"><b>${esc(nmOf(o))}</b><span class="mono">${esc(o.t)}</span></div>${chgLine(o.t, true)}</td>
       <td class="muted" style="font-size:12px">${esc(o.secur)}</td>
       <td class="num mono">${nf(o.p)}</td>
       <td class="${cls(ch)} num mono" style="font-weight:700">${noTrade ? '<span class="muted" title="السهم ده مااتداولش في الجلسة دي">مفيش تداول</span>' : pct(ch)}</td>
@@ -2828,7 +3038,7 @@ function rowsTable(list, opts = {}) {
 function sortList(list) {
   const k = S.sort.k, d = S.sort.dir;
   const getv = (o) => {
-    if (k === 'name') return o.ar;
+    if (k === 'name') return nmOf(o);
     if (k === 'sec') return o.secur;
     if (k === 'hz') return horizonOf(o.a);
     if (['short', 'medium', 'long', 'value', 'overall', 'risk'].includes(k)) return o.a[k];
@@ -2871,7 +3081,7 @@ function gainerPages(){
   const pages=[]; for(let i=0;i<L.length;i+=3) pages.push(L.slice(i,i+3));
   return pages.map(pg=>`<div class="cpage">${pg.map(o=>`
       <div class="row2" data-t="${esc(o.t)}">${logoHTML(o)}
-        <div class="gi"><div class="gn">${esc(o.ar)}</div><div class="gp">${nf(o.p)} ج.م</div>${chgLine(o.t)}</div>
+        <div class="gi"><div class="gn">${esc(nmOf(o))}</div><div class="gp">${nf(o.p)} ج.م</div>${chgLine(o.t)}</div>
         <div class="gc2 ${cls(o.ch)}">${pct(o.ch)}</div>
       </div>`).join('')}</div>`).join('');
 }
@@ -2903,7 +3113,7 @@ function viewHome() {
 
   const idxStrip = '';
 
-  const railRow = (o, clsPill) => `<div class="mv${CHG[o.t] ? ' haschg' : ''}" data-t="${esc(o.t)}"><div class="nm">${esc(o.ar)}</div><div class="px mono">${nf(o.p)}</div>
+  const railRow = (o, clsPill) => `<div class="mv${CHG[o.t] ? ' haschg' : ''}" data-t="${esc(o.t)}"><div class="nm">${esc(nmOf(o))}</div><div class="px mono">${nf(o.p)}</div>
       <div class="ch ${cls(o.ch)}">${pct(o.ch)}</div><span class="pill ${clsPill(o)}">${(o.a.overall || 0).toFixed(0)}</span>${chgLine(o.t)}</div>`;
 
   return `
@@ -2978,7 +3188,7 @@ function viewHome() {
           const rows = D.stocks.filter((o) => num(o.turn) && o.turn >= FC_RAIL_TURN).map((o) => [o, fcBrief(o)]).filter((x) => x[1])
             .sort((x, y) => y[1].half - x[1].half).slice(0, 6);
           return rows.map(([o, b]) => `
-          <div class="mv${CHG[o.t] ? ' haschg' : ''}" data-t="${esc(o.t)}" title="${esc(nf(b.lo) + ' — ' + nf(b.hi) + ' ج.م')}"><div class="nm">${esc(o.ar)}</div><div class="px mono">${nf(o.p)}</div>
+          <div class="mv${CHG[o.t] ? ' haschg' : ''}" data-t="${esc(o.t)}" title="${esc(nf(b.lo) + ' — ' + nf(b.hi) + ' ج.م')}"><div class="nm">${esc(nmOf(o))}</div><div class="px mono">${nf(o.p)}</div>
           <div class="ch gold">${bidi('±' + nf(b.half, 1) + '%')}</div><span class="pill n">${b.rate == null ? 'سجل مش كفاية' : 'سجل ' + bidi(nf(b.rate, 0) + '%')}</span>${chgLine(o.t)}</div>`).join('') || '<div class="empty">مفيش أسهم بمدى محسوب في الجلسة دي</div>';
         })()}</div>
         <div class="gnote">الرقم ده نص عرض المدى (المدى المتوقع 80% حوالين سعر الجلسة) — مش حركة متوقعة ولا اتجاه. «سجل» = نسبة النوافذ اللي احتوى مداها الإغلاق الفعلي على سلسلة السهم نفسها.</div>
@@ -3429,7 +3639,7 @@ function viewStock(t, tab) {
   return `
   <a class="back" href="#/">→ رجوع للسوق</a>
   <div class="dhead">
-    <div class="ttl"><h1>${esc(o.ar)}</h1>
+    <div class="ttl"><h1>${esc(nmOf(o))}</h1>
       <div class="tags"><span class="pill o mono">${esc(o.t)}</span><span class="pill n">${esc(o.secur)}</span>
       <span class="pill ${L.c}">سيولة ${L.t}</span>${num(o.mc) ? `<span class="pill n">${nf(o.mc, 1)} مليار ج.م</span>` : ''}${CHG[o.t] ? '<span class="pill a">تغيّر القرار</span>' : ''}</div>
     </div>
@@ -3826,7 +4036,7 @@ function pickCard(p) {
   const lvl = score >= 68 ? { t: 'قوية', c: 'g' } : score >= 55 ? { t: 'متوسطة', c: 'a' } : { t: 'ضعيفة', c: 'n' };
   return `<div class="pick">
     <div class="ph">
-      <a class="pn" href="#/s/${esc(o.t)}">${esc(o.ar)} <i>${esc(o.t)}</i></a>
+      <a class="pn" href="#/s/${esc(o.t)}">${esc(nmOf(o))} <i>${esc(o.t)}</i></a>
       <div class="ps"><b>${bidi(nf(score, 0))}</b><span>من 100 · ${lvl.t}</span></div>
     </div>
     <div class="pl">
@@ -4002,6 +4212,7 @@ function decideStyle() {
   .dxrow{font-size:11px;color:var(--mut);border-top:1px dashed var(--line);padding:4px 0;line-height:1.65}
   .dxrow b{color:var(--txt);font-weight:600;margin-inline-end:5px}
   .dxwhy{font-size:11.5px;color:var(--txt);background:var(--bluesoft);border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.65}
+  .dxflip{font-size:10.5px;color:var(--gold2);border-top:1px dashed rgba(212,175,55,.35);margin-top:6px;padding-top:5px;line-height:1.6}
   .dxinb{font-size:9.5px;color:var(--gold2);border:1px solid rgba(212,175,55,.35);border-radius:5px;padding:0 5px;white-space:nowrap}
   @media(max-width:900px){ .dxgrid{grid-template-columns:repeat(2,1fr)} }
   @media(max-width:620px){
@@ -4012,6 +4223,24 @@ function decideStyle() {
   }
   </style>`;
 }
+
+/* أقرب شرط للانعكاس: من شروط «شراء» اللي فشلت، أقرب واحد للحد، برقمه وباقي المسافة.
+   كل الكروت بنفس القاعدة. لو مفيش شرط قريب: كلمة واحدة. */
+function flipLine(c) {
+  if (!c || c.call !== 'لا') return '';
+  const o = S.byT[c.sym] || {};
+  const cand = [];
+  if (!c.dayUp && num(o.s50)) cand.push(['فوق متوسط ٥٠ يوم', o.s50, 0, Math.abs(o.s50), 'نقطة مئوية']);
+  if (!c.wkUp && num(c.s20)) cand.push(['فوق متوسط ٢٠ أسبوع', c.s20, 0, Math.abs(c.s20), 'نقطة مئوية']);
+  if (num(c.pct) && c.pct < 80) cand.push(['ترتيب الأسبوع', c.pct, 80, 80 - c.pct, 'نقطة ترتيب']);
+  if (c.vetoes && c.vetoes.length && num(c.ret5)) cand.push(['عائد ٥ جلسات', c.ret5, 10, c.ret5 - 10, 'نقطة مئوية']);
+  if (!cand.length) return '';
+  cand.sort((a, b) => a[3] - b[3]);
+  const b = cand[0];
+  if (b[3] > 12) return `<div class="dxflip">أقرب شرط: بعيد</div>`;
+  return `<div class="dxflip">أقرب شرط: ${b[0]} ${bidi(nf(b[1], 1))} · الحد ${bidi(nf(b[2], 0))} · باقي ${bidi(nf(b[3], 1))} ${b[4]}</div>`;
+}
+
 function viewDecide() {
   const D = DECIDE.d;
   const head = `<div class="sechd"><h2>شاشة القرار</h2><span class="hint">سهم واحد، خمس بلوكات، قرار واحد</span></div>`;
@@ -4046,20 +4275,20 @@ function viewDecide() {
       const adv = (typeof c.advCap === 'number' && isFinite(c.advCap)) ? bidi(nf(c.advCap, 0)) + ' ج.م' : 'مفيش بيانات';
       return `<a class="dxc thin" href="#/s/${esc(c.sym)}">
         <div class="dxh"><span class="dxsym">${esc(c.sym)}</span><span class="dxpx">${num(c.price) ? bidi(nf(c.price, 2)) + ' ج.م' : ''}</span><span class="dxb thin">خارج الفلتر</span></div>
-        <div class="dxn">${esc(c.ar || '')}</div>
+        <div class="dxn">${esc(nmT(c.sym))}</div>
         <div class="dxs">${esc(c.secur || c.sec || '')}</div>
         <div class="dxrow"><b>السيولة</b>متوسط التداول ${adv} في اليوم · سقف الشاشة ${bidi(nf(2, 0))} مليون</div>
         <div class="dxwhy">${dxWhy(c)}</div></a>`;
     }
     return `<a class="dxc ${k}" href="#/s/${esc(c.sym)}">
       <div class="dxh"><span class="dxsym">${esc(c.sym)}</span>${c.inBasket ? '<span class="dxinb">في السلة</span>' : ''}<span class="dxpx">${bidi(nf(c.price, 2))} ج.م</span><span class="dxb ${k}">${esc(c.call)}</span></div>
-      <div class="dxn">${esc(c.ar || '')}</div>
+      <div class="dxn">${esc(nmT(c.sym))}</div>
       <div class="dxs">${esc(c.secur || c.sec || '')}</div>
       <div class="dxrow"><b>السوق</b>يومي ${c.dayUp ? '▲' : '▼'} · أسبوعي ${c.wkUp ? '▲' : '▼'} · موقع السعر في مدى ٥٢ أسبوع ${bidi(nf(c.pos52, 0))}% · شريحة التقلب ${bidi(nf(c.volPct, 0))} من ${bidi(100)}</div>
       <div class="dxrow"><b>الزخم</b>ترتيب ${bidi(nf(c.pct, 0))} من ${bidi(100)} · قوة نسبية ${bidi(nf(c.rs, 0))} نقطة · RSI ${bidi(nf(c.rsi, 0))} · عائد ٥ جلسات ${bidi(nf(c.ret5, 1))}%</div>
       <div class="dxrow"><b>المخاطر</b>ATR ${bidi(nf(c.atr, 2))} · الوقف ${bidi(nf(c.stop, 2))} على بعد ${bidi(nf(c.riskPct, 1))}% تحت · حجم المركز ${bidi(nf(c.sizePct, 1))}% من رأس المال · سقف السيولة ${bidi(nf(c.advCap, 0))} ج.م في اليوم</div>
       <div class="dxrow"><b>المشكك</b>${(c.vetoes && c.vetoes.length) ? 'رفض' : (c.flags && c.flags.length) ? 'تنبيه بس' : 'مفيش اعتراض'}</div>
-      <div class="dxwhy">${dxWhy(c)}</div></a>`;
+      <div class="dxwhy">${dxWhy(c)}</div>${flipLine(c)}</a>`;
   }).join('');
   return `<div class="sec dx">${decideStyle()}${head}
     <div class="pabout">جلسة ${bidi(fcd(D.date))} · كل قاعدة هنا مقيسة على نفس التاريخ المعدّل (١٢ سنة)، أفق ٥ جلسات، فلتر ٢ مليون جنيه، تكلفة ٠.٣٪، ووسيط على كل بدايات القياس بدل رقم واحد. السقف ${bidi('|t| ≥ 3.0')} — ومفيش قاعدة عدّته.</div>
@@ -4109,7 +4338,7 @@ function basketDropped(hz) {
     if (inB[r.o.t]) continue;
     if (r.score < floor) continue;
     const t = (typeof r.o.turn === 'number' && isFinite(r.o.turn)) ? r.o.turn : null;
-    out.push({ sym: r.o.t, ar: r.o.ar, turn: t });
+    out.push({ sym: r.o.t, ar: nmOf(r.o), turn: t });
     if (out.length >= 6) break;
   }
   return out;
@@ -4164,7 +4393,7 @@ function homeBasket() {
   const list = basketPicks(PICK_HZ.w);
   if (list.length < 3) return '';
   const rows = list.map((r) => `<a href="#/s/${esc(r.o.t)}" style="display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none">
-      <span>${esc(r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(r.o.t)}</i></span>
+      <span>${esc(nmOf(r.o))} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(r.o.t)}</i></span>
       <span style="font-size:11px;color:var(--mut2)">${esc(secAr(r.o.sec))} · ${bidi(nf(r.score, 0))} من ${bidi(100)}</span></a>`).join('');
   return `<div class="sechd"><h2>سلة الأسبوع</h2><a class="hint" href="#/picks/trd" style="text-decoration:none">كل الصفقات ›</a></div>
     <div class="card" style="padding:2px 4px">${rows}</div>
@@ -4176,7 +4405,7 @@ function basketHTML(hz) {
   const list = basketPicks(hz);
   if (list.length < 3) return '';
   const rows = list.map((r) => `<a href="#/s/${esc(r.o.t)}" style="display:flex;justify-content:space-between;gap:8px;padding:6px 9px;margin-top:4px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none">
-      <span>${esc(r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(r.o.t)}</i></span>
+      <span>${esc(nmOf(r.o))} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(r.o.t)}</i></span>
       <span style="color:var(--mut2);font-size:11px">${esc(secAr(r.o.sec))} · ${bidi(nf(r.score, 0))} من ${bidi(100)} · ستوب ${bidi(nf(r.stop, 2))}</span></a>`).join('');
   return `<div class="card" style="margin-top:10px">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
@@ -4191,7 +4420,7 @@ function basketHTML(hz) {
 function pickRow(r, i, isBest) {
   return `<div class="pk${isBest ? ' best' : ''}">
     <div class="pkh"><span class="pkr">${bidi(i + 1)}</span>
-      <a class="pkn" href="#/s/${esc(r.o.t)}">${esc(r.o.ar)} <i>${esc(r.o.t)}</i></a>
+      <a class="pkn" href="#/s/${esc(r.o.t)}">${esc(nmOf(r.o))} <i>${esc(r.o.t)}</i></a>
       <span class="pks">${bidi(nf(r.score, 1))}<small>/100</small></span></div>
     <div class="pkd ${r.dir.k}">${r.dir.t}</div>
     <div class="pkl"><span>دخول <b>${bidi(nf(r.p))}</b></span><span>ستوب <b>${bidi(nf(r.stop))}</b></span><span>خسارة <b>${bidi(nf(r.loss, 1) + '%')}</b> لو نزل</span></div>
@@ -4267,7 +4496,7 @@ function allocResult() {
   const fee = picks.length * ALLOC_FEE;
   const feePct = (fee / amt) * 100;
   const rows = picks.map((x) => `<div class="allocrow2">
-      <a class="an" href="#/s/${esc(x.r.o.t)}" style="color:inherit;text-decoration:none">${esc(x.r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(x.r.o.t)}</i></a>
+      <a class="an" href="#/s/${esc(x.r.o.t)}" style="color:inherit;text-decoration:none">${esc(nmOf(x.r.o))} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(x.r.o.t)}</i></a>
       <span class="as">${bidi(nf(x.r.score, 0))} من ${bidi(100)} · ${x.r.dir.t}${invVol ? ' · وزن ' + bidi(nf(x.w * 100, 0) + '%') : ''}</span>
       <span class="ad">${bidi(x.sh)} سهم × ${bidi(nf(x.r.p, 2))} = <b>${bidi(nf(x.cost, 0))}</b> ج.م · ستوب ${bidi(nf(x.r.stop, 2))} · لو ضرب الستوب تخسر <b>${bidi(nf(x.loss, 0))}</b> ج.م (${bidi(nf((1 - x.r.stop / x.r.p) * 100, 1) + '%')})</span>
     </div>`).join('');
@@ -4952,7 +5181,7 @@ function viewMovers() {
   const base = S.d.stocks.filter((o) => num(o.ch) && (o.turn || 0) >= minT);
   const list = base.slice().sort((a, b) => (mode === 'up' ? b.ch - a.ch : a.ch - b.ch)).slice(0, 50);
   const rows = list.map((o) => `<tr data-t="${esc(o.t)}">
-      <td><div class="stk"><b>${esc(o.ar)}</b><span class="mono">${esc(o.t)}</span></div></td>
+      <td><div class="stk"><b>${esc(nmOf(o))}</b><span class="mono">${esc(o.t)}</span></div></td>
       <td class="muted col-opt" style="font-size:12px">${esc(o.secur)}</td>
       <td class="num mono">${nf(o.p)}</td>
       <td class="num mono ${cls(o.ch)}" style="font-weight:800">${pct(o.ch)}</td>
@@ -4992,7 +5221,7 @@ function viewAlerts() {
     const gap = num(v) ? (a.dir === 'above' ? ((a.v - v) / (v || 1)) * 100 : ((v - a.v) / (v || 1)) * 100) : null;
     return `<div class="arow ${h === true ? 'hit' : ''}">
       <span class="pill ${h === true ? 'g' : h === null ? 'n' : 'a'}">${h === true ? 'اتحقق' : h === null ? 'مفيش بيانات' : 'مستني'}</span>
-      <a class="atxt" href="#/s/${esc(a.t)}"><b>${esc((o && o.ar) || a.t)}</b> <span class="mono muted">${esc(a.t)}</span></a>
+      <a class="atxt" href="#/s/${esc(a.t)}"><b>${esc(o ? nmOf(o) : a.t)}</b> <span class="mono muted">${esc(a.t)}</span></a>
       <span class="atxt2">${esc(alertText(a))} ${esc(AK_UNIT[a.k] || '')}</span>
       <span class="muted">دلوقتي ${num(v) ? nf(v, a.k === 'score' ? 0 : 2) : '—'}${gap != null && h !== true ? ` (فاضل ${nf(Math.abs(gap), 1)}%)` : ''}</span>
       <button class="x" data-adel="${esc(a.id)}" title="امسح التنبيه">✕</button>
@@ -5365,7 +5594,7 @@ function render() {
       if (!q) { res.hidden = true; res.innerHTML = ''; return; }
       const L = S.d.stocks.filter((o) => (o.t || '').toLowerCase().indexOf(q) === 0 || (o.ar || '').indexOf(q) >= 0 || (o.en || '').toLowerCase().indexOf(q) >= 0).slice(0, 6);
       res.innerHTML = L.length
-        ? L.map((o) => `<a class="row2" href="#/s/${esc(o.t)}">${logoHTML(o)}<div class="gi"><div class="gn">${esc(o.ar)}</div><div class="gp">${esc(o.t)} · ${nf(o.p)} ج.م</div></div><div class="gc2 ${cls(o.ch)}">${pct(o.ch)}</div></a>`).join('')
+        ? L.map((o) => `<a class="row2" href="#/s/${esc(o.t)}">${logoHTML(o)}<div class="gi"><div class="gn">${esc(nmOf(o))}</div><div class="gp">${esc(o.t)} · ${nf(o.p)} ج.م</div></div><div class="gc2 ${cls(o.ch)}">${pct(o.ch)}</div></a>`).join('')
         : '<div class="sempty">مفيش سهم بالاسم أو الكود ده</div>';
       res.hidden = false;
     };
