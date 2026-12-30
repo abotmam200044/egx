@@ -3788,6 +3788,9 @@ function pickRow(r, i, isBest) {
 const ALLOC = { amt: null, hz: 'w' };
 const allocCnt = (n) => (n === 1 ? 'صفقة واحدة' : bidi(n) + (n === 2 ? ' صفقتين' : n <= 10 ? ' صفقات' : ' صفقة'));
 const ALLOC_TICKET = 1000;   /* أقل مبلغ للصفقة الواحدة */
+const ALLOC_MINPOS = 3300;   /* أقل حجم للمركز: تحت كده العمولة بتاكل الميزة */
+const ALLOC_FEE = 10;        /* عمولة تقديرية للسهم ذهاب وعودة */
+const ALLOC_INVVOL = 80000;  /* فوق المبلغ ده الوزن بيمشي بالعكس من التقلب */
 const ALLOC_MAX = 5;         /* أقصى عدد صفقات */
 
 const allocNum = (v) => {
@@ -3824,15 +3827,15 @@ function allocResult() {
     return `<div class="allocbad">المبلغ ${bidi(nf(amt, 0))} ج.م ميكفيش سهم واحد من الأسهم اللي عدّت الشرط على مدى ${hz.nm} — أرخص واحد سعره ${bidi(nf(cheapest, 0))} ج.م. مش هقترح حاجة على مبلغ ميكملش سهم.</div>`;
   }
 
-  const nPos = clamp(Math.floor(amt / ALLOC_TICKET), 1, ALLOC_MAX);
-  const per = amt / nPos;
-  const picks = [];
-  for (const r of all) {
-    if (picks.length >= nPos) break;
-    const sh = Math.floor(per / r.p);
-    if (sh < 1) continue;
-    picks.push({ r, sh, cost: sh * r.p, loss: sh * (r.p - r.stop) });
-  }
+  const nPos = clamp(Math.floor(amt / ALLOC_MINPOS), 1, ALLOC_MAX);
+  const invVol = amt >= ALLOC_INVVOL;
+  const chosen = all.slice(0, nPos);
+  const wt = (r) => (invVol && num(r.o.sd) && r.o.sd > 0 ? 1 / r.o.sd : 1);
+  const wsum = chosen.reduce((t, r) => t + wt(r), 0);
+  const picks = chosen.map((r) => {
+    const sh = Math.floor((amt * wt(r)) / wsum / r.p);
+    return { r, sh, w: wt(r) / wsum, cost: sh * r.p, loss: sh * (r.p - r.stop) };
+  }).filter((x) => x.sh >= 1);
   if (!picks.length) {
     return `<div class="allocbad">المبلغ ${bidi(nf(amt, 0))} ج.م ميكفيش سهم واحد بأي سهم من اللي عدّوا الشرط على مدى ${hz.nm}. محتاج ${bidi(nf(cheapest, 0))} ج.م على الأقل لسهم واحد.</div>`;
   }
@@ -3840,9 +3843,11 @@ function allocResult() {
   const used = picks.reduce((t, x) => t + x.cost, 0);
   const left = amt - used;
   const lossAll = picks.reduce((t, x) => t + x.loss, 0);
+  const fee = picks.length * ALLOC_FEE;
+  const feePct = (fee / amt) * 100;
   const rows = picks.map((x) => `<div class="allocrow2">
       <a class="an" href="#/s/${esc(x.r.o.t)}" style="color:inherit;text-decoration:none">${esc(x.r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(x.r.o.t)}</i></a>
-      <span class="as">${bidi(nf(x.r.score, 0))} من ${bidi(100)} · ${x.r.dir.t}</span>
+      <span class="as">${bidi(nf(x.r.score, 0))} من ${bidi(100)} · ${x.r.dir.t}${invVol ? ' · وزن ' + bidi(nf(x.w * 100, 0) + '%') : ''}</span>
       <span class="ad">${bidi(x.sh)} سهم × ${bidi(nf(x.r.p, 2))} = <b>${bidi(nf(x.cost, 0))}</b> ج.م · ستوب ${bidi(nf(x.r.stop, 2))} · لو ضرب الستوب تخسر <b>${bidi(nf(x.loss, 0))}</b> ج.م (${bidi(nf((1 - x.r.stop / x.r.p) * 100, 1) + '%')})</span>
     </div>`).join('');
 
@@ -3860,15 +3865,20 @@ function allocResult() {
     }
   }
 
-  const spreadNote = nPos === 1
-    ? `<div class="allocbad">المبلغ صغير لتوزيعه: أقل من ${bidi(nf(ALLOC_TICKET * 2, 0))} ج.م بيدخل في صفقة واحدة، ومش هقسمه على أكتر عشان مايبقاش سهم واحد في كل حاجة.</div>`
+  const spreadNote = picks.length === 1
+    ? `<div class="allocbad">المبلغ صغير لتوزيعه: أقل من ${bidi(nf(ALLOC_MINPOS * 2, 0))} ج.م بيدخل في صفقة واحدة، ومش هقسمه على أكتر عشان مايبقاش سهم واحد في كل حاجة.</div>`
     : '';
 
-  return `${spreadNote}${secNote}
-    <div class="allocsum">المبلغ ${bidi(nf(amt, 0))} ج.م على ${allocCnt(picks.length)} — حوالي ${bidi(nf(per, 0))} ج.م للصفقة.</div>
+  /* العمولة بتتاخد لكل سهم، فالمبلغ الصغير بتتاكل ميزته قبل ما يبدأ */
+  const feeNote = feePct > 0.5
+    ? `<div class="allocbad">عمولة ${bidi(picks.length)} صفقة حوالي ${bidi(nf(fee, 0))} ج.م = ${bidi(nf(feePct, 1) + '%')} من المبلغ. النسبة دي أكبر من الميزة المقاسة، فبالمبلغ ده القايمة دي قايمة متابعة أكتر منها سلة تشتريها.</div>`
+    : '';
+
+  return `${spreadNote}${secNote}${feeNote}
+    <div class="allocsum">المبلغ ${bidi(nf(amt, 0))} ج.م على ${allocCnt(picks.length)}${invVol ? ' بأوزان معكوسة للتقلب' : ' بالتساوي'} — حوالي ${bidi(nf(amt / picks.length, 0))} ج.م للصفقة.</div>
     ${rows}
     <div class="allocsum">المستخدم <b>${bidi(nf(used, 0))}</b> ج.م · الفاضي <b>${bidi(nf(left, 0))}</b> ج.م${left > 0 && left < cheapest ? ' (ميكفيش سهم إضافي)' : ''} · لو ضربت كل الستوبات تخسر <b>${bidi(nf(lossAll, 0))}</b> ج.م (${bidi(nf((lossAll / used) * 100, 1) + '%')} من المستخدم).</div>
-    <div class="allocnote">لأقرب جنيه · حساب على سعر الجلسة، مش توصية.</div>`;
+    <div class="allocnote">لأقرب جنيه · حساب على سعر الجلسة، مش توصية · عمولة تقديرية ${bidi(nf(ALLOC_FEE, 0))} ج.م للسهم ذهاب وعودة.</div>`;
 }
 
 function allocWire() {
