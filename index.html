@@ -1492,8 +1492,9 @@ function planSumLoad() {
     .then((j) => { PLANSUM.st = 'ok'; PLANSUM.d = j; })
     .catch(() => { PLANSUM.st = 'none'; PLANSUM.d = null; })
     .then(() => {
-      const h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
-      if (h === 'picks') render();
+      const hs = (location.hash || '');
+      const h = hs.replace(/^#\/?/, '').split('/')[0];
+      if (h === 'picks' || hs.indexOf('#/s/') === 0) render();
     });
 }
 /* قراءات الموديل: ملف واحد بيتكتب كل ليلة بعد الإغلاق + سجل تراكمي للقياس.
@@ -2503,7 +2504,7 @@ function decisionTop(o, a) {
 
     <details class="whybox dmore">
       <summary><span class="swttl">الإشارات الستة والخروج التفصيلي</span>
-        <span class="swsub">${bidi(K.tN ? D.live : 0)} من ${bidi(D.sigs.length)} إشارة دخول شغالة · توقيت ${bidi(num(D.final) ? nf(D.final, 0) : '—')}/100</span><span class="chev">▾</span></summary>
+        <span class="swsub">${bidi(K.tN ? D.live : 0)} من ${bidi(D.sigs.length)} إشارة دخول شغالة</span><span class="chev">▾</span></summary>
       <div class="swbody">
         <div class="swgrp" style="border-top:0;padding-top:0;margin-top:0">
           <div class="swgh"><b>إشارات الدخول</b></div>
