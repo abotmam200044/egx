@@ -1483,6 +1483,28 @@ function fcRepaint(k) {
    الرئيسية والفلترة والجداول مش بتنزّل 210 سلسلة: بتقرا fc/summary.json (تقلب + سجل
    لكل سهم، محسوبين وقت البناء من نفس السلاسل). المدى بيتحسب هنا على سعر الجلسة الحالي،
    بنفس معادلة بلوك السهم بالحرف. */
+const STREAK = { st: 'idle', d: null };
+function streakLoad() {
+  if (STREAK.st !== 'idle') return;
+  STREAK.st = 'load';
+  fetch('fc/streak.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
+    .then((j) => { STREAK.st = 'ok'; STREAK.d = j; })
+    .catch(() => { STREAK.st = 'none'; STREAK.d = null; })
+    .then(() => { if ((location.hash || '').indexOf('picks') >= 0) render(); });
+}
+/* كام جلسة ورا بعض السهم قعد في القايمة — محسوبة من نفس الدرجة على التاريخ */
+function streakOf(t, h) {
+  const D = STREAK.d;
+  if (!D || !D.hs || !D.hs[h]) return null;
+  return D.hs[h][String(t || '').toUpperCase()] || null;
+}
+function streakTxt(t, h) {
+  const r = streakOf(t, h);
+  if (!r) return '';
+  if (r.st >= 2) return `في القايمة ${bidi(nf(r.st, 0))} جلسات ورا بعض`;
+  return 'أول جلسة في القايمة';
+}
 const RANK = { st: 'idle', d: null };
 function rankLoad() {
   if (RANK.st !== 'idle') return;
@@ -3695,7 +3717,7 @@ function pickRow(r, i, isBest) {
       <span class="pks">${bidi(nf(r.score, 1))}<small>/100</small></span></div>
     <div class="pkd ${r.dir.k}">${r.dir.t}</div>
     <div class="pkl"><span>دخول <b>${bidi(nf(r.p))}</b></span><span>ستوب <b>${bidi(nf(r.stop))}</b></span><span>خسارة <b>${bidi(nf(r.loss, 1) + '%')}</b> لو نزل</span></div>
-    <div class="pkb">${pickWhy(r.o, r.hz) ? pickWhy(r.o, r.hz) + ' · ' : ''}الدرجة من مزيج مقاس · فوق سقف المدى ${bidi(nf(r.above, 1) + '%')} · تحت الستوب ${bidi(nf(r.below, 1) + '%')}</div>
+    <div class="pkb">${streakTxt(r.o.t, r.hz.h) ? streakTxt(r.o.t, r.hz.h) + ' · ' : ''}${pickWhy(r.o, r.hz) ? pickWhy(r.o, r.hz) + ' · ' : ''}الدرجة من مزيج مقاس · فوق سقف المدى ${bidi(nf(r.above, 1) + '%')} · تحت الستوب ${bidi(nf(r.below, 1) + '%')}</div>
   </div>`;
 }
 
@@ -4741,6 +4763,7 @@ function render() {
   planSumLoad();                    // خطة كل سهم: محتاجة في صفحة السهم كمان مش في الصفقات بس
   trackLoad();                      // سجل الأداء: بيتحمّل مع الصفقات
   rankLoad();                       // تغيّر الترتيب بين الجلستين
+  streakLoad();                     // استمرارية السهم في القايمة
   fcSumLoad();                      // ملخص التوقع: طلب واحد للصفحة، وبيرسم تاني لما يوصل
   callsLoad();                      // قراءات الموديل: ملف بيتكتب كل ليلة، ومفيش ملف = مفيش قراية
   chgBuild();                       // قرار كل سهم مقابل آخر قرار مسجل
