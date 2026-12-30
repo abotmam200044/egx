@@ -1,0 +1,112 @@
+/* ============================================================
+   fc-track.mjs — لو اتبعت الترشيحات، كنت كسبت إيه؟
+
+   بيحاكي الترشيحات على التاريخ: كل يوم بترتيب الأسهم على نفس المزيج
+   المقاس (بدون أي معلومة من المستقبل)، بياخد أعلى ١٠، بيمسكهم H جلسة
+   بوزن متساوي، ويقارنهم بمتوسط السوق في نفس المدة.
+
+   المخرجات: fc/track.json — فترة بفترة، وشهر بشهر، وملخص.
+   مفيش عمولة ولا سبريد ولا سيولة محسوبة — السلسلة إغلاقات بس.
+   ============================================================ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
+const FC = path.join(ROOT, 'fc');
+const OUT = path.join(FC, 'track.json');
+const HS = [5, 21, 63];
+const NS = [10, 20, 40];
+const FILES = fs.readdirSync(FC).filter((f) => /^[A-Z0-9]+\.json$/.test(f));
+
+/* نفس أرقام index.html و fc-plans.mjs */
+const FSTAT = {"rsi":[50.796,18.94],"s20":[1.007,9.466],"s200":[14.478,32.265],"vol":[2.542,2.435],"dLo":[9.397,20.289],"mom21":[3.498,23.352],"mom63":[11.341,41.996]};
+const FSPEC = {5:[["rsi",1],["s20",1],["mom21",1]],21:[["mom21",-1],["vol",-1],["dLo",-1],["s200",-1]],63:[["mom63",-1],["s200",-1],["dLo",-1]]};
+
+function load(f) {
+  const j = JSON.parse(fs.readFileSync(path.join(FC, f), 'utf8'));
+  const p = String(j.s || '').split(',');
+  const n = p.length, D = new Int32Array(n), C = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const k = p[i].indexOf(':'); D[i] = +p[i].slice(0, k); C[i] = +p[i].slice(k + 1) / 1000; }
+  return { D, C, n, sym: f.replace('.json', '') };
+}
+const ma = (C, i, p) => { if (i < p - 1) return null; let s = 0; for (let k = i - p + 1; k <= i; k++) s += C[k]; return s / p; };
+function rsi(C, i, p = 14) { let g = 0, l = 0; for (let k = i - p + 1; k <= i; k++) { const d = C[k] - C[k - 1]; if (d > 0) g += d; else l -= d; } return g + l === 0 ? 50 : 100 * g / (g + l); }
+function sdOf(C, i, p = 20) { let s = 0, q = 0; for (let k = i - p + 1; k <= i; k++) { const r = Math.log(C[k] / C[k - 1]); s += r; q += r * r; } const m = s / p; return Math.sqrt(Math.max(0, q / p - m * m)); }
+
+function feats(C, i) {
+  const m20 = ma(C, i, 20), m200 = ma(C, i, 200), v = sdOf(C, i, 20);
+  if (m200 == null || v == null) return null;
+  let lo = Infinity; for (let k = i - 19; k <= i; k++) if (C[k] < lo) lo = C[k];
+  return { rsi: rsi(C, i), s20: (C[i] / m20 - 1) * 100, s200: (C[i] / m200 - 1) * 100,
+    vol: v * 100, dLo: (C[i] / lo - 1) * 100, mom21: (C[i] / C[i - 21] - 1) * 100, mom63: (C[i] / C[i - 63] - 1) * 100 };
+}
+function comp(f, H) {
+  const sp = FSPEC[H]; if (!sp || !f) return null;
+  let z = 0;
+  for (const [k, sg] of sp) { const s = FSTAT[k]; if (!Number.isFinite(f[k])) return null; z += sg * (f[k] - s[0]) / s[1]; }
+  return z;
+}
+
+const data = new Map();
+for (const f of FILES) { try { const A = load(f); data.set(A.sym, A); } catch {} }
+
+/* خريطة: تاريخ -> [{sym, i, z}] لكل الأسهم اللي عندها ميزات */
+const byDate = new Map();
+for (const [sym, A] of data) {
+  for (let i = 260; i < A.n; i++) {
+    const f = feats(A.C, i); if (!f) continue;
+    const zs = {}; let ok = false;
+    for (const H of HS) { const z = comp(f, H); zs[H] = z; if (z != null) ok = true; }
+    if (!ok) continue;
+    const d = A.D[i];
+    if (!byDate.has(d)) byDate.set(d, []);
+    byDate.get(d).push({ sym, i, zs });
+  }
+}
+const dates = [...byDate.keys()].sort((a, b) => a - b);
+
+const out = {};
+for (const TOPN of NS) {
+out[TOPN] = {};
+for (const H of HS) {
+  const periods = [];
+  for (let k = 0; k + H < dates.length; k += H) {   /* كل H جلسات = فترة مستقلة */
+    const d0 = dates[k], d1 = dates[k + H];
+    const day = byDate.get(d0).filter((r) => r.zs[H] != null);
+    if (day.length < 40) continue;
+    day.sort((a, b) => b.zs[H] - a.zs[H]);
+    const pick = day.slice(0, TOPN);
+    let sumP = 0, nP = 0, sumM = 0, nM = 0;
+    for (const r of day) {
+      const A = data.get(r.sym);
+      const j = A.D.indexOf(d1);
+      if (j < 0) continue;
+      const ret = (A.C[j] / A.C[r.i] - 1) * 100;
+      sumM += ret; nM++;
+      if (pick.indexOf(r) >= 0) { sumP += ret; nP++; }
+    }
+    if (nP < 5 || nM < 40) continue;
+    periods.push({ d0, d1, ret: +(sumP / nP).toFixed(2), mkt: +(sumM / nM).toFixed(2), n: nP });
+  }
+  const withEdge = periods.map((p) => p.ret - p.mkt);
+  const n = withEdge.length;
+  const mean = n ? withEdge.reduce((a, b) => a + b, 0) / n : null;
+  const se = n > 1 ? Math.sqrt(withEdge.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1) / n) : null;
+  const win = n ? withEdge.filter((x) => x > 0).length / n * 100 : null;
+  out[TOPN][H] = {
+    topN: TOPN, periods: n,
+    meanRet: n ? +(periods.reduce((a, p) => a + p.ret, 0) / n).toFixed(2) : null,
+    meanMkt: n ? +(periods.reduce((a, p) => a + p.mkt, 0) / n).toFixed(2) : null,
+    edge: mean != null ? +mean.toFixed(2) : null,
+    t: se ? +(mean / se).toFixed(2) : null,
+    winRate: win != null ? +win.toFixed(1) : null,
+    best: n ? +Math.max.apply(null, withEdge).toFixed(2) : null,
+    worst: n ? +Math.min.apply(null, withEdge).toFixed(2) : null,
+    last12: periods.slice(-12).map((p) => ({ d: p.d0, ret: p.ret, mkt: p.mkt }))
+  };
+  console.error(`top${TOPN} H=${H} periods=${n} top=${out[TOPN][H].meanRet}% mkt=${out[TOPN][H].meanMkt}% edge=${out[TOPN][H].edge}% t=${out[TOPN][H].t} win=${out[TOPN][H].winRate}%`);
+}
+}
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+fs.writeFileSync(OUT, JSON.stringify({ built: today, method: 'top 10 by the measured composite each period, equal weight, held H sessions, vs equal-weight market; no costs or liquidity filter', hs: out }));
+console.log('wrote', OUT, fs.statSync(OUT).size);
