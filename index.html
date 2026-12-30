@@ -3728,7 +3728,7 @@ const PICK_SEC = [
     about: 'الأسبوع الجاي لكل سهم عنده عينة كفاية.' }
 ];
 
-function picksForHorizon(hz) {
+function picksForHorizon(hz, opts) {
   const D = PLANSUM.d;
   if (!D || !D.stocks) return null;
   const now = new Date();
@@ -3741,7 +3741,7 @@ function picksForHorizon(hz) {
     const p = num(o.p) && o.p > 0 ? o.p : null;
     if (!p || !(row.sd > 0)) return;
     if (todayDay - fcDayNum(row.to) > FC_STALE) return;
-    if (liqUsable() && !(num(o.turn) && o.turn >= FC_MIN_TURN)) return;   /* سيولة: القايمة بعد فلتر تداول */
+    if (!(opts && opts.ignoreLiq) && liqUsable() && !(num(o.turn) && o.turn >= FC_MIN_TURN)) return;   /* سيولة: القايمة بعد فلتر تداول */
     const [above, below, tot] = row.p[hz.ix];
     if (!(tot >= FC_MINWIN) || !num(above) || !num(below)) return;
     const score = num(row.sc && row.sc[hz.ix]) ? clamp(row.sc[hz.ix], 0, 100) : clamp(50 + (above - 10) * 2, 0, 100);
@@ -3780,8 +3780,8 @@ function secAr(k) {
 }
 /* السلة: واحد لكل قطاع. المقاس على ١٢ سنة إن كده أقل تركيز بنفس المكسب */
 const BASKET_N = 8;
-function basketPicks(hz) {
-  const all = picksForHorizon(hz) || [];
+function basketPicks(hz, opts) {
+  const all = picksForHorizon(hz, opts) || [];
   const seen = {}, out = [];
   for (const r of all) {
     const k = r.o.sec || '—';
@@ -3791,6 +3791,32 @@ function basketPicks(hz) {
     if (out.length >= BASKET_N) break;
   }
   return out;
+}
+/* اللي فلتر التداول شاله: أسماء كانت هتدخل السلة بالترتيب، ووقفت عند الفلتر.
+   بنعرضها بالاسم وبتداولها بدل ما تختفي — القايمة من غير الفلتر موجودة، بس مش منشورة. */
+function basketDropped(hz) {
+  if (!liqUsable()) return [];
+  const liquid = basketPicks(hz);
+  if (liquid.length < 3) return [];
+  const inB = {};
+  liquid.forEach((r) => { inB[r.o.t] = 1; });
+  const floor = liquid[liquid.length - 1].score;
+  const loose = basketPicks(hz, { ignoreLiq: true });
+  const out = [];
+  for (const r of loose) {
+    if (inB[r.o.t]) continue;
+    if (r.score < floor) continue;
+    const t = (typeof r.o.turn === 'number' && isFinite(r.o.turn)) ? r.o.turn : null;
+    out.push({ sym: r.o.t, ar: r.o.ar, turn: t });
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+function basketDroppedNote(hz) {
+  const d = basketDropped(hz);
+  if (!d.length) return '';
+  const bits = d.map((x) => { const t = Number(x.turn); return `${esc(x.ar)} (${isFinite(t) && t > 0 ? bidi(nf(t, 1)) + ' مليون' : 'مفيش تداول مسجل'})`; });
+  return `<div class="allocnote" style="margin-top:6px"><b>فلتر التداول شال ${bidi(d.length)}:</b> ${bits.join(' · ')} — تحت ${bidi(nf(FC_MIN_TURN, 0))} مليون جنيه في اليوم، فمش في السلة.</div>`;
 }
 /* حالة السوق: نسبة الأسهم فوق متوسط ٥٠ يوم. القايمة بتكسب في السوق الصاعد بس */
 function breadth50() {
@@ -3837,7 +3863,7 @@ function homeBasket() {
       <span style="font-size:11px;color:var(--mut2)">${esc(secAr(r.o.sec))} · ${bidi(nf(r.score, 0))} من ${bidi(100)}</span></a>`).join('');
   return `<div class="sechd"><h2>سلة الأسبوع</h2><a class="hint" href="#/picks/trd" style="text-decoration:none">كل الصفقات ›</a></div>
     <div class="card" style="padding:2px 4px">${rows}</div>
-    <div class="allocnote" style="margin-top:6px">${bidi(list.length)} أسهم، واحد لكل قطاع، من قايمة الأسبوع. مقاس على ١٢ سنة: +١.٠٣٪ فوق السوق كل ٥ جلسات، وأكبر هبوط -٢٩.١٪.</div>`;
+    <div class="allocnote" style="margin-top:6px">${bidi(list.length)} أسهم، واحد لكل قطاع، من قايمة الأسبوع. مقاس على ١٢ سنة: +١.٠٣٪ فوق السوق كل ٥ جلسات، وأكبر هبوط -٢٩.١٪.</div>${basketDroppedNote(PICK_HZ.w)}`;
 }
 function basketHTML(hz) {
   if (!hz || hz.h > 5) return '';
@@ -3853,6 +3879,7 @@ function basketHTML(hz) {
     </div>
     ${rows}
     <div class="allocnote" style="margin-top:6px">القطاع الواحد بياخد سهم واحد بس، لأن الترتيب العادي بيجمع ٣ أو ٤ من قطاع واحد في ٤١٪ من الجلسات. المكسب نفسه والتركيز أقل، والتكلفة إن آخر اسم في السلة بيدخل بدرجة أقل من درجته في الترتيب العادي — الدرجة مكتوبة جنبه.</div>
+    ${basketDroppedNote(hz)}
   </div>`;
 }
 function pickRow(r, i, isBest) {
