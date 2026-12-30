@@ -1362,6 +1362,8 @@ const sbar = (v) => {
   return `<div class="scorebar"><div class="track"><i style="width:${clamp(v, 0, 100).toFixed(0)}%;background:${c}"></i></div><b>${v.toFixed(0)}</b></div>`;
 };
 const liq = (t) => (!num(t) || t < 2 ? { t: 'ضعيفة', c: 'r' } : t < 10 ? { t: 'متوسطة', c: 'a' } : t < 50 ? { t: 'جيدة', c: 'g' } : { t: 'قوية', c: 'g' });
+/* التداول بالمليون — الدقة بتزيد لما الرقم صغير، عشان 1,860 جنيه ماتطلعش 0 */
+const mil = (t) => (!num(t) ? '—' : t < 0.1 ? nf(t, 3) : t < 1 ? nf(t, 2) : nf(t, 0));
 
 function horizonOf(a) {
   const arr = [[a.short, 'قصير الأجل'], [a.medium, 'متوسط الأجل'], [a.long, 'طويل الأجل']].filter((x) => num(x[0]));
@@ -1392,7 +1394,7 @@ function reasons(o, a) {
   if (num(o.pos52) && o.pos52 >= 85) push('neu', `قريب من أعلى سعر في 52 أسبوع (<b>${nf(o.pos52, 0)}%</b>) — قوة، بس مساحة الصعود قصيرة لو السوق ارتد.`);
   if (num(o.pos52) && o.pos52 <= 15) push('neu', `قريب من أدنى سعر في 52 أسبوع (<b>${nf(o.pos52, 0)}%</b>) — ممكن تكون فرصة، وممكن تكون سكين ساقطة. استنى تأكيد.`);
   if (num(o.turn) && o.turn < 2) push('neg', `قيمة تداول <b>${nf(o.turn, 1)}</b> مليون جنيه بس — سيولة ضعيفة، الخروج صعب والسعر بيتنطط بأي أمر كبير.`);
-  if (num(o.turn) && o.turn >= 50) push('pos', `سيولة ممتازة (<b>${nf(o.turn, 0)}</b> مليون جنيه تداول) — دخول وخروج سهل.`);
+  if (num(o.turn) && o.turn >= 50) push('pos', `سيولة ممتازة (<b>${mil(o.turn)}</b> مليون جنيه تداول) — دخول وخروج سهل.`);
   if (num(o.atrp) && o.atrp >= 4) push('neu', `تقلب متوسط الحركة اليومية <b>${nf(o.atrp, 1)}%</b> — حركة واسعة، حدّد حجم مركزك بحساب.`);
   if (num(o.mc) && o.mc < 1) push('neu', `شركة صغيرة (${nf(o.mc, 2)} مليار) — النمو أسرع بس المخاطرة والتلاعب أعلى.`);
   return R;
@@ -2258,7 +2260,7 @@ function sizeCard(o, inline) {
           <b>${L.pctVol == null ? '—' : bidi((L.pctVol < 0.1 ? '<0.1' : nf(L.pctVol, 1)) + '%')} من متوسط حجم اليوم</b></div>
         <div class="lt">${L.txt}</div>
         <div class="lm">${L.avol ? `متوسط الحجم ${bidi(nf(L.avol, 0))} سهم/يوم · المركز ${bidi(nf(shares, 0))} سهم` : 'مفيش متوسط حجم'}${L.dayVal ? ` · قيمة تداول اليوم ${bidi(nf(L.dayVal / 1e6, 0) + ' مليون')}` : ''}</div>
-        ${L.worst != null && L.worst > 25 ? `<div class="lw">الستوب هنا نظري: على سهم بتداول ${num(o.turn) ? bidi(nf(o.turn, 0)) + ' مليون جنيه' : 'ضعيف'} في اليوم، السعر ممكن يفتح تحت الستوب على طول.</div>` : ''}
+        ${L.worst != null && L.worst > 25 ? `<div class="lw">الستوب هنا نظري: على سهم بتداول ${num(o.turn) ? bidi(mil(o.turn)) + ' مليون جنيه' : 'ضعيف'} في اليوم، السعر ممكن يفتح تحت الستوب على طول.</div>` : ''}
       </div>
       <div class="fdis" style="margin-top:10px">الحدود اللي استخدمناها: أقل من ${nb('10%')} من متوسط قيمة التداول اليومي = مقبول، ${nb('10–25%')} = خد بالك، فوق ${nb('25%')} = خطر سيولة، فوق ${nb('50%')} = خطر شديد. الأرقام دي حساب حجم، مش توصية بحجم صفقة معينة.</div>
     </div>
@@ -2775,7 +2777,7 @@ function rowsTable(list, opts = {}) {
       <td>${sbar(a.long)}</td>
       <td>${sbar(a.value)}</td>
       <td class="num mono" title="${fb ? 'المدى المتوقع ' + bidi(nf(fb.lo) + ' — ' + nf(fb.hi) + ' ج.م') + ' على 21 جلسة — ده نص عرض المدى، مش حركة متوقعة' : 'مفيش مدى محسوب للسهم ده (مفيش سلسلة كفاية)'}">${fb ? bidi('±' + nf(fb.half, 1) + '%') : '<span class="muted">—</span>'}</td>
-      <td><span class="pill ${L.c}">${nf(o.turn, 0)}م</span></td>
+      <td><span class="pill ${L.c}">${mil(o.turn)}م</span></td>
       ${showHor ? `<td><span class="pill n" style="font-size:11px">${horizonOf(a)}</span></td>` : ''}
     </tr>`;
   }).join('');
@@ -2883,7 +2885,7 @@ function viewHome() {
           <span class="hint">${bidi(b.n)} سهم — آخر تحديث للبيانات ${esc(fmtBuilt(D.built))}</span></div>
         <div class="hero">
           <div class="hk">قيمة التداول — كل الأسهم</div>
-          <div class="hv">${nf(b.turn, 0)}<small>مليون جنيه</small></div>
+          <div class="hv">${mil(b.turn)}<small>مليون جنيه</small></div>
           <div class="hdelta ${cls(b.avgch)}">${pct(b.avgch)} <span>متوسط تغير كل الأسهم (مش المؤشر)</span></div>
           <div class="hbar"><i class="u" style="width:${upPct}%"></i><i class="f" style="width:${((b.flat / b.n) * 100)}%"></i><i class="d" style="width:${((b.dn / b.n) * 100)}%"></i></div>
           <div class="hrow">
@@ -2956,7 +2958,7 @@ function viewHome() {
           <div class="sect" data-sec="${esc(s.k)}">
             <div class="n"><span>${esc(s.ar)}</span><span class="muted" style="font-size:var(--fs-2xs)">${s.n}</span></div>
             <div class="v ${cls(s.avgch)}">${pct(s.avgch)}</div>
-            <div class="m">تداول ${nf(s.turn, 0)}م • ${s.up}↑ ${s.dn}↓</div>
+            <div class="m">تداول ${mil(s.turn)}م • ${s.up}↑ ${s.dn}↓</div>
           </div>`).join('')}</div>
       </div>
 
@@ -3172,7 +3174,7 @@ function viewStock(t, tab) {
       <div class="stat"><div class="k">ديون/حقوق D/E</div><div class="v">${num(o.de) ? nf(o.de, 2) : '—'}</div><div class="muted" style="font-size:10px">${num(o.de) ? 'أقل = أأمن' : 'غير متاح'}</div></div>
       <div class="stat"><div class="k">توزيعات</div><div class="v">${num(o.dy) ? nf(o.dy, 2) + '%' : '—'}</div><div class="muted" style="font-size:10px">عائد سنوي نقدي</div></div>
       ${secRel(o)}
-      <div class="stat"><div class="k">قيمة التداول</div><div class="v">${nf(o.turn, 0)}<small>م</small></div><div class="muted" style="font-size:10px">مليون جنيه</div></div>
+      <div class="stat"><div class="k">قيمة التداول</div><div class="v">${mil(o.turn)}<small>م</small></div><div class="muted" style="font-size:10px">مليون جنيه</div></div>
       <div class="stat"><div class="k">الكمية</div><div class="v">${nf(o.vol, 0)}</div><div class="muted" style="font-size:10px">أسهم متداولة</div></div>
     </div>
   </div>`;
@@ -3321,7 +3323,7 @@ function stratRisk(o) {
     <ul>
       <li><span class="ic mid">●</span><div>تقلب يومي (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i></div></li>
       <li><span class="ic mid">●</span><div>بيتا <i>(${num(o.beta) ? nf(o.beta, 2) : 'غير متاح'})</i></div></li>
-      <li><span class="ic ${L.c === 'g' ? 'ok' : L.c === 'r' ? 'no' : 'mid'}">${L.c === 'g' ? '✓' : L.c === 'r' ? '✕' : '—'}</span><div>سيولة <i>(${num(o.turn) ? nf(o.turn, o.turn < 1 ? 2 : 0) + ' مليون جنيه — ' + L.t : 'غير متاح'})</i></div></li>
+      <li><span class="ic ${L.c === 'g' ? 'ok' : L.c === 'r' ? 'no' : 'mid'}">${L.c === 'g' ? '✓' : L.c === 'r' ? '✕' : '—'}</span><div>سيولة <i>(${num(o.turn) ? mil(o.turn) + ' مليون جنيه — ' + L.t : 'غير متاح'})</i></div></li>
     </ul>
     <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">درجة الهدوء ${num(rs) ? bidi(nf(rs, 0)) : '—'} من ${bidi(100)} (أعلى = أهدأ) — من التقلب والبيتا وATR${thin ? ' · السيولة تحت 2 مليون بتخلي المخاطرة عالية مهما كان التقلب' : ''}</div>
   </div>`;
@@ -3653,7 +3655,7 @@ function pickComps(o, a, D, mode) {
     put('عائد/مخاطرة', num(D.rr) ? clamp(D.rr * 40, 0, 100) : null, 0.18, `ر/خ ${bidi('1 : ' + nf(D.rr, 2))}`);
     put('RSI متوازن', num(o.RD) ? clamp(100 - Math.abs(o.RD - 52) * 3, 0, 100) : null, 0.10, `RSI ${bidi(nf(o.RD, 0))}`);
     put('قريب من متوسط 20', num(o.s20) ? clamp(100 - Math.abs(o.s20) * 22, 0, 100) : null, 0.10, `بعيد ${bidi(nf(Math.abs(o.s20), 1) + '%')} عن متوسط 20 يوم`);
-    put('سيولة', liq, 0.10, `تداول ${bidi(nf(o.turn, 0))} مليون ج.م`);
+    put('سيولة', liq, 0.10, `تداول ${bidi(mil(o.turn))} مليون ج.م`);
   } else {
     put('أفق طويل', a.long, 0.22, 'قيمة وربحية وديون + اتجاه شهري');
     const q = [];
@@ -3668,7 +3670,7 @@ function pickComps(o, a, D, mode) {
       [num(o.s200) ? (o.s200 > 0 ? 'فوق متوسط 200 يوم' : 'تحت متوسط 200 يوم') : 'متوسط 200 غير متاح',
        num(o.s50) ? (o.s50 > 0 ? 'وفوق متوسط 50 يوم' : 'وتحت متوسط 50 يوم') : null].filter(Boolean).join(' '));
     put('عائد/مخاطرة', num(D.rr) ? clamp(D.rr * 40, 0, 100) : null, 0.14, `ر/خ ${bidi('1 : ' + nf(D.rr, 2))}`);
-    put('سيولة', liq, 0.12, `تداول ${bidi(nf(o.turn, 0))} مليون ج.م`);
+    put('سيولة', liq, 0.12, `تداول ${bidi(mil(o.turn))} مليون ج.م`);
     put('قرب من قاع السنة', num(o.pos52) ? clamp(100 - o.pos52, 0, 100) : null, 0.10, `مكانه ${bidi(nf(o.pos52, 0) + '%')} من نطاق السنة`);
   }
   const sw = C.reduce((t, c) => t + c.w, 0);
@@ -4801,7 +4803,7 @@ function viewMovers() {
       <td class="num mono">${nf(o.p)}</td>
       <td class="num mono ${cls(o.ch)}" style="font-weight:800">${pct(o.ch)}</td>
       <td class="num mono ${cls(o.cha)} col-opt">${num0(o.cha)}</td>
-      <td class="num mono col-opt">${nf(o.turn, 0)}م</td>
+      <td class="num mono col-opt">${mil(o.turn)}م</td>
       <td class="col-opt">${sbar(o.a.overall)}</td>
       <td class="num mono" title="نص عرض المدى المتوقع على 21 جلسة — مش حركة متوقعة">${(() => { const b = fcBrief(o); return b ? bidi('±' + nf(b.half, 1) + '%') : '—'; })()}</td>
     </tr>`).join('');
