@@ -3782,20 +3782,34 @@ function allocResult() {
   const left = amt - used;
   const lossAll = picks.reduce((t, x) => t + x.loss, 0);
   const rows = picks.map((x) => `<div class="allocrow2">
-      <span class="an">${esc(x.r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(x.r.o.t)}</i></span>
+      <a class="an" href="#/s/${esc(x.r.o.t)}" style="color:inherit;text-decoration:none">${esc(x.r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(x.r.o.t)}</i></a>
       <span class="as">${bidi(nf(x.r.score, 0))} من ${bidi(100)} · ${x.r.dir.t}</span>
       <span class="ad">${bidi(x.sh)} سهم × ${bidi(nf(x.r.p, 2))} = <b>${bidi(nf(x.cost, 0))}</b> ج.م · ستوب ${bidi(nf(x.r.stop, 2))} · لو ضرب الستوب تخسر <b>${bidi(nf(x.loss, 0))}</b> ج.م (${bidi(nf((1 - x.r.stop / x.r.p) * 100, 1) + '%')})</span>
     </div>`).join('');
+
+  /* تركيز القطاع: لو أكتر من صفقة في نفس القطاع، ده مخاطرة مخفية مش ظاهرة في الأرقام */
+  const bySec = {};
+  picks.forEach((x) => { const k = x.r.o.sec || '—'; bySec[k] = (bySec[k] || 0) + 1; });
+  let secNote = '';
+  {
+    const top = Object.keys(bySec).sort((a, b) => bySec[b] - bySec[a])[0];
+    const n = top ? bySec[top] : 0;
+    if (n >= 2 && picks.length >= 2) {
+      const g = ((S.d && S.d.sectors) || []).filter((x) => x.k === top)[0];
+      const nmAr = g && g.ar ? g.ar : top;
+      secNote = `<div class="allocbad">${bidi(n)} من ${allocCnt(picks.length)} في قطاع ${esc(nmAr)} — تركيز في قطاع واحد، ولو القطاع نزل هما بينزلوا مع بعض.</div>`;
+    }
+  }
 
   const spreadNote = nPos === 1
     ? `<div class="allocbad">المبلغ صغير لتوزيعه: أقل من ${bidi(nf(ALLOC_TICKET * 2, 0))} ج.م بيدخل في صفقة واحدة، ومش هقسمه على أكتر عشان مايبقاش سهم واحد في كل حاجة.</div>`
     : '';
 
-  return `${spreadNote}
+  return `${spreadNote}${secNote}
     <div class="allocsum">المبلغ ${bidi(nf(amt, 0))} ج.م على ${allocCnt(picks.length)} — حوالي ${bidi(nf(per, 0))} ج.م للصفقة.</div>
     ${rows}
     <div class="allocsum">المستخدم <b>${bidi(nf(used, 0))}</b> ج.م · الفاضي <b>${bidi(nf(left, 0))}</b> ج.م${left > 0 && left < cheapest ? ' (ميكفيش سهم إضافي)' : ''} · لو ضربت كل الستوبات تخسر <b>${bidi(nf(lossAll, 0))}</b> ج.م (${bidi(nf((lossAll / used) * 100, 1) + '%')} من المستخدم).</div>
-    <div class="allocnote">المبالغ لأقرب جنيه. دي أرقام حساب على سعر الجلسة، مش توصية: الدرجة والاتجاه بيتقاسوا على تاريخ السهم على مدى ${hz.nm}، ومفيش هنا وعد إن السهم هيطلع. لو الستوب ضرب، الخسارة بالجنيه مكتوبة فوق.</div>`;
+    <div class="allocnote">لأقرب جنيه · حساب على سعر الجلسة، مش توصية.</div>`;
 }
 
 function allocWire() {
