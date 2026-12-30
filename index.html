@@ -1639,12 +1639,10 @@ function fcMeasured(sym) {
   if (!D || !D.stocks) return null;
   const r = D.stocks[String(sym || '').toUpperCase()];
   if (!r || !r.sc) return null;
-  const cand = [[5, 'أسبوع'], [21, 'شهر'], [63, '3 شهور']]
-    .map(([ix, nm], k) => ({ ix: k, nm: nm, v: r.sc[ix] }))
+  const hs = [[5, 'أسبوع'], [21, 'شهر'], [63, '3 شهور']]
+    .map(([ix, nm]) => ({ nm: nm, v: r.sc[ix] }))
     .filter((x) => num(x.v));
-  if (!cand.length) return null;
-  const b = cand.slice().sort((a, b2) => b2.v - a.v)[0];
-  return { v: b.v, nm: b.nm };
+  return hs.length ? hs : null;
 }
 const fcDirOf = (x) => (!x || !num(x.score)) ? null
   : (x.score >= 60 ? { k: 'up', t: 'متوقع يطلع' } : x.score <= 40 ? { k: 'dn', t: 'متوقع ينزل' } : { k: 'flat', t: 'مفيش ميل واضح' });
@@ -2478,7 +2476,9 @@ function decisionTop(o, a) {
       <div class="dnote" style="margin:2px 0 8px">دي مش درجة ولا حكم — دي الحاجات اللي بنقيسها على السهم، وكل واحدة مكتوب جنبها الرقم اللي اتقاس منها. مكان الدخول بيتقال من كارت «منطقة الدخول»، والاتجاه من الموديل المقاس في «الخطة باختصار» فوق.</div>
       <div class="dl"><span class="dnote">${bidi(D.live)} من ${bidi(D.sigs.length)} إشارات دخول شغالة</span></div>
       ${(() => { const m = fcMeasured(o.t);
-        return m ? `<div class="dwhy2">الاتجاه من الموديل المقاس: <b>${m.v >= 60 ? 'متوقع يطلع' : m.v <= 40 ? 'متوقع ينزل' : 'مفيش ميل واضح'}</b> — ${bidi(nf(m.v, 1))} من ${bidi(100)} على ${bidi(m.nm)}.</div>` : ''; })()}
+        if (!m) return '';
+        const txt = m.map((x) => `${bidi(x.nm)} ${bidi(nf(x.v, 1))}`).join(' · ');
+        return `<div class="dwhy2">الدرجة المقاسة على الموديل: ${txt} من ${bidi(100)}. الدرجة العالية معناها المتوقع أفضل من المتوسط على المدى ده — مش وعد، ومفيش توصية شراء أو بيع هنا.</div>`; })()}
       ${D.why ? `<div class="dwhy2">${D.why}</div>` : ''}
       <ul class="dwhy">${D.C.map((c) => `<li class="${c[2]}"><span class="ic">${c[2] === 'pos' ? '▲' : c[2] === 'neg' ? '▼' : '●'}</span><div>${c[3]} <i>(${c[4]})</i></div></li>`).join('')}</ul>
       <div class="dnote" style="margin-top:8px">الدرجة المركّبة اللي كانت هنا اتشالت. قاست على ${bidi(96000)} حالة ومفرقتش: على الأسبوع كانت معكوسة (أعلى درجة بتطلع أضعف)، وعلى الشهر و٣ شهور الفرق مش معنوي. مفيش درجة على الصفحة من غير قياس وراها.</div>
