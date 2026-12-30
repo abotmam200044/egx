@@ -22,7 +22,7 @@ const minwin = Number(plans.minwin) || 60;
 /* فلتر السيولة: نفس اللي الصفحة بتستخدمه، والتداول جاي من الداتا المدمجة في index.html
    (بالمليون جنيه في اليوم). لو مش موجود، بنسجّل من غير فلتر وبنقول كده. */
 const MIN_TURN = 2;
-let turn = null;
+let turn = null, sec = null;
 try {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const i = html.indexOf('window.__EGX_DATA__=');
@@ -30,8 +30,12 @@ try {
     const start = html.indexOf('{', i);
     const end = html.indexOf('};', start);
     const j = JSON.parse(html.slice(start, end + 1));
-    turn = {};
-    for (const o of j.stocks || []) if (Number.isFinite(o.turn)) turn[String(o.t).toUpperCase()] = o.turn;
+    turn = {}; sec = {};
+    for (const o of j.stocks || []) {
+      const sym = String(o.t).toUpperCase();
+      if (Number.isFinite(o.turn)) turn[sym] = o.turn;
+      if (o.sec) sec[sym] = o.sec;
+    }
   }
 } catch (e) { turn = null; }
 {
@@ -58,6 +62,7 @@ for (const f of fs.readdirSync(FC)) {
 
 const dirOf = (s) => (s >= 60 ? 'up' : s <= 40 ? 'dn' : 'flat');
 const out = { date: session, hs: {} };
+const full = {};
 for (const [k, ix] of HZ) {
   const rows = [];
   for (const sym of Object.keys(plans.stocks || {})) {
@@ -71,7 +76,21 @@ for (const [k, ix] of HZ) {
     rows.push({ t: sym, sc: Math.round(r.sc[ix] * 10) / 10, cz: Number.isFinite(r.cz && r.cz[ix]) ? r.cz[ix] : 0, p: L.p, dir: dirOf(r.sc[ix]) });
   }
   rows.sort((a, b) => b.sc - a.sc || b.cz - a.cz);
-  out.hs[k] = rows.slice(0, TOP).map(({ t, sc, p, dir }) => ({ t, sc, p, dir }));
+  full[k] = rows.map(({ t, sc, p, dir }) => ({ t, sc, p, dir }));
+  out.hs[k] = full[k].slice(0, TOP);
+}
+
+/* السلة اللي الصفحة بتنشرها: واحد لكل قطاع، ٨ كحد أقصى، من قايمة الأسبوع */
+{
+  const seen = {}, out2 = [];
+  for (const it of full.w || []) {
+    const k = (sec && sec[it.t]) || '—';
+    if (seen[k]) continue;
+    seen[k] = 1;
+    out2.push(it);
+    if (out2.length >= 8) break;
+  }
+  if (out2.length >= 3) out.hs.b = out2;
 }
 
 const logPath = path.join(FC, 'picks-log.jsonl');

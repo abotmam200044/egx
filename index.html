@@ -3789,20 +3789,38 @@ function basketPicks(hz) {
   }
   return out;
 }
+/* الدليل: اللي اتقاس فعلاً على ١٢ سنة واللي مات. بيتفتح لما المستخدم يطلبه. */
+function evidenceHTML() {
+  const L = [
+    ['الأسبوع', 'الميزة الوحيدة اللي عدّت كل الاختبارات: +١.٠٣٪ فوق السوق كل ٥ جلسات (وسيط على كل بدايات القياس)، ثقة ٦.٤٧، موجبة في نصين التاريخ، وباقية بعد التكلفة.'],
+    ['الشهر و٣ شهور', 'مش ميزة على ١٢ سنة: الشهر +٠.٢١٪ بثقة ٠.٩، و٣ شهور +٠.٢٩٪ بثقة ٠.١. ٣ شهور كانت بتبان قوية على ٣ سنين، وعلى ١٢ سنة الثقة نزلت لـ١.٨٢ والنص الأول بقى سالب.'],
+    ['السيولة', 'الميزة بتضعف في الأسهم اللي مفيش فيها تداول، عشان كده القايمة بعد فلتر ٢ مليون جنيه في اليوم.'],
+    ['الدخول', 'استنى رجوع السعر خسران: اللي بيرجع هو البطيء، واللي بيجري مش بيرجع. اتشال.'],
+    ['التوزيع', 'بالعكس من التقلب: نفس المكسب، تقلب أقل، وأكبر هبوط -٢٤.٨٪ بدل -٣١.٢٪. بيتطبق فوق ٨٠ ألف جنيه.'],
+    ['عدد الأسهم', '١٠ على الهضبة. أقل من كده المكسب بيزيد والتقلب بيزيد أسرع، و٣ أسهم بتوصل هبوط -٤٧٪.'],
+    ['القطاع', 'سهم واحد لكل قطاع بنفس المكسب وهبوط أقل، لأن الترتيب العادي بيجمع ٣ أو ٤ من قطاع واحد في ٤١٪ من الجلسات.'],
+    ['يوم واحد', 'مفيش إشارة على جلسة واحدة بتغطي التكلفة. تبويب بكره هو ترتيب الأسبوع بستوب جلسة، مش إشارة لوحده.']
+  ];
+  return `<details class="card" style="margin-top:12px">
+    <summary style="cursor:pointer;font-weight:800">الدليل — اللي اتقاس واللي مات</summary>
+    <div style="margin-top:8px">${L.map(([k, v]) => `<div style="margin-top:6px"><b>${bidi(k)}:</b> ${v}</div>`).join('')}</div>
+    <div class="allocnote" style="margin-top:8px">كل رقم هنا مقاس على تاريخ البورصة من ٢٠١٥، بعد تعديل الانقسامات والبونص، وبعد تكلفة ٠.٣٪ للصفقة. واللي مات اتشال من الصفحة، مش اتساب عشان يبان أحسن.</div>
+  </details>`;
+}
 function basketHTML(hz) {
   if (!hz || hz.h > 5) return '';
   const list = basketPicks(hz);
   if (list.length < 3) return '';
   const rows = list.map((r) => `<a href="#/s/${esc(r.o.t)}" style="display:flex;justify-content:space-between;gap:8px;padding:6px 9px;margin-top:4px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none">
       <span>${esc(r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(r.o.t)}</i></span>
-      <span style="color:var(--mut2);font-size:11px">${esc(secAr(r.o.sec))} · ستوب ${bidi(nf(r.stop, 2))}</span></a>`).join('');
+      <span style="color:var(--mut2);font-size:11px">${esc(secAr(r.o.sec))} · ${bidi(nf(r.score, 0))} من ${bidi(100)} · ستوب ${bidi(nf(r.stop, 2))}</span></a>`).join('');
   return `<div class="card" style="margin-top:10px">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
       <b>السلة — ${bidi(list.length)} أسهم، واحد لكل قطاع</b>
       <span style="font-size:11px;color:var(--mut2)">+٠.٥٨٪ فوق السوق كل ٥ جلسات · ثقة ٣.٤٥ · أكبر هبوط -٢٩.١٪ على ١٢ سنة</span>
     </div>
     ${rows}
-    <div class="allocnote" style="margin-top:6px">القطاع الواحد بياخد سهم واحد بس، لأن الترتيب العادي بيجمع ٣ أو ٤ من قطاع واحد في ٤١٪ من الجلسات. المكسب نفسه، والتركيز أقل.</div>
+    <div class="allocnote" style="margin-top:6px">القطاع الواحد بياخد سهم واحد بس، لأن الترتيب العادي بيجمع ٣ أو ٤ من قطاع واحد في ٤١٪ من الجلسات. المكسب نفسه والتركيز أقل، والتكلفة إن آخر اسم في السلة بيدخل بدرجة أقل من درجته في الترتيب العادي — الدرجة مكتوبة جنبه.</div>
   </div>`;
 }
 function pickRow(r, i, isBest) {
@@ -4032,7 +4050,7 @@ function viewPicks(sub) {
     ${basketHTML(hz)}
     ${hzKey === 'd' ? `<div class="allocbad">تبويب بكره بنفس ترتيب الأسبوع — الفرق في الستوب بس. مفيش إشارة مقاسة على جلسة واحدة بتغطي التكلفة، فخده كترتيب مش كصفقة ليوم واحد.</div>` : ''}
     <div class="pnote">الدرجة مقاسة على تاريخ البورصة، مش رأي. الأسبوع بيكسب السوق في كل بدايات القياس. الشهر بيتغير حسب بداية القياس، و٣ شهور لسه من غير دليل. الدخول سعر الجلسة، والستوب حد المدى ٨٠٪. الاتجاه من الدرجة: ٦٠ وفوق متوقع يطلع، ٤٠ وتحت متوقع ينزل، بينهم مفيش ميل. والميزة بتضعف في الأسهم قليلة السيولة. مفيش توصية شراء أو بيع.</div>${trackBlock()}${rankBlock()}${ptrackBlock()}
-    <div class="picks" style="display:grid;gap:8px">${body}</div>
+    <div class="picks" style="display:grid;gap:8px">${body}</div>${evidenceHTML()}
   </div>`;
 }
 

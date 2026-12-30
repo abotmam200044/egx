@@ -12,7 +12,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
 const FC = path.join(ROOT, 'fc');
-const H = { d: 1, w: 5, m: 21, l: 63 };
+const H = { d: 1, w: 5, m: 21, l: 63, b: 5 };   /* b = السلة، واحد لكل قطاع */
 
 /* كل السلاسل: تاريخ ← سعر */
 const series = {};
