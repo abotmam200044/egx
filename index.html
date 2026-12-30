@@ -3789,6 +3789,20 @@ function basketPicks(hz) {
   }
   return out;
 }
+/* حالة السوق: نسبة الأسهم فوق متوسط ٥٠ يوم. القايمة بتكسب في السوق الصاعد بس */
+function breadth50() {
+  const list = (S.d.stocks || []).filter((o) => num(o.s50));
+  if (!list.length) return null;
+  return (list.filter((o) => o.s50 > 0).length / list.length) * 100;
+}
+function regimeLine() {
+  const b = breadth50();
+  if (!num(b)) return '';
+  const up = b > 50;
+  return `<div class="pnote" style="margin-top:8px"><b>حالة السوق:</b> ${bidi(nf(b, 0) + '%')} من الأسهم فوق متوسط ٥٠ يوم. ${up
+    ? 'القايمة في الحالة دي كسبت السوق تاريخيًا: +٠.٧٩٪ كل ٥ جلسات في ٦٦٪ من الفترات.'
+    : 'القايمة في الحالة دي مالهاش ميزة تاريخيًا (-٠.٠٣٪). مش إشارة إنك تخرج، بس اعرف إن الميزة مش شغالة دلوقتي.'}</div>`;
+}
 /* الدليل: اللي اتقاس فعلاً على ١٢ سنة واللي مات. بيتفتح لما المستخدم يطلبه. */
 function evidenceHTML() {
   const L = [
@@ -4048,6 +4062,7 @@ function viewPicks(sub) {
     <div class="pabout">${sec.about}</div>
     ${tabs}
     ${basketHTML(hz)}
+    ${regimeLine()}
     ${hzKey === 'd' ? `<div class="allocbad">تبويب بكره بنفس ترتيب الأسبوع — الفرق في الستوب بس. مفيش إشارة مقاسة على جلسة واحدة بتغطي التكلفة، فخده كترتيب مش كصفقة ليوم واحد.</div>` : ''}
     <div class="pnote">الدرجة مقاسة على تاريخ البورصة، مش رأي. الأسبوع بيكسب السوق في كل بدايات القياس. الشهر بيتغير حسب بداية القياس، و٣ شهور لسه من غير دليل. الدخول سعر الجلسة، والستوب حد المدى ٨٠٪. الاتجاه من الدرجة: ٦٠ وفوق متوقع يطلع، ٤٠ وتحت متوقع ينزل، بينهم مفيش ميل. والميزة بتضعف في الأسهم قليلة السيولة. مفيش توصية شراء أو بيع.</div>${trackBlock()}${rankBlock()}${ptrackBlock()}
     <div class="picks" style="display:grid;gap:8px">${body}</div>${evidenceHTML()}
