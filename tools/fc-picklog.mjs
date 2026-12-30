@@ -19,6 +19,23 @@ const TOP = 15;
 const plans = JSON.parse(fs.readFileSync(path.join(FC, 'plans.json'), 'utf8'));
 const minwin = Number(plans.minwin) || 60;
 
+/* فلتر السيولة: نفس اللي الصفحة بتستخدمه، والتداول جاي من الداتا المدمجة في index.html
+   (بالمليون جنيه في اليوم). لو مش موجود، بنسجّل من غير فلتر وبنقول كده. */
+const MIN_TURN = 2;
+let turn = null;
+try {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const i = html.indexOf('window.__EGX_DATA__=');
+  if (i > 0) {
+    const start = html.indexOf('{', i);
+    const end = html.indexOf('};', start);
+    const j = JSON.parse(html.slice(start, end + 1));
+    turn = {};
+    for (const o of j.stocks || []) if (Number.isFinite(o.turn)) turn[String(o.t).toUpperCase()] = o.turn;
+  }
+} catch (e) { turn = null; }
+console.log(turn ? 'liquidity filter on (' + Object.keys(turn).length + ' symbols have turnover)' : 'no turnover data: logging unfiltered');
+
 /* آخر إغلاق لكل سهم من سلسلته */
 const last = {};
 let session = 0;
@@ -46,6 +63,7 @@ for (const [k, ix] of HZ) {
     if (!r.sc || !Number.isFinite(r.sc[ix])) continue;
     const L = last[sym];
     if (!L || L.d !== session) continue;          /* من غير إغلاق الجلسة دي مفيش سعر ندخله */
+    if (turn && !(Number.isFinite(turn[sym]) && turn[sym] >= MIN_TURN)) continue;   /* سيولة */
     rows.push({ t: sym, sc: Math.round(r.sc[ix] * 10) / 10, cz: Number.isFinite(r.cz && r.cz[ix]) ? r.cz[ix] : 0, p: L.p, dir: dirOf(r.sc[ix]) });
   }
   rows.sort((a, b) => b.sc - a.sc || b.cz - a.cz);
