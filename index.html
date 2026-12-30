@@ -3877,7 +3877,7 @@ function allocBox() {
     <input id="allocamt" class="allocin" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب المبلغ بالجنيه" value="${ALLOC.amt ? String(Math.round(ALLOC.amt)) : ''}">
     <div class="allochips" id="allochips">${chips}</div>
     <button type="button" class="allocgo" id="allocgo">احسب الأنسب</button>
-    <div class="allocnote">على سعر الجلسة الحالي · من غير عمولة · المبلغ على جهازك.</div>
+    <div class="allocnote">على سعر الجلسة الحالي · المبلغ على جهازك.</div>
     <div id="allocout">${ALLOC.amt ? allocResult() : ''}</div>
   </div>`;
 }
@@ -3900,7 +3900,7 @@ function allocResult() {
   const chosen = [], usedSec = {};
   for (const r of all) { if (chosen.length >= nPos) break; const k = r.o.sec || '—'; if (usedSec[k]) continue; usedSec[k] = 1; chosen.push(r); }
   if (chosen.length < nPos) for (const r of all) { if (chosen.length >= nPos) break; if (chosen.indexOf(r) < 0) chosen.push(r); }
-  const wt = (r) => (invVol && num(r.o.sd) && r.o.sd > 0 ? 1 / r.o.sd : 1);
+  const wt = (r) => (invVol && num(r.o.vola) && r.o.vola > 0 ? 1 / r.o.vola : 1);
   const wsum = chosen.reduce((t, r) => t + wt(r), 0);
   const picks = chosen.map((r) => {
     const sh = Math.floor((amt * wt(r)) / wsum / r.p);
