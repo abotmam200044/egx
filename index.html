@@ -3323,7 +3323,7 @@ function stratRisk(o) {
     <ul>
       <li><span class="ic mid">●</span><div>تقلب يومي (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i></div></li>
       <li><span class="ic mid">●</span><div>بيتا <i>(${num(o.beta) ? nf(o.beta, 2) : 'غير متاح'})</i></div></li>
-      <li><span class="ic ${L.c === 'g' ? 'ok' : L.c === 'r' ? 'no' : 'mid'}">${L.c === 'g' ? '✓' : L.c === 'r' ? '✕' : '—'}</span><div>سيولة <i>(${!num(o.turn) ? 'غير متاح' : o.turn < 0.01 ? bidi(nf(o.vol, 0)) + ' سهم · ' + bidi(nf(o.turn * 1000000, 0)) + ' جنيه في الجلسة — ' + L.t : mil(o.turn) + ' مليون جنيه — ' + L.t})</i></div></li>
+      <li><span class="ic ${L.c === 'g' ? 'ok' : L.c === 'r' ? 'no' : 'mid'}">${L.c === 'g' ? '✓' : L.c === 'r' ? '✕' : '—'}</span><div>سيولة <i>(${!num(o.turn) ? 'غير متاح' : o.turn < 0.01 ? bidi(nf(o.vol, 0)) + ' سهم · ' + bidi(nf(o.turn > 0 ? o.turn * 1000000 : (num(o.vol) ? o.vol * o.p : 0), 0)) + ' جنيه في الجلسة — ' + L.t : mil(o.turn) + ' مليون جنيه — ' + L.t})</i></div></li>
     </ul>
     <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">درجة الهدوء ${num(rs) ? bidi(nf(rs, 0)) : '—'} من ${bidi(100)} (أعلى = أهدأ) — من التقلب والبيتا وATR${thin ? ' · السيولة تحت 2 مليون بتخلي المخاطرة عالية مهما كان التقلب' : ''}</div>
   </div>`;
