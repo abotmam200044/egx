@@ -3615,7 +3615,7 @@ const PICK_SEC = [
   { k: 'trd', nm: 'تداول', hz: ['d', 'w'],
     about: 'مدى قصير: من جلسة واحدة لأسبوع. الستوب قريب والمدى ضيق، والصفقة بتتقفل بسرعة.' },
   { k: 'inv', nm: 'استثمار', hz: ['m', 'l'],
-    about: 'مدى طويل: شهر أو 3 شهور. الستوب أوسع عشان يستحمل حركة السهم في المدة دي.' },
+    about: 'مدى طويل: شهر أو 3 شهور. الستوب أوسع عشان يستحمل حركة السهم في المدة دي. الشهر اتقاس وبيكسب السوق؛ 3 شهور لسه من غير دليل، فخد ترتيبه كوصف مش كترشيح.' },
   { k: 'week', nm: 'توقعات الأسبوع', hz: ['w'],
     about: 'نظرة الأسبوع الجاي لكل الأسهم اللي عندها عينة كفاية: مين متوقع يطلع ومين مفيش ميل عنده، بالنسبتين اللي الحكم مبني عليهم.' }
 ];
@@ -3640,12 +3640,30 @@ function picksForHorizon(hz) {
     if (!dir) return;
     const stop = p * Math.exp(-FC_Z * (row.sd / 100) * Math.sqrt(hz.h));
     const cz = num(row.cz && row.cz[hz.ix]) ? row.cz[hz.ix] : null;
-    out.push({ o, sym, p, above, below, tot, score, cz, dir, stop, loss: (1 - stop / p) * 100 });
+    out.push({ o, sym, p, above, below, tot, score, cz, hz, dir, stop, loss: (1 - stop / p) * 100 });
   });
   out.sort((x, y) => y.score - x.score || (num(y.cz) ? y.cz : -99) - (num(x.cz) ? x.cz : -99));
   return out;
 }
 
+/* ليه السهم ده في القايمة: من نفس الميزة اللي رتبت عليه، بأرقامه هو */
+function pickWhy(o, hz) {
+  const RD = num(o.RD) ? o.RD : null, s20 = num(o.s20) ? o.s20 : null;
+  const s200 = num(o.s200) ? o.s200 : null, p3m = num(o.p3m) ? o.p3m : null;
+  if (hz.h <= 5) {
+    const bits = [];
+    if (RD != null) bits.push(`RSI ${bidi(nf(RD, 0))}`);
+    if (s20 != null) bits.push(`${s20 >= 0 ? 'فوق' : 'تحت'} متوسط ٢٠ يوم بـ${bidi(nf(Math.abs(s20), 1) + '%')}`);
+    return bits.length ? `زخم الأسبوع: ${bits.join(' · ')}` : '';
+  }
+  if (hz.h <= 21) {
+    return RD != null ? `تشبع بيعي: RSI ${bidi(nf(RD, 0))} — من أشد الأسهم نزولاً في السوق` : '';
+  }
+  const bits = [];
+  if (s200 != null) bits.push(`تحت متوسط ٢٠٠ يوم بـ${bidi(nf(Math.abs(s200), 1) + '%')}`);
+  if (p3m != null) bits.push(`عائد ٣ شهور ${bidi(nf(p3m, 1) + '%')}`);
+  return bits.length ? `مردود على ٣ شهور: ${bits.join(' · ')}` : '';
+}
 function pickRow(r, i, isBest) {
   return `<div class="pk${isBest ? ' best' : ''}">
     <div class="pkh"><span class="pkr">${bidi(i + 1)}</span>
@@ -3653,7 +3671,7 @@ function pickRow(r, i, isBest) {
       <span class="pks">${bidi(nf(r.score, 1))}<small>/100</small></span></div>
     <div class="pkd ${r.dir.k}">${r.dir.t}</div>
     <div class="pkl"><span>دخول <b>${bidi(nf(r.p))}</b></span><span>ستوب <b>${bidi(nf(r.stop))}</b></span><span>خسارة <b>${bidi(nf(r.loss, 1) + '%')}</b> لو نزل</span></div>
-    <div class="pkb">الدرجة من مزيج مقاس على التاريخ · فوق سقف المدى ${bidi(nf(r.above, 1) + '%')} · تحت الستوب ${bidi(nf(r.below, 1) + '%')} · ${bidi(r.tot)} مرة</div>
+    <div class="pkb">${pickWhy(r.o, r.hz) ? pickWhy(r.o, r.hz) + ' · ' : ''}الدرجة من مزيج مقاس · فوق سقف المدى ${bidi(nf(r.above, 1) + '%')} · تحت الستوب ${bidi(nf(r.below, 1) + '%')}</div>
   </div>`;
 }
 
