@@ -1598,6 +1598,8 @@ function trackBlock() {
     const weak = t != null && t < 2;
     let right = `${n1(p ? p.median : v.edge)} وسطي`;
     if (p && num(p.min) && num(p.max)) right += ` · من ${n1(p.min)} لـ ${n1(p.max)}`;
+    const flaky = p && num(p.min) && num(p.median) && p.min < 0 && p.median > 0;
+    if (flaky) right += ' · حسب البداية';
     if (weak) right += ' · مش موثوق';
     return `<a href="${href}" style="display:flex;justify-content:space-between;gap:10px;margin-top:5px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none"><b>${bidi(lbl)}</b><span style="color:${weak ? 'var(--warn)' : 'var(--txt)'}">${right}</span></a>`;
   };
