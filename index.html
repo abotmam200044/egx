@@ -1560,15 +1560,20 @@ function trackBlock() {
   if (!D || !D.hs || !D.hs['10']) return '';
   const w = D.hs['10']['5'], m = D.hs['10']['21'], q = D.hs['10']['63'];
   if (!w) return '';
+  const sgn = (x) => (x > 0 ? '+' : '−') + nf(Math.abs(x), 2) + '%';
+  /* الرقم الواحد كان بيطلع أحسن من الحقيقة: نفس القياس من بدايات مختلفة بيدّي نتايج مختلفة.
+     فبنعرض الوسيط على كل البدايات، والمدى جنبه. */
   const row = (lbl, v, href) => {
     if (!v || !num(v.edge)) return '';
+    const p = v.phase && num(v.phase.median) ? v.phase : null;
     const t = num(v.t) ? v.t : null;
     const weak = t != null && t < 2;
-    const abs = nf(Math.abs(v.edge), 2) + '%';
-    const right = `${v.edge > 0 ? '+' : '−'}${abs} ${v.edge > 0 ? 'فوق السوق' : 'متأخر عن السوق'}${weak ? ' · مش موثوق' : ''}`;
+    let right = `${sgn(p ? p.median : v.edge)} وسطي`;
+    if (p && num(p.min) && num(p.max)) right += ` · من ${sgn(p.min)} لـ ${sgn(p.max)}`;
+    if (weak) right += ' · مش موثوق';
     return `<a href="${href}" style="display:flex;justify-content:space-between;gap:10px;margin-top:5px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none"><b>${bidi(lbl)}</b><span style="color:${weak ? 'var(--warn)' : 'var(--txt)'}">${bidi(right)}</span></a>`;
   };
-  return `<div class="pnote" style="margin-top:10px"><b>لو اتبعت الترشيحات</b> — أعلى ${bidi(10)} بوزن متساوي، على التاريخ:
+  return `<div class="pnote" style="margin-top:10px"><b>لو اتبعت الترشيحات</b> — أعلى ${bidi(10)} بوزن متساوي، فوق السوق، من كل بدايات القياس:
     ${row('أسبوع', w, '#/picks/trd')}${row('شهر', m, '#/picks/inv')}${row('٣ شهور', q, '#/picks/inv')}</div>`;
 }
 const PLANSUM = { st: 'idle', d: null };
@@ -3915,7 +3920,7 @@ function viewPicks(sub) {
       <div class="pabout">${sec.about}</div>
       ${dayTabs}
       <div class="pabout"><b>${sel.nm} ${sel.label}</b> — ${sel.st === 'today' ? 'جلسة النهاردة' : 'لسه جاية'}، على بعد ${bidi(fcSess(sel.h))} من آخر إغلاق (${bidi(fcd(sel.lastTo))}). ${bidi(upN)} متوقع يطلع · ${bidi(flatN)} مفيش ميل واضح · ${bidi(dnN)} متوقع ينزل.</div>
-      <div class="pnote">الترتيب بدرجة مقاسة على تاريخ البورصة، مش رأي: على الأسبوع الزخم بسيط وبيشتغل، ومن شهر لـ3 شهور اللي طلع كتير وبقى بعيد فوق متوسط 200 يوم بيرجع أضعف. الدخول سعر الجلسة، والستوب حد المدى 80% على مدى ${bidi(fcSess(sel.h))}. الاتجاه من الدرجة: 60 وفوق = متوقع يطلع، 40 وتحت = متوقع ينزل، بينهم = مفيش ميل واضح. مفيش توصية شراء أو بيع، ده وصف للاحتمال مش وعد. الدرجة نسبية بين الأسهم في نفس الجلسة، ففي يوم السوق كله نازل أغلب الأسهم بتطلع «متوقع ينزل» — ده مش تشاؤم، ده ترتيب.</div>
+      <div class="pnote">الدرجة مقاسة على تاريخ البورصة، مش رأي. الأسبوع بيكسب السوق في كل بدايات القياس. الشهر بيتغير حسب بداية القياس، و٣ شهور لسه من غير دليل. الدخول سعر الجلسة، والستوب حد المدى ٨٠٪. الاتجاه من الدرجة: ٦٠ وفوق متوقع يطلع، ٤٠ وتحت متوقع ينزل، بينهم مفيش ميل. مفيش توصية شراء أو بيع.</div>
       <div class="picks" style="display:grid;gap:8px">${body}</div>
     </div>`;
   }
@@ -3937,7 +3942,7 @@ function viewPicks(sub) {
     ${allocBox()}
     <div class="pabout">${sec.about}</div>
     ${tabs}
-    <div class="pnote">الترتيب بدرجة مقاسة على تاريخ البورصة، مش رأي: على الأسبوع الزخم بسيط وبيشتغل، ومن شهر لـ3 شهور اللي طلع كتير وبقى بعيد فوق متوسط 200 يوم بيرجع أضعف. الدخول سعر الجلسة، والستوب حد المدى 80% على نفس المدة. الاتجاه من الدرجة: 60 وفوق = متوقع يطلع، 40 وتحت = متوقع ينزل، بينهم = مفيش ميل واضح. مفيش توصية شراء أو بيع. الدرجة نسبية بين الأسهم في نفس الجلسة، ففي يوم السوق كله نازل أغلب الأسهم بتطلع «متوقع ينزل» — ده مش تشاؤم، ده ترتيب.</div>${trackBlock()}${rankBlock()}
+    <div class="pnote">الدرجة مقاسة على تاريخ البورصة، مش رأي. الأسبوع بيكسب السوق في كل بدايات القياس. الشهر بيتغير حسب بداية القياس، و٣ شهور لسه من غير دليل. الدخول سعر الجلسة، والستوب حد المدى ٨٠٪. الاتجاه من الدرجة: ٦٠ وفوق متوقع يطلع، ٤٠ وتحت متوقع ينزل، بينهم مفيش ميل. مفيش توصية شراء أو بيع.</div>${trackBlock()}${rankBlock()}
     <div class="picks" style="display:grid;gap:8px">${body}</div>
   </div>`;
 }
