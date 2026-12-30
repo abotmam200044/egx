@@ -4185,6 +4185,15 @@ function dxWhy(c) {
 function decideStyle() {
   return `<style>
   .dx{margin-top:18px}
+  .sperf{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:12px 0 4px}
+  .sp-h{font-size:11.5px;font-weight:800;color:var(--gold2);margin-bottom:9px;line-height:1.6}
+  .sp-g{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .sp-g>div{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
+  .sp-g b{display:block;font-size:15px;font-weight:800;color:var(--txt);unicode-bidi:plaintext;text-align:start}
+  .sp-g b.up{color:var(--up)} .sp-g b.dn{color:var(--dn)}
+  .sp-g span{display:block;font-size:10px;color:var(--mut2);margin-top:2px}
+  .sp-n{font-size:10px;color:var(--mut2);margin-top:9px;line-height:1.65}
+  @media(max-width:620px){ .sp-g{grid-template-columns:repeat(2,1fr)} }
   .dxchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
   .dxchip{border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--card);font-size:12px;color:var(--mut);cursor:pointer;transition:.15s var(--ease)}
   .dxchip:hover{border-color:var(--gold)}
@@ -4274,6 +4283,41 @@ function buyHist(c) {
   return `<div class="dxhist">نفس الإشارة على السهم ده: ${bidi(r.n)} مرة${yrs ? ' في ' + bidi(yrs) + (yrs >= 11 ? ' سنة' : ' سنين') : ''} · ${parts}</div>`;
 }
 
+
+/* سجل الصفحة على إشاراتها كلها: كل صفقة شراء على كل سهم عنده سلسلة، ٢٠ جلسة، بعد التكلفة.
+   محسوب بره الصفحة (tools/sigperf) ومكتوب في fc/sigperf.json. */
+const SIGP = { st: 'idle', d: null };
+function sigPerfLoad() {
+  if (SIGP.st !== 'idle') return;
+  SIGP.st = 'load';
+  fetch('fc/sigperf.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
+    .then((j) => { SIGP.st = 'ok'; SIGP.d = j && j.n ? j : null; })
+    .catch(() => { SIGP.st = 'none'; SIGP.d = null; })
+    .then(() => { if (((location.hash || '').replace(/^#\/?/, '').split('/')[0]) === 'decide') render(); });
+}
+function sigPerfHTML() {
+  if (SIGP.st === 'load') return `<div class="sperf"><div class="sp-h">سجل الصفحة على إشاراتها</div><div class="sp-n">بنجيب السجل…</div></div>`;
+  const d = SIGP.d;
+  if (!d) return `<div class="sperf"><div class="sp-h">سجل الصفحة على إشاراتها</div><div class="sp-n">السجل مش محسوب على السيرفر — مفيش رقم بديل.</div></div>`;
+  const cell = (v, k, c) => `<div><b class="${c || ''}">${v}</b><span>${k}</span></div>`;
+  const sign = (x) => (x > 0 ? '+' : '') + bidi(nf(x, 1)) + '%';
+  return `<div class="sperf">
+    <div class="sp-h">سجل الصفحة على إشاراتها — كل صفقة شراء، ٢٠ جلسة، بعد ${bidi(nf(d.rules.cost, 1))}٪ تكلفة</div>
+    <div class="sp-g">
+      ${cell(bidi(nf(d.n, 0)), 'صفقة')}
+      ${cell(sign(d.med), 'وسيط', d.med > 0 ? 'up' : d.med < 0 ? 'dn' : '')}
+      ${cell(sign(d.mean), 'متوسط', d.mean > 0 ? 'up' : 'dn')}
+      ${cell(bidi(nf(d.sd, 1)) + '%', 'انحراف معياري')}
+      ${cell(bidi(nf(d.beat, 0)) + '%', 'كسبوا السوق')}
+      ${cell(sign(d.benchMean), 'السوق في نفس الفترات', d.benchMean > 0 ? 'up' : 'dn')}
+      ${cell(sign(d.worst.v), 'أسوأ صفقة · ' + esc(d.worst.sym), 'dn')}
+      ${cell(sign(d.best.v), 'أفضل صفقة · ' + esc(d.best.sym), 'up')}
+    </div>
+    <div class="sp-n">المقارنة على متوسط السوق المتساوي الوزن، لأن تاريخ EGX 30 مش متاح من هنا. القياس على الأسهم اللي عندها سلسلة في الموقع، فاللي خرج من القيد مش في العينة — ده تحيز في اتجاه التفاؤل. وفلتر السيولة مش قابل للتطبيق على التاريخ: السلاسل فيها إغلاق من غير كمية.</div>
+  </div>`;
+}
+
 function viewDecide() {
   const D = DECIDE.d;
   const head = `<div class="sechd"><h2>شاشة القرار</h2><span class="hint">سهم واحد، خمس بلوكات، قرار واحد</span></div>`;
@@ -4324,6 +4368,7 @@ function viewDecide() {
       <div class="dxwhy">${dxWhy(c)}</div>${flipLine(c)}${buyHist(c)}</a>`;
   }).join('');
   return `<div class="sec dx">${decideStyle()}${head}
+    ${sigPerfHTML()}
     <div class="pabout">جلسة ${bidi(fcd(D.date))} · كل قاعدة هنا مقيسة على نفس التاريخ المعدّل (١٢ سنة)، أفق ٥ جلسات، فلتر ٢ مليون جنيه، تكلفة ٠.٣٪، ووسيط على كل بدايات القياس بدل رقم واحد. السقف ${bidi('|t| ≥ 3.0')} — ومفيش قاعدة عدّته.</div>
     <div class="dxchips">
       <div class="dxchip${DF === 'buy' ? ' on' : ''}" data-df="buy" role="button" tabindex="0">شراء<b style="color:var(--up)">${bidi(K.buy || 0)}</b></div>
@@ -5547,6 +5592,7 @@ function render() {
   callsLoad();                      // قراءات الموديل: ملف بيتكتب كل ليلة، ومفيش ملف = مفيش قراية
   decideLoad();                     // شاشة القرار: قرار وسبب لكل سهم
   buyLogLoad();                     // سجل الإشارة على كل سهم شراء
+  sigPerfLoad();                    // سجل الصفحة على إشاراتها
   chgBuild();                       // قرار كل سهم مقابل آخر قرار مسجل
   const app = $('#app');
   const h = location.hash.replace(/^#\/?/, '');
