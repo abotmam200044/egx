@@ -3778,6 +3778,122 @@ function secAr(k) {
   const g = ((S.d && S.d.sectors) || []).filter((x) => x.k === k)[0];
   return g && g.ar ? g.ar : (k || '—');
 }
+/* شاشة القرار: ملف واحد بيتكتب مع بيانات الجلسة. كل قاعدة فيه مقيسة على نفس
+   التاريخ المعدّل، ونفس الأفق، ونفس التكلفة — واللي ما عدّاش السقف مكتوب جنبه إنه ما عدّاش. */
+const DECIDE = { st: 'idle', d: null };
+function decideLoad() {
+  if (DECIDE.st !== 'idle') return;
+  DECIDE.st = 'load';
+  fetch('fc/decide.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
+    .then((j) => { DECIDE.st = 'ok'; DECIDE.d = j && j.cards && j.cards.length ? j : null; })
+    .catch(() => { DECIDE.st = 'none'; DECIDE.d = null; })
+    .then(() => { if (((location.hash || '').replace(/^#\/?/, '').split('/')[0]) === 'decide') render(); });
+}
+const DCALL = { 'شراء': 'buy', 'استنى': 'wait', 'لا': 'no', 'خارج الفلتر': 'thin' };
+const DSTATUS = {
+  active_below_bar: ['شغالة، تحت السقف', 'warn'], not_established: ['مش مثبتة', 'mut'],
+  flag_only: ['تنبيه بس', 'mut'], backwards: ['مقيسة بالعكس — مقفولة', 'bad'], measured: ['مقيسة', 'ok']
+};
+const DBLOCK = { skeptic: 'المشكك', market: 'السوق', momentum: 'الزخم' };
+function decideStyle() {
+  return `<style>
+  .dx{margin-top:18px}
+  .dxchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .dxchip{border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--card);font-size:12px;color:var(--mut)}
+  .dxchip b{font-size:16px;color:var(--txt);margin-inline-start:6px}
+  .dxwrap{overflow-x:auto;max-width:100%;border-radius:12px;margin-top:10px}
+  .dxtab{width:100%;border-collapse:collapse;font-size:12px;background:var(--card);border:1px solid var(--line);min-width:640px}
+  .dxtab th,.dxtab td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  .dxtab th{color:var(--mut2);font-weight:600;font-size:11px}
+  .dxtab tr:last-child td{border-bottom:0}
+  .dxgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .dxc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;border-top:3px solid var(--line);min-width:0}
+  .dxc.buy{border-top-color:var(--up)} .dxc.wait{border-top-color:var(--warn)}
+  .dxc.no{border-top-color:var(--dn)} .dxc.thin{border-top-color:var(--mut2)}
+  .dxh{display:flex;align-items:center;gap:8px}
+  .dxsym{font-weight:800;font-size:14px;letter-spacing:.3px}
+  .dxpx{color:var(--mut2);font-size:12px;margin-inline-start:auto;white-space:nowrap}
+  .dxb{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:8px;white-space:nowrap;flex:0 0 auto;min-width:50px;text-align:center}
+  .dxb.buy{background:var(--upsoft);color:var(--up)} .dxb.wait{background:var(--warnsoft);color:var(--warn)}
+  .dxb.no{background:var(--dnsoft);color:var(--dn)} .dxb.thin{background:rgba(147,163,184,.12);color:var(--mut)}
+  .dxn{font-size:12.5px;margin-top:3px;line-height:1.5}
+  .dxs{font-size:10.5px;color:var(--mut2);margin:1px 0 5px}
+  .dxrow{font-size:11px;color:var(--mut);border-top:1px dashed var(--line);padding:4px 0;line-height:1.65}
+  .dxrow b{color:var(--txt);font-weight:600;margin-inline-end:5px}
+  .dxwhy{font-size:11.5px;color:var(--txt);background:var(--bluesoft);border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.65}
+  .dxinb{font-size:9.5px;color:var(--gold2);border:1px solid rgba(212,175,55,.35);border-radius:5px;padding:0 5px;white-space:nowrap}
+  @media(max-width:900px){ .dxgrid{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:620px){
+    .dxgrid{grid-template-columns:1fr}
+    .dxtab{min-width:0;font-size:11px}
+    .dxtab th,.dxtab td{padding:6px 5px}
+    .dxtab .c3,.dxtab .c4,.dxtab .c5,.dxtab .c8,.dxtab .c2{display:none}
+  }
+  </style>`;
+}
+function viewDecide() {
+  const D = DECIDE.d;
+  const head = `<div class="sechd"><h2>شاشة القرار</h2><span class="hint">سهم واحد، خمس بلوكات، قرار واحد</span></div>`;
+  if (DECIDE.st !== 'ok' || !D) {
+    return `<div class="sec dx">${head}<div class="card empty">${DECIDE.st === 'none'
+      ? 'ملف الشاشة مش موجود على السيرفر — بيتكتب مع بيانات الجلسة. مفيش شاشة مكتوبة بالإيد.'
+      : 'بنجيب شاشة القرار…'}</div></div>`;
+  }
+  const K = D.counts || {};
+  const rows = (D.measure || []).map((r) => {
+    const st = DSTATUS[r.status] || [r.status, 'mut'];
+    const diff = (r.diff == null) ? '—' : r.diff;
+    const cls = (r.diff || 0) > 0 ? 'up' : (r.diff || 0) < 0 ? 'dn' : 'mut';
+    return `<tr><td style="font-weight:600">${esc(r.label)}</td>
+      <td class="c2" style="color:var(--mut2)">${DBLOCK[r.block] || esc(r.block)}</td>
+      <td class="c3">${bidi(nf(r.killsPerDay, 2))}</td>
+      <td class="c4">${bidi(nf(r.passMean, 2))}</td>
+      <td class="c5">${bidi(nf(r.killMean, 2))}</td>
+      <td class="${cls}">${bidi(nf(diff, 2))}</td>
+      <td>${bidi(nf(r.diffT, 2))}</td>
+      <td class="c8">${bidi(nf(r.diffPhaseMedian, 2))}</td>
+      <td class="${st[1] === 'warn' ? '' : st[1]}" style="${st[1] === 'warn' ? 'color:var(--warn)' : st[1] === 'bad' ? 'color:var(--dn)' : st[1] === 'ok' ? 'color:var(--up)' : 'color:var(--mut2)'}">${st[0]}</td></tr>`;
+  }).join('');
+  const cards = (D.cards || []).map((c) => {
+    const k = DCALL[c.call] || 'no';
+    if (c.call === 'خارج الفلتر') {
+      const adv = (typeof c.advCap === 'number' && isFinite(c.advCap)) ? bidi(nf(c.advCap, 0)) + ' ج.م' : 'مفيش بيانات';
+      return `<div class="dxc thin">
+        <div class="dxh"><span class="dxsym">${esc(c.sym)}</span><span class="dxpx">${num(c.price) ? bidi(nf(c.price, 2)) + ' ج.م' : ''}</span><span class="dxb thin">خارج الفلتر</span></div>
+        <div class="dxn">${esc(c.ar || '')}</div>
+        <div class="dxs">${esc(c.secur || c.sec || '')}</div>
+        <div class="dxrow"><b>السيولة</b>متوسط التداول ${adv} في اليوم · سقف الشاشة ${bidi(nf(2, 0))} مليون</div>
+        <div class="dxwhy">${esc(c.why || '')}</div></div>`;
+    }
+    return `<div class="dxc ${k}">
+      <div class="dxh"><span class="dxsym">${esc(c.sym)}</span>${c.inBasket ? '<span class="dxinb">في السلة</span>' : ''}<span class="dxpx">${bidi(nf(c.price, 2))} ج.م</span><span class="dxb ${k}">${esc(c.call)}</span></div>
+      <div class="dxn">${esc(c.ar || '')}</div>
+      <div class="dxs">${esc(c.secur || c.sec || '')}</div>
+      <div class="dxrow"><b>السوق</b>يومي ${c.dayUp ? '▲' : '▼'} · أسبوعي ${c.wkUp ? '▲' : '▼'} · موقع السعر في مدى ٥٢ أسبوع ${bidi(nf(c.pos52, 0))}% · شريحة التقلب ${bidi(nf(c.volPct, 0))} من ${bidi(100)}</div>
+      <div class="dxrow"><b>الزخم</b>ترتيب ${bidi(nf(c.pct, 0))} من ${bidi(100)} · قوة نسبية ${bidi(nf(c.rs, 0))} نقطة · RSI ${bidi(nf(c.rsi, 0))} · عائد ٥ جلسات ${bidi(nf(c.ret5, 1))}%</div>
+      <div class="dxrow"><b>المخاطر</b>ATR ${bidi(nf(c.atr, 2))} · الوقف ${bidi(nf(c.stop, 2))} على بعد ${bidi(nf(c.riskPct, 1))}% تحت · حجم المركز ${bidi(nf(c.sizePct, 1))}% من رأس المال · سقف السيولة ${bidi(nf(c.advCap, 0))} ج.م في اليوم</div>
+      <div class="dxrow"><b>المشكك</b>${(c.vetoes && c.vetoes.length) ? 'رفض' : (c.flags && c.flags.length) ? 'تنبيه بس' : 'مفيش اعتراض'}</div>
+      <div class="dxwhy">${esc(c.why || '')}</div></div>`;
+  }).join('');
+  return `<div class="sec dx">${decideStyle()}${head}
+    <div class="pabout">جلسة ${bidi(fcd(D.date))} · كل قاعدة هنا مقيسة على نفس التاريخ المعدّل (١٢ سنة)، أفق ٥ جلسات، فلتر ٢ مليون جنيه، تكلفة ٠.٣٪، ووسيط على كل بدايات القياس بدل رقم واحد. السقف ${bidi('|t| ≥ 3.0')} — ومفيش قاعدة عدّته.</div>
+    <div class="dxchips">
+      <div class="dxchip">شراء<b style="color:var(--up)">${bidi(K.buy || 0)}</b></div>
+      <div class="dxchip">استنى<b style="color:var(--warn)">${bidi(K.wait || 0)}</b></div>
+      <div class="dxchip">لا<b style="color:var(--dn)">${bidi(K.no || 0)}</b></div>
+      <div class="dxchip">رفضهم المشكك<b>${bidi(K.killedBySkeptic || 0)}</b></div>
+      <div class="dxchip">خارج فلتر السيولة<b>${bidi(K.outsideFilter || 0)}</b></div>
+      <div class="dxchip">أسماء على الشاشة<b>${bidi((D.cards || []).length)}</b></div>
+    </div>
+    <div class="sechd" style="margin-top:18px"><h2>سجل القواعد</h2><span class="hint">اللي عدّى واللي ما عدّاش</span></div>
+    <div class="dxwrap"><table class="dxtab"><tr><th>القاعدة</th><th class="c2">البلوك</th><th class="c3">بتقتل/يوم</th><th class="c4">اللي عدّى</th><th class="c5">اللي اتقتل</th><th>الفرق</th><th>t</th><th class="c8">وسيط الأطوار</th><th>الحالة</th></tr>${rows}</table></div>
+    <div class="pnote">الفرق = متوسط عائد الخمس جلسات للأسهم اللي عدّت ناقص اللي اتقتلت، بالنقاط المئوية وبعد التكلفة. القواعد اللي طلعت بالعكس (تحت ٢٠٠ يوم نازل، وتقلب شاذ) اتقفلت ومش بتدخل القرار — وسايبينها معروضة لأنها اتقاست وطلعت غلط. المشكك شغال بقاعدة واحدة، ولسه تحت السقف، ومكتوب جنبها إنها تحته.</div>
+    <div class="sechd" style="margin-top:18px"><h2>القرار والسبب لكل سهم</h2><span class="hint">${bidi((D.cards || []).length)} سهم</span></div>
+    <div class="dxgrid">${cards}</div>
+    <div class="pnote">شراء = اتجاه يومي فوق متوسط ٥٠ ومكان في أعلى ٢٠٪ من درجة الأسبوع، والمشكك مااعترضش. استنى = في القايمة بس شرط ناقص. لا = المشكك رفض أو الزخم ضعيف. خارج الفلتر = متوسط تداوله تحت ٢ مليون جنيه في اليوم، فمفيش حجم مركز محسوب عليه. كل الأرقام من إغلاق الجلسة، والوقف من ATR14 × ٢.</div>
+  </div>`;
+}
 /* السلة: واحد لكل قطاع. المقاس على ١٢ سنة إن كده أقل تركيز بنفس المكسب */
 const BASKET_N = 8;
 function basketPicks(hz, opts) {
@@ -3794,6 +3910,7 @@ function basketPicks(hz, opts) {
 }
 /* اللي فلتر التداول شاله: أسماء كانت هتدخل السلة بالترتيب، ووقفت عند الفلتر.
    بنعرضها بالاسم وبتداولها بدل ما تختفي — القايمة من غير الفلتر موجودة، بس مش منشورة. */
+const EGX_AR = {};   /* أسماء مؤكدة من قايمة البورصة: { SYM: 'الاسم' } — فاضية لحد ما المصدر يبقى متاح */
 function basketDropped(hz) {
   if (!liqUsable()) return [];
   const liquid = basketPicks(hz);
@@ -3815,7 +3932,10 @@ function basketDropped(hz) {
 function basketDroppedNote(hz) {
   const d = basketDropped(hz);
   if (!d.length) return '';
-  const bits = d.map((x) => { const t = Number(x.turn); return `${esc(x.ar)} (${isFinite(t) && t > 0 ? bidi(nf(t, 1)) + ' مليون' : 'مفيش تداول مسجل'})`; });
+  /* الاسم العربي بيتكتب بس لو متأكد من قايمة البورصة نفسها. الأسماء اللي جاية من
+     السكانر فيها نقل حرفي وأسماء مش أسماء شركات، واسم غلط على صفحة حقيقية أسوأ من
+     رمز السهم لوحده. القايمة فاضية لحد ما مصدر أسماء البورصة يبقى متاح. */
+  const bits = d.map((x) => { const t = Number(x.turn); const nm = EGX_AR[x.sym]; return `${esc(nm || x.sym)} (${isFinite(t) && t > 0 ? bidi(nf(t, 1)) + ' مليون' : 'مفيش تداول مسجل'})`; });
   return `<div class="allocnote" style="margin-top:6px"><b>فلتر التداول شال ${bidi(d.length)}:</b> ${bits.join(' · ')} — تحت ${bidi(nf(FC_MIN_TURN, 0))} مليون جنيه في اليوم، فمش في السلة.</div>`;
 }
 /* حالة السوق: نسبة الأسهم فوق متوسط ٥٠ يوم. القايمة بتكسب في السوق الصاعد بس */
@@ -3863,7 +3983,8 @@ function homeBasket() {
       <span style="font-size:11px;color:var(--mut2)">${esc(secAr(r.o.sec))} · ${bidi(nf(r.score, 0))} من ${bidi(100)}</span></a>`).join('');
   return `<div class="sechd"><h2>سلة الأسبوع</h2><a class="hint" href="#/picks/trd" style="text-decoration:none">كل الصفقات ›</a></div>
     <div class="card" style="padding:2px 4px">${rows}</div>
-    <div class="allocnote" style="margin-top:6px">${bidi(list.length)} أسهم، واحد لكل قطاع، من قايمة الأسبوع. مقاس على ١٢ سنة: +١.٠٣٪ فوق السوق كل ٥ جلسات، وأكبر هبوط -٢٩.١٪.</div>${basketDroppedNote(PICK_HZ.w)}`;
+    <div class="allocnote" style="margin-top:6px">${bidi(list.length)} أسهم، واحد لكل قطاع، من قايمة الأسبوع. مقاس على ١٢ سنة: +١.٠٣٪ فوق السوق كل ٥ جلسات، وأكبر هبوط -٢٩.١٪.</div>${basketDroppedNote(PICK_HZ.w)}
+    <a class="hint" href="#/decide" style="display:inline-block;margin-top:8px;text-decoration:none">شاشة القرار — القرار والسبب لكل سهم ›</a>`;
 }
 function basketHTML(hz) {
   if (!hz || hz.h > 5) return '';
@@ -4969,6 +5090,7 @@ function render() {
   ptrackLoad();                     // سجل القوايم المنشورة
   fcSumLoad();                      // ملخص التوقع: طلب واحد للصفحة، وبيرسم تاني لما يوصل
   callsLoad();                      // قراءات الموديل: ملف بيتكتب كل ليلة، ومفيش ملف = مفيش قراية
+  decideLoad();                     // شاشة القرار: قرار وسبب لكل سهم
   chgBuild();                       // قرار كل سهم مقابل آخر قرار مسجل
   const app = $('#app');
   const h = location.hash.replace(/^#\/?/, '');
@@ -4976,6 +5098,7 @@ function render() {
   let nav = 'home', html = '';
   if (parts[0] === 's' && parts[1]) { nav = 'home'; html = viewStock(decodeURIComponent(parts[1]).toUpperCase(), parts[2] || 'decide'); }
   else if (parts[0] === 'picks') { nav = 'picks'; html = viewPicks(parts[1]); }
+  else if (parts[0] === 'decide') { nav = 'decide'; html = viewDecide(); }
   else if (parts[0] === 'screen') { nav = 'screen'; html = viewScreen(); }
   else if (parts[0] === 'watch') { nav = 'watch'; html = viewWatch(); }
   else if (parts[0] === 'alerts') { nav = 'alerts'; html = viewAlerts(); }
