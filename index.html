@@ -671,7 +671,7 @@ a.tile:hover{background:var(--card2)}
 .tilego{cursor:pointer}
 .tilego .tv small{display:block;font-size:10px;color:var(--mut2);font-weight:600;margin-top:2px}
 @media (min-width:1024px){
-  .tiles{grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch}
+  .tiles{grid-template-columns:repeat(2,1fr);gap:14px;align-items:stretch}
   .tile{padding:18px 20px}
   .tile .tv{font-size:26px}
   .tile-usd{margin-top:0}
@@ -2910,7 +2910,7 @@ function viewHome() {
           <div class="tile tilego" data-sec="${esc(best.k)}" role="link" tabindex="0">
             <div class="tk">أقوى قطاع — ${esc(best.ar)}</div>
             <div class="tv ${cls(best.avgch)}">${pct(best.avgch)}<small>متوسط القطاع</small></div>
-            <div class="td">${bidi(best.n)} سهم · تداول ${mil(best.turn)}م · افتح فلتر القطاع ›</div>
+            <div class="td">${bidi(best.n)} سهم · ${mil(best.turn)}م تداول · افتح القطاع ›</div>
           </div>
         </div>
       </div>
