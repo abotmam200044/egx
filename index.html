@@ -1519,14 +1519,14 @@ function rankLoad() {
 function rankBlock() {
   const D = RANK.d;
   if (!D || !D.hs) return '';
-  const nm = (s) => esc(s);
+  const nm = (s) => `<a href="#/s/${esc(s)}" style="color:var(--blue);text-decoration:none">${esc(s)}</a>`;
   const one = (lbl, o) => {
     if (!o || (!o.in.length && !o.out.length)) return `<div style="margin-top:4px"><b>${bidi(lbl)}:</b> مفيش تغيير في الـ${bidi(D.topN)}</div>`;
     const ins = o.in.length ? o.in.map(nm).join(' · ') : 'مفيش';
     const outs = o.out.length ? o.out.map(nm).join(' · ') : 'مفيش';
     return `<div style="margin-top:4px"><b>${bidi(lbl)}:</b> دخل ${ins} — خرج ${outs}</div>`;
   };
-  return `<div class="pnote" style="margin-top:10px"><b>اللي اتغير عن جلسة ${bidi(fcd(D.prev))}</b> — مقارنة بترتيب الجلسة اللي قبلها، محسوبة من نفس الدرجة على التاريخ:
+  return `<div class="pnote" style="margin-top:10px"><b>اللي اتغير عن جلسة ${bidi(fcd(D.prev))}</b> — من نفس الدرجة على التاريخ:
     ${one('أسبوع', D.hs['5'])}${one('شهر', D.hs['21'])}${one('٣ شهور', D.hs['63'])}</div>`;
 }
 const TRACK = { st: 'idle', d: null };
@@ -1545,15 +1545,16 @@ function trackBlock() {
   if (!D || !D.hs || !D.hs['10']) return '';
   const w = D.hs['10']['5'], m = D.hs['10']['21'], q = D.hs['10']['63'];
   if (!w) return '';
-  const line = (lbl, v) => {
+  const row = (lbl, v, href) => {
     if (!v || !num(v.edge)) return '';
+    const t = num(v.t) ? v.t : null;
+    const weak = t != null && t < 2;
     const abs = nf(Math.abs(v.edge), 2) + '%';
-    return `<div style="margin-top:4px"><b>${bidi(lbl)}:</b> ${v.edge > 0 ? 'فوق السوق بـ' : 'متأخر عن السوق بـ'} ${bidi(abs)} · كسب في ${bidi(nf(v.winRate, 0) + '%')} من ${bidi(v.periods)} فترة · ثقة ${bidi(nf(v.t, 1))}</div>`;
+    const right = `${v.edge > 0 ? '+' : '−'}${abs} ${v.edge > 0 ? 'فوق السوق' : 'متأخر عن السوق'}${weak ? ' · مش موثوق' : ''}`;
+    return `<a href="${href}" style="display:flex;justify-content:space-between;gap:10px;margin-top:5px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none"><b>${bidi(lbl)}</b><span style="color:${weak ? 'var(--warn)' : 'var(--txt)'}">${bidi(right)}</span></a>`;
   };
-  const mixed = w && num(w.edge) && w.edge > 0 && m && num(m.edge) && m.edge < 0;
-  return `<div class="pnote" style="margin-top:10px"><b>لو اتبعت الترشيحات</b> — محاكاة على التاريخ بنفس الطريقة، أعلى ${bidi(10)} سهم بوزن متساوي، من غير عمولة ولا فلترة سيولة:
-    ${line('أسبوع', w)}${line('شهر', m)}${line('٣ شهور', q)}
-    <div style="margin-top:5px">${mixed ? 'يعني الترتيب ده بينفع للأسبوع. على الشهر و٣ شهور الترتيب مش بيكسب السوق، وده مكتوب عشان ميبقاش فيه وعد.' : 'دي أرقام مقاسة على التاريخ، ومش وعد باللي جاي.'}</div></div>`;
+  return `<div class="pnote" style="margin-top:10px"><b>لو اتبعت الترشيحات</b> — أعلى ${bidi(10)} بوزن متساوي، على التاريخ:
+    ${row('أسبوع', w, '#/picks/trd')}${row('شهر', m, '#/picks/inv')}${row('٣ شهور', q, '#/picks/inv')}</div>`;
 }
 const PLANSUM = { st: 'idle', d: null };
 function planSumLoad() {
@@ -3659,11 +3660,11 @@ function weekDays() {
 /* تلات أقسام فوق بعض: كل قسم بيوري الآفاق اللي بتخصه بس، والتبويب جواه */
 const PICK_SEC = [
   { k: 'trd', nm: 'تداول', hz: ['d', 'w'],
-    about: 'مدى قصير: من جلسة واحدة لأسبوع. الستوب قريب والمدى ضيق، والصفقة بتتقفل بسرعة.' },
+    about: 'من جلسة لأسبوع · ستوب قريب.' },
   { k: 'inv', nm: 'استثمار', hz: ['m', 'l'],
-    about: 'مدى طويل: شهر أو 3 شهور. الستوب أوسع عشان يستحمل حركة السهم في المدة دي. الشهر اتقاس وبيكسب السوق؛ 3 شهور لسه من غير دليل، فخد ترتيبه كوصف مش كترشيح.' },
+    about: 'شهر أو ٣ شهور · ستوب أوسع. الشهر مقاس، ٣ شهور لأ.' },
   { k: 'week', nm: 'توقعات الأسبوع', hz: ['w'],
-    about: 'نظرة الأسبوع الجاي لكل الأسهم اللي عندها عينة كفاية: مين متوقع يطلع ومين مفيش ميل عنده، بالنسبتين اللي الحكم مبني عليهم.' }
+    about: 'الأسبوع الجاي لكل سهم عنده عينة كفاية.' }
 ];
 
 function picksForHorizon(hz) {
@@ -3747,7 +3748,7 @@ function allocBox() {
     <input id="allocamt" class="allocin" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب المبلغ بالجنيه" value="${ALLOC.amt ? String(Math.round(ALLOC.amt)) : ''}">
     <div class="allochips" id="allochips">${chips}</div>
     <button type="button" class="allocgo" id="allocgo">احسب الأنسب</button>
-    <div class="allocnote">المبلغ بيفضل على جهازك — مش بيتسجل ولا بيتبعت لأي حاجة. الحساب كله على سعر الجلسة الحالي، ومفيش عمولة سمسرة ولا مصاريف محسوبة هنا (مش مقاسة في الموقع).</div>
+    <div class="allocnote">على سعر الجلسة الحالي · من غير عمولة · المبلغ على جهازك.</div>
     <div id="allocout">${ALLOC.amt ? allocResult() : ''}</div>
   </div>`;
 }
