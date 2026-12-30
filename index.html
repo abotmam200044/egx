@@ -1496,9 +1496,11 @@ function streakLoad() {
 /* كام جلسة ورا بعض السهم قعد في القايمة — محسوبة من نفس الدرجة على التاريخ */
 function streakOf(t, h) {
   const D = STREAK.d;
-  if (!D || !D.hs || !D.hs[h]) return null;
+  /* الآفاق من جلسة لـ5 جلسات بتترتب بنفس مزيج الزخم، فاستمراريتها واحدة */
+  const k = h <= 5 ? '5' : String(h);
+  if (!D || !D.hs || !D.hs[k]) return null;
   if (!rankFresh()) return null;
-  return D.hs[h][String(t || '').toUpperCase()] || null;
+  return D.hs[k][String(t || '').toUpperCase()] || null;
 }
 function streakTxt(t, h) {
   const r = streakOf(t, h);
