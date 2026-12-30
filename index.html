@@ -1218,6 +1218,41 @@ html[data-theme="light"] .lgstate.o{background:rgba(11,12,14,.07)}
 @media(max-width:380px){.tbl-log td,.tbl-log th{padding:6px 3px;font-size:10.5px}.tbl-log .nm{max-width:30vw}}
 
 
+  .anrng{display:flex;gap:8px;margin:0 0 10px}
+  .anchip{border:1px solid var(--line);border-radius:9px;padding:6px 11px;background:var(--card);color:var(--mut);font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer}
+  .anchip.on{border-color:var(--gold);color:var(--txt);background:var(--card2);font-weight:800}
+  #anwrap{max-width:100%;overflow:hidden}
+  .anchart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px;overflow:hidden}
+  .anchart svg{display:block;width:100%;height:auto;direction:ltr}
+  .angrid{stroke:rgba(147,163,184,.16);stroke-width:1}
+  .anpx{fill:none;stroke:var(--gold2);stroke-width:1.6;vector-effect:non-scaling-stroke}
+  .anma1{fill:none;stroke:#4b8ef7;stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.9}
+  .anma2{fill:none;stroke:rgba(147,163,184,.75);stroke-width:1.1;vector-effect:non-scaling-stroke}
+  .andd{fill:rgba(214,73,73,.16);stroke:rgba(214,73,73,.5);stroke-width:.8;vector-effect:non-scaling-stroke}
+  .andot{fill:var(--gold2)}
+  .anaxis{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px;color:var(--mut2);margin-top:4px;flex-wrap:wrap}
+  .anaxis>span{white-space:nowrap}
+  .anaxis .anleg{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--mut)}
+  .anaxis .anleg i{width:12px;height:2px;border-radius:2px;display:inline-block;margin-inline-start:4px}
+  .anaxis .anleg .l1{background:var(--gold2)} .anaxis .anleg .l2{background:#4b8ef7}
+  .anaxis .anleg .l3{background:rgba(147,163,184,.75)} .anaxis .anleg .l4{background:rgba(214,73,73,.5)}
+  .anaxis2{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;font-size:10px;color:var(--mut2);margin-top:4px}
+  .anaxis2>span{white-space:nowrap}
+  .anstats{grid-template-columns:repeat(4,1fr)}
+  .anstats .stat{min-width:0}
+  .anstats .v{font-size:var(--fs-md);white-space:nowrap;unicode-bidi:plaintext;text-align:start}
+  .anstats .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .angrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:8px;margin-top:12px}
+  .anbox{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 10px;min-width:0}
+  .anb-h{font-size:11px;font-weight:800;color:var(--gold2);margin-bottom:6px}
+  .anb-r{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--mut);padding:3px 0;border-bottom:1px dashed rgba(147,163,184,.14);line-height:1.5}
+  .anb-r:last-child{border-bottom:0}
+  .anb-r{align-items:flex-start}
+  .anb-r b{color:var(--txt);font-weight:700;text-align:end;unicode-bidi:plaintext;flex:0 0 auto;max-width:58%}
+  .anb-r span{min-width:0;color:var(--mut)}
+  .anb-f{font-size:9.5px;color:var(--mut2);margin-top:5px;line-height:1.5}
+  @media(max-width:900px){ .anstats{grid-template-columns:repeat(2,1fr)} .angrid{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:620px){ .angrid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -1492,6 +1527,8 @@ function fcRepaint(k) {
   if (b) b.innerHTML = fcPlanHTML(o);
   const c = document.getElementById('fcanswer');
   if (c) c.innerHTML = fcAnswerHTML(o);
+  const an = document.getElementById('anwrap');
+  if (an) an.innerHTML = anBodyHTML(o);
 }
 
 /* ===== ملخص التوقع لكل سهم =====
@@ -3035,6 +3072,209 @@ function dataGaps(o) {
   if (!miss.length) return '';
   return `<div class="gapbar"><b>بيانات ناقصة للسهم ده:</b> ${esc(miss.join('، '))} — الأقسام اللي محتاجة الأرقام دي بتظهر «مش متاح»، ومش بنحسب مكانها رقم بديل.</div>`;
 }
+
+/* ================== تحليل السهم من سلسلته ==================
+   كل رقم هنا محسوب من سلسلة السهم نفسه (fc/<SYM>.json، إغلاقات معدّلة لكل جلسة).
+   مفيش جملة مكتوبة بالإيد، ومفيش رقم من غير مصدره. */
+const AN = { rng: 0 };
+const AN_RNG = [[0, 'كل التاريخ'], [1250, '5 سنين'], [250, 'سنة']];
+
+function anSlice(A, k) {
+  const i0 = Math.max(0, A.n - k);
+  return { i0: i0, n: A.n - i0 };
+}
+function anMA(C, k) {
+  const out = new Float64Array(C.length), sum = { v: 0 };
+  for (let i = 0; i < C.length; i++) {
+    sum.v += C[i];
+    if (i >= k) sum.v -= C[i - k];
+    out[i] = i >= k - 1 ? sum.v / k : NaN;
+  }
+  return out;
+}
+function anStats(A) {
+  const C = A.C, R = A.R, n = A.n;
+  let peak = C[0], mdd = 0, mddAt = A.D[0];
+  for (let i = 1; i < n; i++) {
+    if (C[i] > peak) peak = C[i];
+    const dd = C[i] / peak - 1;
+    if (dd < mdd) { mdd = dd; mddAt = A.D[i]; }
+  }
+  let s = 0, sq = 0, best = -9, worst = 9, up = 0;
+  for (let i = 1; i < n; i++) {
+    s += R[i]; sq += R[i] * R[i];
+    if (R[i] > best) best = R[i];
+    if (R[i] < worst) worst = R[i];
+    if (R[i] > 0) up++;
+  }
+  const m = s / (n - 1), sd = Math.sqrt(Math.max(0, sq / (n - 1) - m * m));
+  const yrs = n / 252;
+  const total = C[n - 1] / C[0] - 1;
+  const cagr = Math.pow(C[n - 1] / C[0], 1 / yrs) - 1;
+  const r20 = (k) => (n > k ? C[n - 1] / C[n - 1 - k] - 1 : null);
+  const ma50 = anMA(C, 50), ma200 = anMA(C, 200);
+  const hi = Math.max.apply(null, Array.from(C));
+  const hiAt = A.D[C.indexOf(hi)];
+  return {
+    n: n, from: A.D[0], to: A.D[n - 1], total: total, cagr: cagr, mdd: mdd, mddAt: mddAt,
+    sd: sd, best: best, worst: worst, upShare: up / (n - 1), hi: hi, hiAt: hiAt,
+    offHigh: C[n - 1] / hi - 1, ma50: ma50[n - 1], ma200: ma200[n - 1],
+    r5: r20(5), r21: r20(21), r63: r20(63), r252: r20(252),
+    ma50arr: ma50, ma200arr: ma200
+  };
+}
+function anRSI(C, k) {
+  const n = C.length;
+  if (n < k + 1) return null;
+  let g = 0, l = 0;
+  for (let i = n - k; i < n; i++) {
+    const d = C[i] - C[i - 1];
+    if (d > 0) g += d; else l -= d;
+  }
+  const ag = g / k, al = l / k;
+  if (al === 0 && ag === 0) return 50;      /* مفيش حركة خالص — محايد، مش تشبع */
+  return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+}
+
+function anChartHTML(A, S2) {
+  const k = AN.rng > 0 ? AN.rng : A.n;
+  const sl = anSlice(A, k);
+  const i0 = sl.i0, n = A.n;
+  const W = 1000, H = 250, DD = 58, PADT = 12, PADB = 22;
+  const hh = H - PADT - PADB;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = i0; i < n; i++) { const v = A.C[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+  const lg = (v) => Math.log(Math.max(v, 1e-6));
+  const y = (v) => PADT + hh - ((lg(v) - lg(lo)) / ((lg(hi) - lg(lo)) || 1)) * hh;
+  const x = (i) => ((i - i0) / Math.max(1, n - 1 - i0)) * W;
+  const step = Math.max(1, Math.ceil((n - i0) / 900));
+  const line = (arr) => {
+    let d = '', pen = false;
+    for (let i = i0; i < n; i += step) {
+      const v = arr[i];
+      if (!isFinite(v)) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+      pen = true;
+    }
+    return d;
+  };
+  /* الهبوط من القمة: كل نقطة = بعد الإغلاق عن أعلى قمة قبله في نفس النافذة */
+  let peak = A.C[i0], ddMin = 0;
+  const ddp = [];
+  for (let i = i0; i < n; i++) {
+    if (A.C[i] > peak) peak = A.C[i];
+    const dd = A.C[i] / peak - 1;
+    if (dd < ddMin) ddMin = dd;
+    if (i % step === 0 || i === n - 1) ddp.push([i, dd]);
+  }
+  const ddy = (dd) => H - PADB - (dd / (ddMin || 1)) * (DD - 8);
+  let ddPath = '';
+  ddp.forEach(([i, dd], j) => { ddPath += (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + ddy(dd).toFixed(1); });
+  const ddArea = ddPath + 'L' + W + ' ' + (H - PADB) + 'L0 ' + (H - PADB) + 'Z';
+  const gridY = [hi, lo];
+  return `<div class="anchart">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="سلسلة إغلاق ${'السهم'}">
+      <rect x="0" y="${PADT}" width="${W}" height="${hh}" fill="transparent"/>
+      ${gridY.map((v) => `<line x1="0" y1="${y(v).toFixed(1)}" x2="${W}" y2="${y(v).toFixed(1)}" class="angrid"/>`).join('')}
+      <path d="${ddArea}" class="andd"/>
+      <path d="${line(S2.ma200arr)}" class="anma2"/>
+      <path d="${line(S2.ma50arr)}" class="anma1"/>
+      <path d="${line(A.C)}" class="anpx"/>
+      <circle cx="${x(n - 1).toFixed(1)}" cy="${y(A.C[n - 1]).toFixed(1)}" r="3.4" class="andot"/>
+    </svg>
+    <div class="anaxis">
+      <span>${gd(A.D[i0])}</span>
+      <span class="anleg"><i class="l1"></i>الإغلاق <i class="l2"></i>50 <i class="l3"></i>200 <i class="l4"></i>الهبوط من القمة</span>
+      <span>${gd(A.D[n - 1])}</span>
+    </div>
+    <div class="anaxis2"><span>أعلى ${nf(hi)}</span><span>أدنى ${nf(lo)}</span><span>أقصى هبوط في النافذة ${pct(ddMin * 100, 1)}</span></div>
+  </div>`;
+}
+
+function anStatHTML(o, A, st) {
+  const row = (k, v, cls2) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls2 || ''}">${v}</div></div>`;
+  const rsi = anRSI(A.C, 14);
+  return `<div class="stats anstats">
+    ${row('عائد كل السلسلة', pct(st.total * 100, 0), cls(st.total * 100))}
+    ${row('سنوي مركّب', pct(st.cagr * 100, 1), cls(st.cagr * 100))}
+    ${row('أقصى هبوط', pct(st.mdd * 100, 1), 'dn')}
+    ${row('من قمته', pct(st.offHigh * 100, 1), cls(st.offHigh * 100))}
+    ${row('تقلب سنوي', bidi(nf(st.sd * Math.sqrt(252) * 100, 1)) + '%')}
+    ${row('RSI 14', num(rsi) ? bidi(nf(rsi, 0)) : '—')}
+    ${row('آخر 5 جلسات', st.r5 == null ? '—' : pct(st.r5 * 100, 1), st.r5 == null ? '' : cls(st.r5 * 100))}
+    ${row('آخر 21 جلسة', st.r21 == null ? '—' : pct(st.r21 * 100, 1), st.r21 == null ? '' : cls(st.r21 * 100))}
+    ${row('آخر 63 جلسة', st.r63 == null ? '—' : pct(st.r63 * 100, 1), st.r63 == null ? '' : cls(st.r63 * 100))}
+    ${row('فوق متوسط 50', num(st.ma50) ? pct((A.C[A.n - 1] / st.ma50 - 1) * 100, 1) : '—', num(st.ma50) ? cls((A.C[A.n - 1] / st.ma50 - 1) * 100) : '')}
+    ${row('فوق متوسط 200', num(st.ma200) ? pct((A.C[A.n - 1] / st.ma200 - 1) * 100, 1) : '—', num(st.ma200) ? cls((A.C[A.n - 1] / st.ma200 - 1) * 100) : '')}
+    ${row('جلسات في السلسلة', bidi(nf(st.n, 0)))}
+  </div>`;
+}
+
+function anBlocksHTML(o, A, st) {
+  const card = (DECIDE.d && DECIDE.d.cards || []).find((c) => c.sym === o.t) || null;
+  const rsi = anRSI(A.C, 14);
+  const ret5 = st.r5 == null ? null : st.r5 * 100;
+  const dayUp = num(o.s50) ? o.s50 > 0 : null;
+  const wkUp = num(o.s20) ? o.s20 > 0 : null;
+  const pos = num(o.pos52) ? o.pos52 : null;
+  const box = (ttl, rows, foot) => `<div class="anbox">
+    <div class="anb-h">${ttl}</div>
+    ${rows.map(([k, v, c2]) => `<div class="anb-r"><span>${k}</span><b class="${c2 || ''}">${v}</b></div>`).join('')}
+    ${foot ? `<div class="anb-f">${foot}</div>` : ''}
+  </div>`;
+  const mkt = box('السوق', [
+    ['فوق متوسط 50 يوم', num(o.s50) ? pct(o.s50, 1) : 'غير متاح', num(o.s50) ? cls(o.s50) : ''],
+    ['فوق متوسط 200 يوم', num(o.s200) ? pct(o.s200, 1) : 'غير متاح', num(o.s200) ? cls(o.s200) : ''],
+    ['موقعه في نطاق 52 أسبوع', pos == null ? 'غير متاح' : bidi(nf(pos, 0)) + '%', ''],
+    ['من قمته التاريخية', pct(st.offHigh * 100, 1), cls(st.offHigh * 100)]
+  ], '');
+  const mom = box('الزخم', [
+    ['RSI 14', num(rsi) ? bidi(nf(rsi, 0)) : 'غير متاح', num(rsi) ? (rsi >= 70 ? 'dn' : rsi <= 30 ? 'up' : '') : ''],
+    ['عائد 5 جلسات', ret5 == null ? 'غير متاح' : pct(ret5, 1), ret5 == null ? '' : cls(ret5)],
+    ['عائد 21 جلسة', st.r21 == null ? 'غير متاح' : pct(st.r21 * 100, 1), st.r21 == null ? '' : cls(st.r21 * 100)],
+    ['عائد 63 جلسة', st.r63 == null ? 'غير متاح' : pct(st.r63 * 100, 1), st.r63 == null ? '' : cls(st.r63 * 100)],
+    ['ترتيبه في الكون', card ? bidi(nf(card.pct, 0)) + ' من ' + bidi(100) : 'مش محسوب (خارج شاشة القرار)', '']
+  ], '');
+  const atr = num(o.atr) ? o.atr : null;
+  const stop = atr && num(o.p) ? o.p - 2 * atr : null;
+  const risk = box('المخاطر', [
+    ['تقلب سنوي', bidi(nf(st.sd * Math.sqrt(252) * 100, 1)) + '%', ''],
+    ['ATR يومي', num(o.atrp) ? bidi(nf(o.atrp, 1)) + '%' : 'غير متاح', ''],
+    ['أقصى هبوط في السلسلة', pct(st.mdd * 100, 1), 'dn'],
+    ['وقف 2×ATR', stop ? bidi(nf(stop)) + ' ج.م' : 'غير متاح', ''],
+    ['تداول الجلسة', !num(o.turn) ? 'غير متاح' : o.turn > 0 ? mil(o.turn) + ' مليون' : (num(o.vol) && num(o.p) ? bidi(nf(o.vol * o.p, 0)) + ' جنيه' : 'غير متاح'), '']
+  ], '');
+  const sk = card
+    ? box('المشكك', [
+      ['حكمه', (card.vetoes && card.vetoes.length) ? 'رفض' : (card.flags && card.flags.length) ? 'تنبيه بس' : 'مفيش اعتراض', (card.vetoes && card.vetoes.length) ? 'dn' : ''],
+      ['الوقف', num(card.stop) ? bidi(nf(card.stop, 2)) + ' ج.م' : 'مش محسوب', ''],
+      ['حجم المركز', num(card.sizePct) ? bidi(nf(card.sizePct, 1)) + '% من رأس المال' : 'مش محسوب', '']
+    ], '')
+    : box('المشكك', [['الحكم', 'مش مقاس على السهم ده', '']],
+      'المشكك بيشتغل على أسماء شاشة القرار بس. السهم ده مش عليها، فمفيش حكم مشكك عليه — ومش بنكتب حكم من غير قياس.');
+  const call = card ? card.call : null;
+  const dec = box('القرار', [
+    ['القرار', card ? esc(card.call) : 'مش على شاشة القرار', card ? (call === 'شراء' ? 'up' : call === 'لا' ? 'dn' : '') : ''],
+    ['السبب', card ? esc(card.why || '—') : 'خارج الأسماء اللي الشاشة بتغطيها (فلتر السيولة والترتيب)', '']
+  ], card ? '' : 'شاشة القرار بتغطي أسماء السيولة الأعلى. السهم ده مش عليها، والحكم هنا هو أرقامه اللي فوق، مش قرار.');
+  return `<div class="angrid">${mkt}${mom}${risk}${sk}${dec}</div>`;
+}
+
+function anBodyHTML(o) {
+  const st = fcGet(o.t);
+  if (!st || st.st === 'load') return `<div class="card empty">بنجيب سلسلة ${esc(o.t)}…</div>`;
+  if (st.st !== 'ok') return `<div class="card empty">مفيش سلسلة محفوظة للسهم ده على السيرفر، فمفيش تحليل من تاريخه. مش بنكمّل الناقص بتقدير.</div>`;
+  const A = fcParse(st.j);
+  if (!A || A.n < 60) return `<div class="card empty">السلسلة أقصر من ${bidi(60)} جلسة (${bidi(A ? A.n : 0)}) — مفيش تحليل عليها.</div>`;
+  const S2 = anStats(A);
+  const rng = `<div class="anrng">${AN_RNG.map(([k, nm]) => `<button type="button" class="anchip${(AN.rng === k) ? ' on' : ''}" data-anr="${k}">${nm}</button>`).join('')}</div>`;
+  return `${rng}
+    ${anChartHTML(A, S2)}
+    ${anStatHTML(o, A, S2)}
+    ${anBlocksHTML(o, A, S2)}
+    <div class="gnote">الشارت والأرقام فوق من سلسلة السهم نفسه (${bidi(S2.n)} جلسة، ${bidi(gd(S2.from))} لـ ${bidi(gd(S2.to))})، معدّلة عن التجزئة والتوزيعات. متوسط 50 و200 محسوبين على نفس السلسلة. الهبوط تحت الشارت مقاس من أعلى قمة قبله، مش من أول السلسلة.</div>`;
+}
+
 function viewStock(t, tab) {
   const o = S.byT[t];
   if (!o) return `<div class="empty">مش لاقي السهم ده. <a href="#/" class="gold">ارجع للسوق</a></div>`;
@@ -3104,6 +3344,10 @@ function viewStock(t, tab) {
   </div>`;
 
   T.analysis = `
+  <div class="sec" style="margin-top:14px">
+    <div class="sechd"><h2>التحليل — من سلسلة السهم</h2><span class="hint">${bidi(AN_RNG[0][1])} · كل رقم من إغلاقاته المعدّلة</span></div>
+    <div id="anwrap">${anBodyHTML(o)}</div>
+  </div>
   <div class="verdicts">
     ${vcard('قصير الأجل (أيام–أسابيع)', a.short, 'مبني على فريم 15 دقيقة وساعة وADX وRSI قصير + زخم الأسبوع.')}
     ${vcard('متوسط الأجل (' + nb('1–6') + ' شهور)', a.medium, 'مبني على 4 ساعات ويومي وأسبوعي + مكان السعر من المتوسطات.')}
@@ -5106,6 +5350,7 @@ function render() {
   document.querySelectorAll('[data-logk]').forEach((el) => { el.onclick = () => { LOGF = el.dataset.logk; render(); }; });
   document.querySelectorAll('[data-df]').forEach((el) => { el.onclick = () => { const v = el.dataset.df; S.df = (v === 'all' || S.df === v) ? null : v; render(); }; });
   document.querySelectorAll('[data-gk]').forEach((el) => { el.onclick = () => { GOLD.k = el.dataset.gk; render(); }; });
+  document.querySelectorAll('[data-anr]').forEach((el) => { el.onclick = () => { AN.rng = +el.dataset.anr; const w = document.getElementById('anwrap'); const t2 = (parts[1] || '').toUpperCase(); if (w && S.byT[t2]) w.innerHTML = anBodyHTML(S.byT[t2]); }; });
   const lgc = document.getElementById('logclear');
   if (lgc) lgc.onclick = () => {
     if (!confirm('هيتشال كل القرارات المسجلة على الجهاز نهائي. متأكد؟')) return;
