@@ -1483,6 +1483,30 @@ function fcRepaint(k) {
    الرئيسية والفلترة والجداول مش بتنزّل 210 سلسلة: بتقرا fc/summary.json (تقلب + سجل
    لكل سهم، محسوبين وقت البناء من نفس السلاسل). المدى بيتحسب هنا على سعر الجلسة الحالي،
    بنفس معادلة بلوك السهم بالحرف. */
+const RANK = { st: 'idle', d: null };
+function rankLoad() {
+  if (RANK.st !== 'idle') return;
+  RANK.st = 'load';
+  fetch('fc/rank.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
+    .then((j) => { RANK.st = 'ok'; RANK.d = j; })
+    .catch(() => { RANK.st = 'none'; RANK.d = null; })
+    .then(() => { if ((location.hash || '').indexOf('picks') >= 0) render(); });
+}
+/* اللي دخل وخرج من القايمة بين آخر جلستين — محسوب من نفس الدرجة على التاريخ */
+function rankBlock() {
+  const D = RANK.d;
+  if (!D || !D.hs) return '';
+  const nm = (s) => esc(s);
+  const one = (lbl, o) => {
+    if (!o || (!o.in.length && !o.out.length)) return `<div style="margin-top:4px"><b>${bidi(lbl)}:</b> مفيش تغيير في الـ${bidi(D.topN)}</div>`;
+    const ins = o.in.length ? o.in.map(nm).join(' · ') : 'مفيش';
+    const outs = o.out.length ? o.out.map(nm).join(' · ') : 'مفيش';
+    return `<div style="margin-top:4px"><b>${bidi(lbl)}:</b> دخل ${ins} — خرج ${outs}</div>`;
+  };
+  return `<div class="pnote" style="margin-top:10px"><b>اللي اتغير عن جلسة ${bidi(fcd(D.prev))}</b> — مقارنة بترتيب الجلسة اللي قبلها، محسوبة من نفس الدرجة على التاريخ:
+    ${one('أسبوع', D.hs['5'])}${one('شهر', D.hs['21'])}${one('٣ شهور', D.hs['63'])}</div>`;
+}
 const TRACK = { st: 'idle', d: null };
 function trackLoad() {
   if (TRACK.st !== 'idle') return;
@@ -3861,7 +3885,7 @@ function viewPicks(sub) {
     ${allocBox()}
     <div class="pabout">${sec.about}</div>
     ${tabs}
-    <div class="pnote">الترتيب بدرجة مقاسة على تاريخ البورصة، مش رأي: على الأسبوع الزخم بسيط وبيشتغل، ومن شهر لـ3 شهور اللي طلع كتير وبقى بعيد فوق متوسط 200 يوم بيرجع أضعف. الدخول سعر الجلسة، والستوب حد المدى 80% على نفس المدة. الاتجاه من الدرجة: 60 وفوق = متوقع يطلع، 40 وتحت = متوقع ينزل، بينهم = مفيش ميل واضح. مفيش توصية شراء أو بيع. الدرجة نسبية بين الأسهم في نفس الجلسة، ففي يوم السوق كله نازل أغلب الأسهم بتطلع «متوقع ينزل» — ده مش تشاؤم، ده ترتيب.</div>${trackBlock()}
+    <div class="pnote">الترتيب بدرجة مقاسة على تاريخ البورصة، مش رأي: على الأسبوع الزخم بسيط وبيشتغل، ومن شهر لـ3 شهور اللي طلع كتير وبقى بعيد فوق متوسط 200 يوم بيرجع أضعف. الدخول سعر الجلسة، والستوب حد المدى 80% على نفس المدة. الاتجاه من الدرجة: 60 وفوق = متوقع يطلع، 40 وتحت = متوقع ينزل، بينهم = مفيش ميل واضح. مفيش توصية شراء أو بيع. الدرجة نسبية بين الأسهم في نفس الجلسة، ففي يوم السوق كله نازل أغلب الأسهم بتطلع «متوقع ينزل» — ده مش تشاؤم، ده ترتيب.</div>${trackBlock()}${rankBlock()}
     <div class="picks" style="display:grid;gap:8px">${body}</div>
   </div>`;
 }
@@ -4716,6 +4740,7 @@ function render() {
   if (!S.d) return;                 // البيانات لسه مجتش
   planSumLoad();                    // خطة كل سهم: محتاجة في صفحة السهم كمان مش في الصفقات بس
   trackLoad();                      // سجل الأداء: بيتحمّل مع الصفقات
+  rankLoad();                       // تغيّر الترتيب بين الجلستين
   fcSumLoad();                      // ملخص التوقع: طلب واحد للصفحة، وبيرسم تاني لما يوصل
   callsLoad();                      // قراءات الموديل: ملف بيتكتب كل ليلة، ومفيش ملف = مفيش قراية
   chgBuild();                       // قرار كل سهم مقابل آخر قرار مسجل
