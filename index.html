@@ -2708,10 +2708,10 @@ function scoreWhy(o, a) {
     swRow('أداء 6 شهور', .10, perfSc(o.p6m), num(o.p6m) ? pct(o.p6m, 2) : '—')
   ];
   const mixRow = (nm, v, w) => `<span>${nm}</span><span class="bidi">${num(v) ? nf(v, 0) + ' × ' + nf(w, 0) + '% = ' + nf(v * w / 100, 1) : '—'}</span>`;
+  const HZ = [['قصير الأجل', a.short, 32], ['متوسط الأجل', a.medium, 34], ['طويل الأجل', a.long, 34]].filter((x) => num(x[1]));
+  const wsum = HZ.reduce((t, x) => t + x[2], 0) || 1;
   const mix = `<div class="swmix">
-    ${mixRow('قصير الأجل', a.short, 32)}
-    ${mixRow('متوسط الأجل', a.medium, 34)}
-    ${mixRow('طويل الأجل', a.long, 34)}
+    ${HZ.map(([nm, v, w]) => mixRow(nm, v, (w / wsum) * 100)).join('')}
     <span class="swtot">الناتج</span><span class="bidi swtot">= ${nf(a.overall, 0)}</span>
   </div>`;
   return `<details class="whybox">
@@ -3217,22 +3217,40 @@ function frameRows(o) {
   }).join('');
 }
 
-function stratBuffett(o, a) {
-  const checks = [
-    [num(o.pe) && o.pe > 0 && o.pe <= 15, 'مكرر ربحية أقل من 15', num(o.pe) ? nf(o.pe, 1) : 'غير متاح'],
-    [num(o.pb) && o.pb <= 2, 'سعر قريب من قيمة الدفاتر (P/B ≤ 2)', num(o.pb) ? nf(o.pb, 2) : 'غير متاح'],
-    [num(o.roe) && o.roe >= 15, 'عائد على الحقوق ≥ 15%', num(o.roe) ? nf(o.roe, 1) + '%' : 'غير متاح'],
-    [num(o.de) && o.de <= 0.6, 'ديون منخفضة (D/E ≤ 0.6)', num(o.de) ? nf(o.de, 2) : 'غير متاح'],
-    [num(o.dy) && o.dy >= 2, 'بتوزّع أرباح ≥ 2%', num(o.dy) ? nf(o.dy, 2) + '%' : 'غير متاح'],
-    [num(o.py) && o.py > 0, 'أداء السنة موجب (الشركة بتكبر)', pct(o.py)]
+/* شرط في كارت: 1 عدّى، 0 فشل، null مش متاح — الناقص مايتعدّش لا نجاح ولا فشل */
+const CHK = (ok, has) => (has ? (ok ? 1 : 0) : null);
+function chkSum(rows) {
+  const evald = rows.filter((r) => r[0] !== null).length;
+  const pass = rows.filter((r) => r[0] === 1).length;
+  const n = rows.length;
+  return { pass, evald, n, need: Math.max(2, Math.ceil(n * 0.6)), ratio: evald ? pass / evald : null };
+}
+function chkList(rows) {
+  return rows.map(([ok, t, v]) => `<li><span class="ic ${ok === 1 ? 'ok' : ok === 0 ? 'no' : 'mid'}">${ok === 1 ? '✓' : ok === 0 ? '✕' : '—'}</span><div>${t} <i>(${v})</i></div></li>`).join('');
+}
+function chkFoot(s) {
+  if (s.evald < s.need) return `اتقاس ${bidi(s.evald)} من ${bidi(s.n)} شروط — قليل أوي لحكم، ومفيش تقييم بديل.`;
+  return `عدّى <b class="gold">${bidi(s.pass)} من ${bidi(s.evald)}</b> شرط اتقاس${s.evald < s.n ? ' · ' + bidi(s.n - s.evald) + ' غير متاح' : ''}`;
+}
+
+function stratBuffett(o) {
+  const rows = [
+    [CHK(num(o.pe) && o.pe > 0 && o.pe <= 15, num(o.pe)), 'مكرر ربحية أقل من 15', num(o.pe) ? nf(o.pe, 1) : 'غير متاح'],
+    [CHK(num(o.pb) && o.pb <= 2, num(o.pb)), 'سعر قريب من قيمة الدفاتر (P/B ≤ 2)', num(o.pb) ? nf(o.pb, 2) : 'غير متاح'],
+    [CHK(num(o.roe) && o.roe >= 15, num(o.roe)), 'عائد على الحقوق ≥ 15%', num(o.roe) ? nf(o.roe, 1) + '%' : 'غير متاح'],
+    [CHK(num(o.de) && o.de <= 0.6, num(o.de)), 'ديون منخفضة (D/E ≤ 0.6)', num(o.de) ? nf(o.de, 2) : 'غير متاح'],
+    [CHK(num(o.dy) && o.dy >= 2, num(o.dy)), 'بتوزّع أرباح ≥ 2%', num(o.dy) ? nf(o.dy, 2) + '%' : 'غير متاح'],
+    [CHK(num(o.py) && o.py > 0, num(o.py)), 'أداء السنة موجب', num(o.py) ? pct(o.py) : 'غير متاح']
   ];
-  const pass = checks.filter((c) => c[0]).length;
-  const vs = vlabel(a.value);
+  const s = chkSum(rows);
+  const lbl = s.evald < s.need ? { t: 'التقييم غير متاح', c: 'n' }
+    : s.ratio >= 0.8 ? { t: s.evald === s.n ? 'مطابق لشروط بافيت' : 'مطابق للشروط المتاحة', c: 'g' }
+    : s.ratio >= 0.5 ? { t: 'نص الشروط', c: 'a' } : { t: 'بعيد عن الشروط', c: 'r' };
   return `<div class="strat">
-    <h3>طريقة بافيت <span class="pill ${vs.c}">${vs.t}</span></h3>
+    <h3>طريقة بافيت <span class="pill ${lbl.c}">${lbl.t}</span></h3>
     <div class="sub">شركة كويسة بسعر معقول — قيّمها كإنك هتمتلكها سنين، مش هتبيعها بكرة.</div>
-    <ul>${checks.map(([ok, t, v]) => `<li><span class="ic ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'}</span><div>${t} <i>(${v})</i></div></li>`).join('')}</ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">عدّى <b class="gold">${pass} من 6</b> — تقييم القيمة ${num(a.value) ? a.value.toFixed(0) : '—'}/100</div>
+    <ul>${chkList(rows)}</ul>
+    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">${chkFoot(s)}</div>
   </div>`;
 }
 function stratGraham(o) {
@@ -3292,16 +3310,20 @@ function stratReversion(o) {
 }
 function stratRisk(o) {
   const rs = riskSc(o);
-  const l = num(rs) ? (rs >= 70 ? { t: 'مخاطرة منخفضة', c: 'g' } : rs >= 50 ? { t: 'مخاطرة متوسطة', c: 'a' } : { t: 'مخاطرة عالية', c: 'r' }) : { t: 'غير متاح', c: 'n' };
+  const L = liq(o.turn);
+  const thin = L.c === 'r';
+  const l = thin ? { t: 'مخاطرة عالية — سيولة ضعيفة', c: 'r' }
+    : !num(rs) ? { t: 'غير متاح', c: 'n' }
+    : rs >= 70 ? { t: 'مخاطرة منخفضة', c: 'g' } : rs >= 50 ? { t: 'مخاطرة متوسطة', c: 'a' } : { t: 'مخاطرة عالية', c: 'r' };
   return `<div class="strat">
     <h3>المخاطرة والسيولة <span class="pill ${l.c}">${l.t}</span></h3>
     <div class="sub">قبل أي صفقة: تعرف تخسر كام وتخرج إمتى؟ الأرقام دي بتقولك السهم بيتحرك قد إيه في اليوم.</div>
     <ul>
-      <li><span class="ic mid">●</span><div>تقلب يومي (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : '—'})</i></div></li>
-      <li><span class="ic mid">●</span><div>بيتا <i>(${nf(o.beta, 2)} — ${num(o.beta) && o.beta > 1.2 ? 'بيتحرك أكتر من السوق' : num(o.beta) && o.beta < 0.8 ? 'أهدأ من السوق' : 'زي السوق'})</i></div></li>
-      <li><span class="ic ${liq(o.turn).c === 'g' ? 'ok' : 'no'}">${liq(o.turn).c === 'g' ? '✓' : '✕'}</span><div>سيولة <i>(${nf(o.turn, 0)} مليون جنيه — ${liq(o.turn).t})</i></div></li>
+      <li><span class="ic mid">●</span><div>تقلب يومي (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i></div></li>
+      <li><span class="ic mid">●</span><div>بيتا <i>(${num(o.beta) ? nf(o.beta, 2) : 'غير متاح'})</i></div></li>
+      <li><span class="ic ${L.c === 'g' ? 'ok' : L.c === 'r' ? 'no' : 'mid'}">${L.c === 'g' ? '✓' : L.c === 'r' ? '✕' : '—'}</span><div>سيولة <i>(${num(o.turn) ? nf(o.turn, o.turn < 1 ? 2 : 0) + ' مليون جنيه — ' + L.t : 'غير متاح'})</i></div></li>
     </ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">لو داخل بمركز كبير وسيولة السهم ضعيفة، هتتحرك بالسعر ضدك — قسّم الدخول.</div>
+    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">درجة الهدوء ${num(rs) ? bidi(nf(rs, 0)) : '—'} من ${bidi(100)} (أعلى = أهدأ) — من التقلب والبيتا وATR${thin ? ' · السيولة تحت 2 مليون بتخلي المخاطرة عالية مهما كان التقلب' : ''}</div>
   </div>`;
 }
 
@@ -3332,6 +3354,7 @@ function stratPNF(o) {
       <li><span class="ic mid">●</span><div>حجم الصندوق <i>(${bidi(nf(box, 2) + ' ج.م')} ≈ ${bidi(nf((box / o.p) * 100, 1) + '%')} من السعر)</i></div></li>
       <li><span class="ic mid">●</span><div>السهم في الصندوق <i>(${bidi(at + ' من ' + cols)})</i></div></li>
       <li><span class="ic ${up === true ? 'ok' : up === false ? 'no' : 'mid'}">${up === true ? '✓' : up === false ? '✕' : '●'}</span><div>العمود الحالي <i>(${col} — ${up === true ? 'صعود' : up === false ? 'هبوط' : 'انتقال'})</i></div></li>
+      <li><span class="ic mid">●</span><div>اللي بيحدد العمود <i>(20 يوم ${num(o.s20) ? pct(o.s20, 1) : 'غير متاح'} · 50 يوم ${num(o.s50) ? pct(o.s50, 1) : 'غير متاح'})</i></div></li>
     </ul>
     <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">ده PNF مبسّط من الأرقام المتاحة (مفيش عندنا سلسلة أسعار يومية كاملة): الإشارة تتأكد لو السعر كسر أعلى 52 أسبوع بصندوقين فوق القمة، أو كسر القاع بصندوقين تحته.</div>
   </div>`;
@@ -3354,20 +3377,22 @@ function stratDow(o) {
 function stratONEil(o, a) {
   const sec = S.secBy[o.sec] || null;
   const volExp = num(o.avol) && o.avol > 0 && num(o.vol) ? o.vol / o.avol : null;
-  const checks = [
-    [num(o.roe) && o.roe >= 15, `C — نمو الأرباح الحالي: عائد حقوق <i>(${num(o.roe) ? nf(o.roe, 1) + '%' : 'غير متاح'})</i>`],
-    [num(o.py) && o.py > 0, `A — نمو سنوي: أداء السنة <i>(${pct(o.py)})</i>`],
-    [num(o.pos52) && o.pos52 >= 70, `N — قريب من قمة جديدة <i>(${num(o.pos52) ? nf(o.pos52, 0) + '% من نطاق 52 أسبوع' : 'غير متاح'})</i>`],
-    [volExp != null && volExp >= 1, `S — طلب على السهم: الحجم مقابل متوسطه <i>(${volExp == null ? 'غير متاح' : nf(volExp, 2) + '×'})</i>`],
-    [!!sec && sec.avgch > 0, `L — قائد في قطاعه <i>(${sec ? esc(sec.ar) + ' ' + pct(sec.avgch) : 'غير متاح'})</i>`],
-    [num(o.mc) && o.mc >= 5, `I — حجم الشركة ومؤسسات <i>(${num(o.mc) ? nf(o.mc, 1) + ' مليار' : 'غير متاح'})</i>`],
-    [num(S.d.breadth.avgch) && S.d.breadth.avgch > 0, `M — اتجاه السوق <i>(${pct(S.d.breadth.avgch)})</i>`]
+  const rows = [
+    [CHK(num(o.roe) && o.roe >= 15, num(o.roe)), `C — نمو الأرباح الحالي: عائد حقوق`, num(o.roe) ? nf(o.roe, 1) + '%' : 'غير متاح'],
+    [CHK(num(o.py) && o.py > 0, num(o.py)), `A — نمو سنوي: أداء السنة`, num(o.py) ? pct(o.py) : 'غير متاح'],
+    [CHK(num(o.pos52) && o.pos52 >= 70, num(o.pos52)), `N — قريب من قمة جديدة`, num(o.pos52) ? nf(o.pos52, 0) + '% من نطاق 52 أسبوع' : 'غير متاح'],
+    [CHK(volExp != null && volExp >= 1, volExp != null), `S — طلب على السهم: الحجم مقابل متوسطه`, volExp == null ? 'غير متاح' : nf(volExp, 2) + '×'],
+    [CHK(!!sec && num(sec.avgch) && sec.avgch > 0, !!sec && num(sec.avgch)), `L — قائد في قطاعه`, sec && num(sec.avgch) ? esc(sec.ar) + ' ' + pct(sec.avgch) : 'غير متاح'],
+    [CHK(num(o.mc) && o.mc >= 5, num(o.mc)), `I — حجم الشركة ومؤسسات`, num(o.mc) ? nf(o.mc, 1) + ' مليار' : 'غير متاح'],
+    [CHK(num(S.d.breadth.avgch) && S.d.breadth.avgch > 0, num(S.d.breadth.avgch)), `M — اتجاه السوق`, num(S.d.breadth.avgch) ? pct(S.d.breadth.avgch) : 'غير متاح']
   ];
-  const pass = checks.filter((c) => c[0]).length;
-  return stratShell('كانسليم (أونيل)', `${bidi(pass + '/7')}`, pass >= 5 ? 'g' : pass >= 3 ? 'a' : 'r',
+  const s = chkSum(rows);
+  const pill = s.evald < s.need ? { t: 'التقييم غير متاح', c: 'n' }
+    : { t: bidi(s.pass + '/' + s.evald), c: s.ratio >= 0.7 ? 'g' : s.ratio >= 0.45 ? 'a' : 'r' };
+  return stratShell('كانسليم (أونيل)', pill.t, pill.c,
     'استراتيجية أونيل: الشركة القوية في سوق قوي — نمو أرباح + قرب من القمة + طلب + قيادة قطاع.',
-    checks.map(([ok, t]) => [ok ? 1 : 0, t]),
-    `عدّى <b class="gold">${bidi(pass)} من ${bidi(7)}</b> شروط. ${pass >= 5 ? 'الأسهم دي بتتحرك أقوى من السوق لما يطلع.' : pass >= 3 ? 'نص الشروط — محتاج متابعة مش دخول فوري.' : 'الشروط ضعيفة — أونيل كان بيبعد عن الحالات دي.'}`);
+    rows,
+    `${chkFoot(s)}. ${s.evald < s.need ? 'الأرقام الأساسية ناقصة، والحكم هنا بيبقى تخمين.' : s.ratio >= 0.7 ? 'الأسهم دي بتتحرك أقوى من السوق لما يطلع.' : s.ratio >= 0.45 ? 'نص الشروط — محتاج متابعة مش دخول فوري.' : 'الشروط ضعيفة — أونيل كان بيبعد عن الحالات دي.'}`);
 }
 
 function stratWyckoff(o) {
@@ -3375,15 +3400,15 @@ function stratWyckoff(o) {
   const volR = num(o.avol) && o.avol > 0 && num(o.vol) ? o.vol / o.avol : null;
   let phase = 'غير محدد', cls = 'n', txt = 'الأرقام مش كفاية لتحديد المرحلة.';
   if (num(pos) && num(rsi)) {
-    if (pos < 35 && rsi < 45) { phase = 'تجميع محتمل'; cls = 'a'; txt = 'السعر قريب من قاع النطاق والزخم هادي — زي مرحلة تجميع. بتتأكد بصعود بحجم عالي.'; }
-    else if (pos > 60 && rsi >= 50) { phase = 'صعود (Markup)'; cls = 'g'; txt = 'السعر في النص الأعلى من النطاق والزخم موجب — مرحلة صعود.'; }
-    else if (pos > 80 && rsi >= 70) { phase = 'توزيع محتمل'; cls = 'r'; txt = 'قريب من القمة مع تشبع شرائي — احتمال توزيع، خد حذرك.'; }
+    if (pos > 80 && rsi >= 70) { phase = 'توزيع محتمل'; cls = 'r'; txt = 'قريب من القمة مع تشبع شرائي — احتمال توزيع، خد حذرك.'; }
     else if (pos < 40 && rsi < 40) { phase = 'هبوط (Markdown)'; cls = 'r'; txt = 'السعر في النص الأسفل والزخم ضعيف — مرحلة هبوط.'; }
+    else if (pos < 35 && rsi < 45) { phase = 'تجميع محتمل'; cls = 'a'; txt = 'السعر قريب من قاع النطاق والزخم هادي — زي مرحلة تجميع. بتتأكد بصعود بحجم عالي.'; }
+    else if (pos > 60 && rsi >= 50) { phase = 'صعود (Markup)'; cls = 'g'; txt = 'السعر في النص الأعلى من النطاق والزخم موجب — مرحلة صعود.'; }
   }
   return stratShell('وايكوف — مراحل السوق', phase, cls,
     'وايكوف بيقسّم السوق لتجميع وصعود وتوزيع وهبوط، وبيقرأ الطلب والعرض من الحجم والزخم.',
     [[num(pos) ? 2 : 0, `مكانه من نطاق 52 أسبوع <i>(${num(pos) ? nf(pos, 0) + '%' : 'غير متاح'})</i>`],
-     [num(rsi) ? 2 : 0, `RSI يومي <i>(${nf(rsi, 0)})</i>`],
+     [num(rsi) ? 2 : 0, `RSI يومي <i>(${num(rsi) ? nf(rsi, 0) : 'غير متاح'})</i>`],
      [volR == null ? 0 : volR >= 1.2 ? 1 : 2, `الحجم مقابل متوسطه <i>(${volR == null ? 'غير متاح' : nf(volR, 2) + '×'})</i>`]],
     txt);
 }
@@ -3392,13 +3417,16 @@ function stratDarvas(o) {
   const near = num(o.pos52) ? o.pos52 : null;
   const tight = num(o.atrp) ? o.atrp <= 2.5 : null;
   const boxHi = num(o.hi52) ? o.hi52 : null;
-  const ok = near != null && near >= 85 && tight === true;
-  return stratShell('صندوق دارفاس', ok ? 'قريب من كسر صندوق' : near != null && near < 50 ? 'لسه بعيد' : 'مراقبة', ok ? 'g' : near != null && near < 50 ? 'r' : 'a',
+  const ok = near != null && tight != null ? (near >= 85 && tight === true) : null;
+  const pill = ok === null ? { t: 'غير متاح', c: 'n' }
+    : ok ? { t: 'قريب من كسر صندوق', c: 'g' }
+    : near != null && near < 50 ? { t: 'لسه بعيد', c: 'r' } : { t: 'مراقبة', c: 'a' };
+  return stratShell('صندوق دارفاس', pill.t, pill.c,
     'دارفاس: السهم بيرتاح في صندوق ضيق، ولما يكسره لفوق بيبدأ حركة كبيرة. المفتاح: قرب من القمة + حركة هادية.',
-    [[near != null ? (near >= 85 ? 1 : near >= 60 ? 2 : 0) : 0, `قرب السعر من أعلى 52 أسبوع <i>(${near == null ? 'غير متاح' : nf(near, 0) + '%'})</i>`],
-     [tight === true ? 1 : tight === false ? 0 : 2, `حركة يومية ضيقة (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i>`],
+    [[near === null ? 0 : near >= 85 ? 1 : near >= 60 ? 2 : 0, `قرب السعر من أعلى 52 أسبوع <i>(${near == null ? 'غير متاح' : nf(near, 0) + '%'})</i>`],
+     [tight === null ? 0 : tight ? 1 : 0, `حركة يومية ضيقة (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i>`],
      [num(boxHi) ? 2 : 0, `سقف الصندوق (أعلى 52 أسبوع) <i>(${num(boxHi) ? nf(boxHi) + ' ج.م' : 'غير متاح'})</i>`]],
-    ok ? 'السهم في وضع صندوق دارفاس — راقب إغلاق واضح فوق سقف الصندوق مع حجم.' : 'الشروط مش مكتملة — يا إما بعيد عن القمة، يا إما حركته واسعة مش صندوق هادي.');
+    ok === null ? 'مكانه من النطاق أو ATR ناقص — الصندوق مش بيتقاس من غيرهم.' : ok ? 'السهم في وضع صندوق دارفاس — راقب إغلاق واضح فوق سقف الصندوق مع حجم.' : 'الشروط مش مكتملة — يا إما بعيد عن القمة، يا إما حركته واسعة مش صندوق هادي.');
 }
 
 function stratTurtle(o) {
@@ -3415,29 +3443,37 @@ function stratTurtle(o) {
 
 function stratMinervini(o) {
   const s50 = o.s50, s200 = o.s200;
-  const c = [
-    [num(s50) && s50 > 0, `السعر فوق متوسط 50 يوم <i>(${pct(s50, 1)})</i>`],
-    [num(s200) && s200 > 0, `السعر فوق متوسط 200 يوم <i>(${pct(s200, 1)})</i>`],
-    [num(s50) && num(s200) && s50 > s200, `متوسط 50 فوق 200 (ترتيب صحيح) <i>(${num(s50) && num(s200) ? bidi(nf(s50 - s200, 1) + ' نقطة') : 'غير متاح'})</i>`],
-    [num(o.pos52) && o.pos52 >= 75, `فوق 75% من نطاق 52 أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : 'غير متاح'})</i>`],
-    [num(o.hi52) && num(o.lo52) && o.hi52 / o.lo52 >= 1.3, `السهم طالع من قاعه (النطاق اتوسّع) <i>(${num(o.hi52) && num(o.lo52) ? bidi(nf(o.hi52 / o.lo52, 2) + '×') : 'غير متاح'})</i>`]
+  const both = num(s50) && num(s200);
+  const rows = [
+    [CHK(num(s50) && s50 > 0, num(s50)), `السعر فوق متوسط 50 يوم`, num(s50) ? pct(s50, 1) : 'غير متاح'],
+    [CHK(num(s200) && s200 > 0, num(s200)), `السعر فوق متوسط 200 يوم`, num(s200) ? pct(s200, 1) : 'غير متاح'],
+    [CHK(both && s50 > s200, both), `متوسط 50 فوق 200 (ترتيب صحيح)`, both ? bidi(nf(s50 - s200, 1) + ' نقطة') : 'غير متاح'],
+    [CHK(num(o.pos52) && o.pos52 >= 75, num(o.pos52)), `فوق 75% من نطاق 52 أسبوع`, num(o.pos52) ? nf(o.pos52, 0) + '%' : 'غير متاح'],
+    [CHK(num(o.hi52) && num(o.lo52) && o.hi52 / o.lo52 >= 1.3, num(o.hi52) && num(o.lo52)), `السهم طالع من قاعه (النطاق اتوسّع)`, num(o.hi52) && num(o.lo52) ? bidi(nf(o.hi52 / o.lo52, 2) + '×') : 'غير متاح']
   ];
-  const pass = c.filter((x) => x[0]).length;
-  return stratShell('قالب مينرفيني (SEPA)', `${bidi(pass + '/5')}`, pass >= 4 ? 'g' : pass >= 3 ? 'a' : 'r',
+  const s = chkSum(rows);
+  const pill = s.evald < s.need ? { t: 'التقييم غير متاح', c: 'n' }
+    : { t: bidi(s.pass + '/' + s.evald), c: s.ratio >= 0.8 ? 'g' : s.ratio >= 0.6 ? 'a' : 'r' };
+  return stratShell('قالب مينرفيني (SEPA)', pill.t, pill.c,
     'مينرفيني: السهم القوي بيبقى فوق متوسطاته ومرتّب صح وقريب من قمته — القالب ده أسرع فلتر للاتجاه.',
-    c.map(([ok, t]) => [ok ? 1 : 0, t]),
-    pass >= 4 ? 'السهم مطابق لقالب الاتجاه — القوة دي بتيجي عادة مع زخم.' : 'القالب مش مكتمل — مينرفيني كان بيستبعد الأسهم اللي تحت متوسطاتها.');
+    rows,
+    `${chkFoot(s)}. ${s.evald < s.need ? 'المتوسطات أو النطاق ناقصين — القالب مش بيتقاس على الناقص.' : s.ratio >= 0.8 ? 'السهم مطابق لقالب الاتجاه — القوة دي بتيجي عادة مع زخم.' : 'القالب مش مكتمل — مينرفيني كان بيستبعد الأسهم اللي تحت متوسطاتها.'}`);
 }
 
 function stratLivermore(o) {
   const s200 = o.s200, rsi = o.R60;
-  const ok = num(o.pos52) && o.pos52 >= 80 && num(s200) && s200 > 0;
-  return stratShell('ليفرمور — نقاط الدخول', ok ? 'قرب نقطة دخول' : 'مفيش نقطة', ok ? 'g' : 'n',
+  const nearHi = num(o.pos52) ? o.pos52 >= 80 : null;
+  const bigUp = num(s200) ? s200 > 0 : null;
+  const notHot = num(rsi) ? rsi < 75 : null;
+  const evald = [nearHi, bigUp, notHot].filter((x) => x !== null).length;
+  const ok = evald >= 2 && nearHi === true && bigUp === true && notHot !== false;
+  const pill = evald < 2 ? { t: 'غير متاح', c: 'n' } : ok ? { t: 'قرب نقطة دخول', c: 'g' } : { t: 'مفيش نقطة', c: 'n' };
+  return stratShell('ليفرمور — نقاط الدخول', pill.t, pill.c,
     'ليفرمور: مفيش حاجة جديدة تحت الشمس — اشتري عند اختراق قمة مؤكدة، واقفل بسرعة لو السهم خالفك.',
-    [[num(o.pos52) && o.pos52 >= 80 ? 1 : 0, `قريب من قمة 52 أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : 'غير متاح'})</i>`],
-     [num(s200) && s200 > 0 ? 1 : 0, `الاتجاه الكبير فوق 200 يوم <i>(${pct(s200, 1)})</i>`],
-     [num(rsi) && rsi < 75 ? 1 : num(rsi) ? 0 : 2, `مش متشبع لدرجة تمنع الدخول <i>(RSI ${nf(rsi, 0)})</i>`]],
-    ok ? 'السهم في منطقة اختراق — ليفرمور كان بيشتري القوة مش يشتري الضعف.' : 'مفيش اختراق مؤكد — الصبر جزء من الاستراتيجية.');
+    [[nearHi === null ? 2 : nearHi ? 1 : 0, `قريب من قمة 52 أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : 'غير متاح'})</i>`],
+     [bigUp === null ? 2 : bigUp ? 1 : 0, `الاتجاه الكبير فوق 200 يوم <i>(${num(s200) ? pct(s200, 1) : 'غير متاح'})</i>`],
+     [notHot === null ? 2 : notHot ? 1 : 0, `مش متشبع لدرجة تمنع الدخول <i>(${num(rsi) ? 'RSI ' + nf(rsi, 0) : 'غير متاح'})</i>`]],
+    evald < 2 ? 'الشرط الأول والاتجاه الكبير مش متاحين — مفيش حكم على نقطة الدخول.' : ok ? 'السهم في منطقة اختراق — ليفرمور كان بيشتري القوة مش يشتري الضعف.' : 'مفيش اختراق مؤكد — الصبر جزء من الاستراتيجية.');
 }
 
 function stratStage(o) {
