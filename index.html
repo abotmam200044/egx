@@ -2652,7 +2652,7 @@ function decisionTop(o, a) {
 
     <div class="dcard">
       <div class="dk">إشارات بنشوفها</div>
-      <div class="dnote" style="margin:2px 0 8px">دي مش درجة ولا حكم — دي الحاجات اللي بنقيسها على السهم، وكل واحدة مكتوب جنبها الرقم اللي اتقاس منها. مكان الدخول بيتقال من كارت «منطقة الدخول»، والاتجاه من الموديل المقاس في «الخطة باختصار» فوق.</div>
+      <div class="dnote" style="margin:2px 0 8px">الحاجات المقاسة على السهم، وكل واحدة جنبها رقمها.</div>
       <div class="dl"><span class="dnote">${bidi(D.live)} من ${bidi(D.sigs.length)} إشارات دخول شغالة</span></div>
       ${(() => { const m = fcMeasured(o.t);
         if (!m) return '';
@@ -2660,7 +2660,7 @@ function decisionTop(o, a) {
         return `<div class="dwhy2">الدرجة المقاسة على الموديل: ${txt} من ${bidi(100)}. الدرجة العالية معناها المتوقع أفضل من المتوسط على المدى ده — مش وعد، ومفيش توصية شراء أو بيع هنا.</div>`; })()}
       ${D.why ? `<div class="dwhy2">${D.why}</div>` : ''}
       <ul class="dwhy">${D.C.map((c) => `<li class="${c[2]}"><span class="ic">${c[2] === 'pos' ? '▲' : c[2] === 'neg' ? '▼' : '●'}</span><div>${c[3]} <i>(${c[4]})</i></div></li>`).join('')}</ul>
-      <div class="dnote" style="margin-top:8px">الدرجة المركّبة اللي كانت هنا اتشالت. قاست على ${bidi(96000)} حالة ومفرقتش: على الأسبوع كانت معكوسة (أعلى درجة بتطلع أضعف)، وعلى الشهر و٣ شهور الفرق مش معنوي. مفيش درجة على الصفحة من غير قياس وراها.</div>
+      <div class="dnote" style="margin-top:8px">الدرجة المركّبة اتشالت: ${bidi(96000)} حالة، مفرقتش، وعلى الأسبوع كانت معكوسة.</div>
     </div>
 
     ${decideScenarios(o, a, D)}
@@ -3184,7 +3184,7 @@ function anChartHTML(A, S2) {
     </svg>
     <div class="anaxis">
       <span>${gd(A.D[i0])}</span>
-      <span class="anleg"><i class="l1"></i>الإغلاق <i class="l2"></i>50 <i class="l3"></i>200 <i class="l4"></i>الهبوط من القمة</span>
+      <span class="anleg"><i class="l1"></i>الإغلاق <i class="l2"></i>50 <i class="l3"></i>200 <i class="l4"></i>البعد عن القمة</span>
       <span>${gd(A.D[n - 1])}</span>
     </div>
     <div class="anaxis2"><span>أعلى ${nf(hi)}</span><span>أدنى ${nf(lo)}</span><span>أقصى هبوط في النافذة ${pct(ddMin * 100, 1)}</span></div>
@@ -3272,7 +3272,7 @@ function anBodyHTML(o) {
     ${anChartHTML(A, S2)}
     ${anStatHTML(o, A, S2)}
     ${anBlocksHTML(o, A, S2)}
-    <div class="gnote">الشارت والأرقام فوق من سلسلة السهم نفسه (${bidi(S2.n)} جلسة، ${bidi(gd(S2.from))} لـ ${bidi(gd(S2.to))})، معدّلة عن التجزئة والتوزيعات. متوسط 50 و200 محسوبين على نفس السلسلة. الهبوط تحت الشارت مقاس من أعلى قمة قبله، مش من أول السلسلة.</div>`;
+    <div class="gnote">${bidi(S2.n)} جلسة · ${bidi(gd(S2.from))} → ${bidi(gd(S2.to))} · إغلاقات معدّلة عن التجزئة والتوزيعات · الهبوط مقاس من أعلى قمة قبله.</div>`;
 }
 
 function viewStock(t, tab) {
@@ -3396,7 +3396,7 @@ function viewStock(t, tab) {
         ${stratLivermore(o)}
         ${stratStage(o)}
       </div>
-      <div class="fdis">الاستراتيجيات دي حسابات من الأرقام المتاحة في الجلسة (سعر، متوسطات، RSI، ADX، تقلب، نطاق 52 أسبوع، قوائم مالية). كل واحدة نظرية معروفة مطبّقة على الأرقام، ومش توصية ولا ضمان — وقد تتفق أو تختلف، وده طبيعي.</div>
+      <div class="fdis">حسابات من أرقام الجلسة. مش توصية.</div>
     </details>
   </div>`;
 
@@ -3489,24 +3489,21 @@ function stratBuffett(o) {
     : s.ratio >= 0.5 ? { t: 'نص الشروط', c: 'a' } : { t: 'بعيد عن الشروط', c: 'r' };
   return `<div class="strat">
     <h3>طريقة بافيت <span class="pill ${lbl.c}">${lbl.t}</span></h3>
-    <div class="sub">شركة كويسة بسعر معقول — قيّمها كإنك هتمتلكها سنين، مش هتبيعها بكرة.</div>
     <ul>${chkList(rows)}</ul>
     <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">${chkFoot(s)}</div>
   </div>`;
 }
 function stratGraham(o) {
-  if (!num(o.graham)) return `<div class="strat"><h3>طريقة جراهام</h3><div class="sub">محتاج مكرر ربحية ومكرر دفترية — مش متاحين للسهم ده.</div><div class="empty" style="padding:12px">بيانات غير كافية</div></div>`;
+  if (!num(o.graham)) return `<div class="strat"><h3>طريقة جراهام</h3><div class="empty" style="padding:12px">بيانات غير كافية</div></div>`;
   const diff = o.mos;
   const ok = diff > 0;
   return `<div class="strat">
     <h3>القيمة العادلة (جراهام) <span class="pill ${ok ? 'g' : 'r'}">${ok ? 'أرخص من قيمتها' : 'أغلى من قيمتها'}</span></h3>
-    <div class="sub">حساب: الجذر التربيعي لـ(22.5 × ربح السهم × قيمة الدفتر) — رقم استرشادي للأرباح والدفاتر الحالية.</div>
     <div class="stats" style="margin-top:0">
       <div class="stat"><div class="k">السعر الحالي</div><div class="v">${nf(o.p)}</div></div>
       <div class="stat"><div class="k">القيمة العادلة</div><div class="v gold">${nf(o.graham)}</div></div>
       <div class="stat"><div class="k">هامش الأمان</div><div class="v ${diff > 0 ? 'up' : 'dn'}">${pct(diff, 1)}</div></div>
     </div>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">${ok ? `السعر أقل من القيمة العادلة — <b class="gold">فرصة</b> لو الأرباح مستمرة.` : `السعر أعلى من القيمة العادلة — محتاج نمو أرباح يبرر الفرق.`}</div>
   </div>`;
 }
 function stratTrend(o) {
@@ -3514,13 +3511,11 @@ function stratTrend(o) {
   const dn = num(o.s50) && num(o.s200) && o.s50 < 0 && o.s200 < 0;
   return `<div class="strat">
     <h3>تتبّع الاتجاه <span class="pill ${up ? 'g' : dn ? 'r' : 'a'}">${up ? 'اتجاه صاعد' : dn ? 'اتجاه هابط' : 'مختلط'}</span></h3>
-    <div class="sub">الفكرة: امشي مع الترند — سعر فوق متوسط 50 و200 يوم = صاعد.</div>
     <ul>
       <li><span class="ic ${num(o.s50) && o.s50 > 0 ? 'ok' : 'no'}">${num(o.s50) && o.s50 > 0 ? '✓' : '✕'}</span><div>مكانه من متوسط 50 يوم <i>(${pct(o.s50, 1)})</i></div></li>
       <li><span class="ic ${num(o.s200) && o.s200 > 0 ? 'ok' : 'no'}">${num(o.s200) && o.s200 > 0 ? '✓' : '✕'}</span><div>مكانه من متوسط 200 يوم <i>(${pct(o.s200, 1)})</i></div></li>
       <li><span class="ic ${num(o.aD) && o.aD >= 25 ? 'ok' : 'mid'}">${num(o.aD) && o.aD >= 25 ? '✓' : '●'}</span><div>قوة الاتجاه ADX <i>(${nf(o.aD, 0)}${num(o.aD) && o.aD >= 25 ? ' — قوي' : ' — ضعيف/عرضي'})</i></div></li>
     </ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">${up ? 'شروط الاتجاه الصاعد متحققة — الدخول مع التصحيحات أفضل من المطاردة.' : dn ? 'الاتجاه هابط — الشرا هنا التقاط سكين إلا لو فيه انعكاس مؤكد.' : 'الاتجاه مش واضح — استنى إغلاق فوق/تحت المتوسطات يحدد الاتجاه.'}</div>
   </div>`;
 }
 function stratMomentum(o) {
@@ -3528,11 +3523,9 @@ function stratMomentum(o) {
   const l = vlabel(sc);
   return `<div class="strat">
     <h3>الزخم <span class="pill ${l.c}">${l.t}</span></h3>
-    <div class="sub">الفكرة: اللي بيكسب في آخر شهر/3 شهور غالبًا بيكمل — والعكس.</div>
     <div class="stats" style="margin-top:0">
       ${[['أسبوع', o.pw], ['شهر', o.pm], ['3 شهور', o.p3m], ['6 شهور', o.p6m]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls(v)}">${pct(v)}</div></div>`).join('')}
     </div>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">تقييم الزخم <b class="gold">${num(sc) ? sc.toFixed(0) : '—'}</b>/100</div>
   </div>`;
 }
 function stratReversion(o) {
@@ -3540,13 +3533,11 @@ function stratReversion(o) {
   const state = !num(r) ? 'غير متاح' : r >= 70 ? 'تشبع شرائي — احتمال هبوط تصحيحي' : r <= 30 ? 'تشبع بيعي — احتمال ارتداد' : 'في المنطقة الوسطى';
   return `<div class="strat">
     <h3>الارتداد (عكس الاتجاه) <span class="pill ${num(r) && r <= 30 ? 'g' : num(r) && r >= 70 ? 'a' : 'n'}">${num(r) && r <= 30 ? 'فرصة ارتداد' : num(r) && r >= 70 ? 'حذر' : 'محايد'}</span></h3>
-    <div class="sub">الفكرة: السهم المتبهدل أوي بيرتد، واللي طار أوي بيهدى. تُستخدم مع الدعم والمقاومة، مش لوحدها.</div>
     <ul>
       <li><span class="ic ${num(r) && r <= 30 ? 'ok' : 'mid'}">●</span><div>RSI يومي <i>(${nf(r, 0)})</i> — ${state}</div></li>
       <li><span class="ic ${num(o.pos52) && o.pos52 <= 20 ? 'ok' : 'mid'}">●</span><div>مكانه من نطاق 52 أسبوع <i>(${num(o.pos52) ? nf(o.pos52, 0) + '%' : '—'})</i></div></li>
       <li><span class="ic ${num(o.s200) && o.s200 < -10 ? 'ok' : 'mid'}">●</span><div>بعده عن متوسط 200 يوم <i>(${pct(o.s200, 1)})</i></div></li>
     </ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">${num(r) && r <= 30 ? 'في منطقة يبان فيها الارتداد، بس استنى شمعة تأكيد قبل الدخول.' : 'مفيش إفراط واضح في البيع أو الشرا يميّز الاستراتيجية دي دلوقتي.'}</div>
   </div>`;
 }
 function stratRisk(o) {
@@ -3558,13 +3549,11 @@ function stratRisk(o) {
     : rs >= 70 ? { t: 'مخاطرة منخفضة', c: 'g' } : rs >= 50 ? { t: 'مخاطرة متوسطة', c: 'a' } : { t: 'مخاطرة عالية', c: 'r' };
   return `<div class="strat">
     <h3>المخاطرة والسيولة <span class="pill ${l.c}">${l.t}</span></h3>
-    <div class="sub">قبل أي صفقة: تعرف تخسر كام وتخرج إمتى؟ الأرقام دي بتقولك السهم بيتحرك قد إيه في اليوم.</div>
     <ul>
       <li><span class="ic mid">●</span><div>تقلب يومي (ATR) <i>(${num(o.atrp) ? nf(o.atrp, 1) + '%' : 'غير متاح'})</i></div></li>
       <li><span class="ic mid">●</span><div>بيتا <i>(${num(o.beta) ? nf(o.beta, 2) : 'غير متاح'})</i></div></li>
       <li><span class="ic ${L.c === 'g' ? 'ok' : L.c === 'r' ? 'no' : 'mid'}">${L.c === 'g' ? '✓' : L.c === 'r' ? '✕' : '—'}</span><div>سيولة <i>(${!num(o.turn) ? 'غير متاح' : o.turn < 0.01 ? bidi(nf(o.vol, 0)) + ' سهم · ' + bidi(nf(o.turn > 0 ? o.turn * 1000000 : (num(o.vol) ? o.vol * o.p : 0), 0)) + ' جنيه في الجلسة — ' + L.t : mil(o.turn) + ' مليون جنيه — ' + L.t})</i></div></li>
     </ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">درجة الهدوء ${num(rs) ? bidi(nf(rs, 0)) : '—'} من ${bidi(100)} (أعلى = أهدأ) — من التقلب والبيتا وATR${thin ? ' · السيولة تحت 2 مليون بتخلي المخاطرة عالية مهما كان التقلب' : ''}</div>
   </div>`;
 }
 
@@ -3572,9 +3561,7 @@ function stratRisk(o) {
 function stratShell(title, pill, pillCls, sub, rows, verdict) {
   return `<div class="strat">
     <h3>${title} <span class="pill ${pillCls}">${pill}</span></h3>
-    <div class="sub">${sub}</div>
     <ul>${rows.map(([ok, t]) => `<li><span class="ic ${ok === 1 ? 'ok' : ok === 0 ? 'no' : 'mid'}">${ok === 1 ? '✓' : ok === 0 ? '✕' : '●'}</span><div>${t}</div></li>`).join('')}</ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">${verdict}</div>
   </div>`;
 }
 
@@ -3588,7 +3575,6 @@ function stratPNF(o) {
   const pctBox = clamp((at / cols) * 100, 0, 100);
   return `<div class="strat">
     <h3>شارت الصناديق PNF <span class="pill ${up === true ? 'g' : up === false ? 'r' : 'n'}">${up === true ? 'عمود X صاعد' : up === false ? 'عمود O هابط' : 'مش واضح'}</span></h3>
-    <div class="sub">الفكرة: بنشيل عامل الوقت وبنقيس الحركة بصناديق. هنا الصندوق = متوسط الحركة اليومية (ATR)، فبنقيس السهم فين جوه نطاق 52 أسبوع.</div>
     <div class="pnf"><div class="pnftrack"><i style="inset-inline-start:${pctBox}%"></i></div>
       <div class="pnflbl"><span>أدنى 52 أسبوع</span><span>أعلى 52 أسبوع</span></div></div>
     <ul>
@@ -3597,7 +3583,6 @@ function stratPNF(o) {
       <li><span class="ic ${up === true ? 'ok' : up === false ? 'no' : 'mid'}">${up === true ? '✓' : up === false ? '✕' : '●'}</span><div>العمود الحالي <i>(${col} — ${up === true ? 'صعود' : up === false ? 'هبوط' : 'انتقال'})</i></div></li>
       <li><span class="ic mid">●</span><div>اللي بيحدد العمود <i>(20 يوم ${num(o.s20) ? pct(o.s20, 1) : 'غير متاح'} · 50 يوم ${num(o.s50) ? pct(o.s50, 1) : 'غير متاح'})</i></div></li>
     </ul>
-    <div style="margin-top:10px;font-size:12.5px;color:var(--mut)">ده PNF مبسّط من الأرقام المتاحة (مفيش عندنا سلسلة أسعار يومية كاملة): الإشارة تتأكد لو السعر كسر أعلى 52 أسبوع بصندوقين فوق القمة، أو كسر القاع بصندوقين تحته.</div>
   </div>`;
 }
 
@@ -3984,7 +3969,7 @@ function dxWhy(c) {
   if (num(c.ret5)) p.push('٥ جلسات ' + pct(c.ret5, 1));
   if (num(c.rsi)) p.push('RSI ' + bidi(nf(c.rsi, 0)));
   if (num(c.pos52)) p.push(bidi(nf(c.pos52, 0)) + '% من النطاق');
-  if (num(c.rs)) p.push('قوة نسبية ' + bidi(nf(c.rs, 0)));
+  if (num(c.rs)) p.push('قوة نسبية ' + bidi(nf(c.rs, 1)) + ' نقطة');
   return p.join(' · ');
 }
 function decideStyle() {
@@ -4088,10 +4073,10 @@ function viewDecide() {
     </div>
     <div class="sechd" style="margin-top:18px"><h2>سجل القواعد</h2><span class="hint">اللي عدّى واللي ما عدّاش</span></div>
     <div class="dxwrap"><table class="dxtab"><tr><th>القاعدة</th><th class="c2">البلوك</th><th class="c3">بتقتل/يوم</th><th class="c4">اللي عدّى</th><th class="c5">اللي اتقتل</th><th>الفرق</th><th>t</th><th class="c8">وسيط الأطوار</th><th>الحالة</th></tr>${rows}</table></div>
-    <div class="pnote">الفرق = متوسط عائد الخمس جلسات للأسهم اللي عدّت ناقص اللي اتقتلت، بالنقاط المئوية وبعد التكلفة. القواعد اللي طلعت بالعكس (تحت ٢٠٠ يوم نازل، وتقلب شاذ) اتقفلت ومش بتدخل القرار — وسايبينها معروضة لأنها اتقاست وطلعت غلط. المشكك شغال بقاعدة واحدة، ولسه تحت السقف، ومكتوب جنبها إنها تحته.</div>
+    <div class="pnote">الفرق = عائد ٥ جلسات للأسهم اللي عدّت ناقص اللي اتقتلت، بعد التكلفة. اللي تحت الصفر مقفولة.</div>
     <div class="sechd" style="margin-top:18px"><h2>القرار والسبب لكل سهم</h2><span class="hint">${bidi(shownCards.length)} سهم${DF ? ' · مقفول على ' + (DF === 'skeptic' ? 'رفض المشكك' : DF === 'thin' ? 'خارج الفلتر' : DF === 'buy' ? 'شراء' : DF === 'wait' ? 'استنى' : 'لا') : ''}</span></div>
     <div class="dxgrid">${cards}</div>
-    <div class="pnote">شراء = اتجاه يومي فوق متوسط ٥٠ ومكان في أعلى ٢٠٪ من درجة الأسبوع، والمشكك مااعترضش. استنى = في القايمة بس شرط ناقص. لا = المشكك رفض أو الزخم ضعيف. خارج الفلتر = متوسط تداوله تحت ٢ مليون جنيه في اليوم، فمفيش حجم مركز محسوب عليه. كل الأرقام من إغلاق الجلسة، والوقف من ATR14 × ٢.</div>
+    <div class="pnote">شراء = فوق متوسط ٥٠ يومي + أعلى ٢٠٪ من درجة الأسبوع + مفيش رفض. استنى = شرط ناقص. لا = رفض أو زخم ضعيف. خارج الفلتر = تداول تحت ٢ مليون/يوم. الوقف = ATR14 × ٢.</div>
   </div>`;
 }
 /* السلة: واحد لكل قطاع. المقاس على ١٢ سنة إن كده أقل تركيز بنفس المكسب */
@@ -4405,7 +4390,7 @@ function viewPicks(sub) {
       <div class="pabout">${sec.about}</div>
       ${dayTabs}
       <div class="pabout"><b>${sel.nm} ${sel.label}</b> — ${sel.st === 'today' ? 'جلسة النهاردة' : 'لسه جاية'}، على بعد ${bidi(fcSess(sel.h))} من آخر إغلاق (${bidi(fcd(sel.lastTo))}). ${bidi(upN)} متوقع يطلع · ${bidi(flatN)} مفيش ميل واضح · ${bidi(dnN)} متوقع ينزل.</div>
-      <div class="pnote">الدرجة مقاسة على تاريخ البورصة، مش رأي. الأسبوع بيكسب السوق في كل بدايات القياس. الشهر بيتغير حسب بداية القياس، و٣ شهور لسه من غير دليل. الدخول سعر الجلسة، والستوب حد المدى ٨٠٪. الاتجاه من الدرجة: ٦٠ وفوق متوقع يطلع، ٤٠ وتحت متوقع ينزل، بينهم مفيش ميل. والقايمة بعد فلتر سيولة: تداول ٢ مليون جنيه في اليوم على الأقل، لأن الميزة نفسها بتضعف تحت كده. مفيش توصية شراء أو بيع.</div>
+      <div class="pnote">مقاسة على التاريخ، مش رأي: الأسبوع بيكسب السوق في كل بدايات القياس، الشهر بيتغير حسب البداية، ٣ شهور من غير دليل. الدرجة ٦٠+ متوقع تطلع، ٤٠− متوقع تنزل. فلتر ٢ مليون/يوم.</div>
       <div class="picks" style="display:grid;gap:8px">${body}</div>
     </div>`;
   }
@@ -4430,7 +4415,7 @@ function viewPicks(sub) {
     ${basketHTML(hz)}
     ${regimeLine()}
     ${hzKey === 'd' ? `<div class="allocbad">تبويب بكره بنفس ترتيب الأسبوع — الفرق في الستوب بس. مفيش إشارة مقاسة على جلسة واحدة بتغطي التكلفة، فخده كترتيب مش كصفقة ليوم واحد.</div>` : ''}
-    <div class="pnote">الدرجة مقاسة على تاريخ البورصة، مش رأي. الأسبوع بيكسب السوق في كل بدايات القياس. الشهر بيتغير حسب بداية القياس، و٣ شهور لسه من غير دليل. الدخول سعر الجلسة، والستوب حد المدى ٨٠٪. الاتجاه من الدرجة: ٦٠ وفوق متوقع يطلع، ٤٠ وتحت متوقع ينزل، بينهم مفيش ميل. والميزة بتضعف في الأسهم قليلة السيولة. مفيش توصية شراء أو بيع.</div>${trackBlock()}${rankBlock()}${ptrackBlock()}
+    <div class="pnote">مقاسة على التاريخ: الأسبوع بيكسب السوق في كل بدايات القياس، الشهر بيتغير حسب البداية، ٣ شهور من غير دليل. ٦٠+ متوقع تطلع، ٤٠− متوقع تنزل. الميزة بتضعف في قليل السيولة.</div>${trackBlock()}${rankBlock()}${ptrackBlock()}
     <div class="picks" style="display:grid;gap:8px">${body}</div>${evidenceHTML()}
   </div>`;
 }
