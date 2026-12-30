@@ -1590,15 +1590,16 @@ function trackBlock() {
   const sgn = (x) => (x > 0 ? '+' : '−') + nf(Math.abs(x), 2) + '%';
   /* الرقم الواحد كان بيطلع أحسن من الحقيقة: نفس القياس من بدايات مختلفة بيدّي نتايج مختلفة.
      فبنعرض الوسيط على كل البدايات، والمدى جنبه. */
+  const n1 = (x) => `<span class="bidi">${sgn(x)}</span>`;
   const row = (lbl, v, href) => {
     if (!v || !num(v.edge)) return '';
     const p = v.phase && num(v.phase.median) ? v.phase : null;
     const t = num(v.t) ? v.t : null;
     const weak = t != null && t < 2;
-    let right = `${sgn(p ? p.median : v.edge)} وسطي`;
-    if (p && num(p.min) && num(p.max)) right += ` · من ${sgn(p.min)} لـ ${sgn(p.max)}`;
+    let right = `${n1(p ? p.median : v.edge)} وسطي`;
+    if (p && num(p.min) && num(p.max)) right += ` · من ${n1(p.min)} لـ ${n1(p.max)}`;
     if (weak) right += ' · مش موثوق';
-    return `<a href="${href}" style="display:flex;justify-content:space-between;gap:10px;margin-top:5px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none"><b>${bidi(lbl)}</b><span style="color:${weak ? 'var(--warn)' : 'var(--txt)'}">${bidi(right)}</span></a>`;
+    return `<a href="${href}" style="display:flex;justify-content:space-between;gap:10px;margin-top:5px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none"><b>${bidi(lbl)}</b><span style="color:${weak ? 'var(--warn)' : 'var(--txt)'}">${right}</span></a>`;
   };
   return `<div class="pnote" style="margin-top:10px"><b>لو اتبعت الترشيحات</b> — أعلى ${bidi(10)} بوزن متساوي، فوق السوق، من كل بدايات القياس:
     ${row('أسبوع', w, '#/picks/trd')}${row('شهر', m, '#/picks/inv')}${row('٣ شهور', q, '#/picks/inv')}</div>`;
@@ -3765,7 +3766,7 @@ function pickRow(r, i, isBest) {
       <span class="pks">${bidi(nf(r.score, 1))}<small>/100</small></span></div>
     <div class="pkd ${r.dir.k}">${r.dir.t}</div>
     <div class="pkl"><span>دخول <b>${bidi(nf(r.p))}</b></span><span>ستوب <b>${bidi(nf(r.stop))}</b></span><span>خسارة <b>${bidi(nf(r.loss, 1) + '%')}</b> لو نزل</span></div>
-    <div class="pkb">${streakTxt(r.o.t, r.hz.h) ? streakTxt(r.o.t, r.hz.h) + ' · ' : ''}${pickWhy(r.o, r.hz) ? pickWhy(r.o, r.hz) + ' · ' : ''}الدرجة من مزيج مقاس · فوق سقف المدى&nbsp;${bidi(nf(r.above, 1) + '%')} · تحت الستوب&nbsp;${bidi(nf(r.below, 1) + '%')}</div>
+    <div class="pkb">${streakTxt(r.o.t, r.hz.h) ? streakTxt(r.o.t, r.hz.h) + ' · ' : ''}${pickWhy(r.o, r.hz) ? pickWhy(r.o, r.hz) + ' · ' : ''}<span style="white-space:nowrap">الدرجة من مزيج مقاس</span> · <span style="white-space:nowrap">فوق سقف المدى ${bidi(nf(r.above, 1) + '%')}</span> · <span style="white-space:nowrap">تحت الستوب ${bidi(nf(r.below, 1) + '%')}</span></div>
   </div>`;
 }
 
