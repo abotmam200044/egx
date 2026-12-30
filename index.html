@@ -4371,7 +4371,7 @@ function viewDecide() {
       <div class="dxrow"><b>الزخم</b>ترتيب ${bidi(nf(c.pct, 0))} من ${bidi(100)} · قوة نسبية ${bidi(nf(c.rs, 0))} نقطة · RSI ${bidi(nf(c.rsi, 0))} · عائد ٥ جلسات ${bidi(nf(c.ret5, 1))}%</div>
       <div class="dxrow"><b>المخاطر</b>ATR ${bidi(nf(c.atr, 2))} · الوقف ${bidi(nf(c.stop, 2))} على بعد ${bidi(nf(c.riskPct, 1))}% تحت · حجم المركز ${bidi(nf(c.sizePct, 1))}% من رأس المال · سقف السيولة ${bidi(nf(c.advCap, 0))} ج.م في اليوم</div>
       <div class="dxrow"><b>المشكك</b>${(c.vetoes && c.vetoes.length) ? 'رفض' : (c.flags && c.flags.length) ? 'تنبيه بس' : 'مفيش اعتراض'}</div>
-      <div class="dxwhy">${dxWhy(c)}</div>${flipLine(c)}${buyHist(c)}${c.call === 'شراء' ? '<div class="dxmark">سجل الشاشة على إشاراتها: ٤٢٪ كسبوا السوق</div>' : ''}</a>`;
+      <div class="dxwhy">${dxWhy(c)}</div>${flipLine(c)}${buyHist(c)}${c.call === 'شراء' ? '<div class="dxmark">سجل الشاشة على إشاراتها: ' + bidi(42) + '٪ كسبوا السوق</div>' : ''}</a>`;
   }).join('');
   return `<div class="sec dx">${decideStyle()}${head}
     ${sigPerfHTML()}
@@ -4387,7 +4387,7 @@ function viewDecide() {
     <div class="sechd" style="margin-top:18px"><h2>سجل القواعد</h2><span class="hint">اللي عدّى واللي ما عدّاش</span></div>
     <div class="dxwrap"><table class="dxtab"><tr><th>القاعدة</th><th class="c2">البلوك</th><th class="c3">بتقتل/يوم</th><th class="c4">اللي عدّى</th><th class="c5">اللي اتقتل</th><th>الفرق</th><th>t</th><th class="c8">وسيط الأطوار</th><th>الحالة</th></tr>${rows}</table></div>
     <div class="pnote">الفرق = عائد ٥ جلسات للأسهم اللي عدّت ناقص اللي اتقتلت، بعد التكلفة. اللي تحت الصفر مقفولة.</div>
-    <div class="dxverdict">الإشارات دي ما غلبتش السوق في ١١ سنة — ${bidi(42)}٪ بس منها كسبت السوق، ووسيط الصفقة صفر قبل التكلفة. يعني «شراء» هنا فلتر للحاجات اللي تستاهل النظر، مش سبب للشراء.</div>
+    <div class="dxverdict">الإشارات دي ما غلبتش السوق في ${bidi(11)} سنة — ${bidi(42)}٪ بس منها كسبت السوق، ووسيط الصفقة صفر قبل التكلفة. يعني «شراء» هنا فلتر للحاجات اللي تستاهل النظر، مش سبب للشراء.</div>
     <div class="sechd" style="margin-top:18px"><h2>القرار والسبب لكل سهم</h2><span class="hint">${bidi(shownCards.length)} سهم${DF ? ' · مقفول على ' + (DF === 'skeptic' ? 'رفض المشكك' : DF === 'thin' ? 'خارج الفلتر' : DF === 'buy' ? 'شراء' : DF === 'wait' ? 'استنى' : 'لا') : ''}</span></div>
     <div class="dxgrid">${cards}</div>
     <div class="pnote">سطر «نفس الإشارة» محسوب من سلسلة السهم نفسه: كل مرة تحققت فيها شروط الشراء الأربعة قبل كده، وعائد ٥ و١٠ و٢٠ جلسة بعدها، بعد ٠.٣٪ تكلفة. الشروط ثابتة، ومفيش ضبط عليها.</div>
