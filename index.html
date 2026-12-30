@@ -1857,14 +1857,18 @@ function fcModelHTML(o) {
   if (!call) {
     return `<div class="mcall"><div class="mchd"><b>قراية الموديل</b><span>لسه مفيش قراية للسهم ده</span></div><div class="mcempty">بتتكتب بعد كل إغلاق — ومش بنكتبها بالإيد.</div></div>`;
   }
-  const c = fcPlanCore(o);
-  const best = c.k === 'ok' ? c.best : null;
-  const arith = best ? fcDirOf(best) : null;
+  /* المقارنة بتتاخد من الدرجة المقاسة نفسها، مش من «الأنسب» — عشان لما الآفاق تتعادل
+     ميقولش «الأرقام مش كفاية» وفوقه في نفس الصفحة رقم واضح. */
+  const mh = fcMeasured(o.t);
+  const mTop = mh && mh.length ? mh.slice().sort((a, b2) => b2.v - a.v)[0] : null;
+  const arith = mTop ? (mTop.v >= 60 ? { k: 'up', t: 'متوقع يطلع', nm: mTop.nm, v: mTop.v }
+    : mTop.v <= 40 ? { k: 'dn', t: 'متوقع ينزل', nm: mTop.nm, v: mTop.v }
+    : { k: 'flat', t: 'مفيش ميل واضح', nm: mTop.nm, v: mTop.v }) : null;
   const k = call.dir === 'up' ? 'up' : call.dir === 'dn' ? 'dn' : 'flat';
   const agree = !arith ? null : (arith.k === 'flat' ? k === 'flat' : arith.k === k);
   const cmp = arith == null
     ? `<div class="mccmp">الأرقام على السهم ده مش كفاية لحكم على أي مدى، فالقراية واقفة لوحدها من غير مقارنة.</div>`
-    : `<div class="mccmp${agree ? '' : ' bad'}">${agree ? 'الموديل والأرقام متفقين' : 'الموديل شايف غير الأرقام'} — الأرقام على ${bidi(best.P.plain)}: ${arith.t}.</div>`;
+    : `<div class="mccmp${agree ? '' : ' bad'}">${agree ? 'الموديل والدرجة المقاسة متفقين' : 'الموديل شايف غير الدرجة المقاسة'} — الدرجة على ${bidi(arith.nm)} ${bidi(nf(arith.v, 1))} من ${bidi(100)}: ${arith.t}.</div>`;
   const sc = CALLS.score && CALLS.score.n >= 20
     ? `<div class="mccmp">سجل الموديل المقاس: صح في ${bidi(nf(CALLS.score.hit, 1) + '%')} من ${bidi(CALLS.score.n)} قراية اتقاست.</div>`
     : `<div class="mccmp">سجل الموديل لسه مش كفاية — محتاج ${bidi(20)} قراية مقاسة على الأقل قبل ما ينشر رقم.</div>`;
