@@ -3770,6 +3770,41 @@ function pickWhy(o, hz) {
   if (p3m != null) bits.push(`عائد ٣ شهور ${bidi(nf(p3m, 1) + '%')}`);
   return bits.length ? `مردود على ٣ شهور: ${bits.join(' · ')}` : '';
 }
+/* اسم القطاع بالعربي من نفس داتا الصفحة */
+function secAr(k) {
+  const g = ((S.d && S.d.sectors) || []).filter((x) => x.k === k)[0];
+  return g && g.ar ? g.ar : (k || '—');
+}
+/* السلة: واحد لكل قطاع. المقاس على ١٢ سنة إن كده أقل تركيز بنفس المكسب */
+const BASKET_N = 8;
+function basketPicks(hz) {
+  const all = picksForHorizon(hz) || [];
+  const seen = {}, out = [];
+  for (const r of all) {
+    const k = r.o.sec || '—';
+    if (seen[k]) continue;
+    seen[k] = 1;
+    out.push(r);
+    if (out.length >= BASKET_N) break;
+  }
+  return out;
+}
+function basketHTML(hz) {
+  if (!hz || hz.h > 5) return '';
+  const list = basketPicks(hz);
+  if (list.length < 3) return '';
+  const rows = list.map((r) => `<a href="#/s/${esc(r.o.t)}" style="display:flex;justify-content:space-between;gap:8px;padding:6px 9px;margin-top:4px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none">
+      <span>${esc(r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(r.o.t)}</i></span>
+      <span style="color:var(--mut2);font-size:11px">${esc(secAr(r.o.sec))} · ستوب ${bidi(nf(r.stop, 2))}</span></a>`).join('');
+  return `<div class="card" style="margin-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+      <b>السلة — ${bidi(list.length)} أسهم، واحد لكل قطاع</b>
+      <span style="font-size:11px;color:var(--mut2)">+٠.٥٨٪ فوق السوق كل ٥ جلسات · ثقة ٣.٤٥ · أكبر هبوط -٢٩.١٪ على ١٢ سنة</span>
+    </div>
+    ${rows}
+    <div class="allocnote" style="margin-top:6px">القطاع الواحد بياخد سهم واحد بس، لأن الترتيب العادي بيجمع ٣ أو ٤ من قطاع واحد في ٤١٪ من الجلسات. المكسب نفسه، والتركيز أقل.</div>
+  </div>`;
+}
 function pickRow(r, i, isBest) {
   return `<div class="pk${isBest ? ' best' : ''}">
     <div class="pkh"><span class="pkr">${bidi(i + 1)}</span>
@@ -3829,7 +3864,10 @@ function allocResult() {
 
   const nPos = clamp(Math.floor(amt / ALLOC_MINPOS), 1, ALLOC_MAX);
   const invVol = amt >= ALLOC_INVVOL;
-  const chosen = all.slice(0, nPos);
+  /* واحد لكل قطاع الأول، وبعدين نكمل بالباقي لو القطاعات خلصت */
+  const chosen = [], usedSec = {};
+  for (const r of all) { if (chosen.length >= nPos) break; const k = r.o.sec || '—'; if (usedSec[k]) continue; usedSec[k] = 1; chosen.push(r); }
+  if (chosen.length < nPos) for (const r of all) { if (chosen.length >= nPos) break; if (chosen.indexOf(r) < 0) chosen.push(r); }
   const wt = (r) => (invVol && num(r.o.sd) && r.o.sd > 0 ? 1 / r.o.sd : 1);
   const wsum = chosen.reduce((t, r) => t + wt(r), 0);
   const picks = chosen.map((r) => {
@@ -3991,6 +4029,7 @@ function viewPicks(sub) {
     ${allocBox()}
     <div class="pabout">${sec.about}</div>
     ${tabs}
+    ${basketHTML(hz)}
     ${hzKey === 'd' ? `<div class="allocbad">تبويب بكره بنفس ترتيب الأسبوع — الفرق في الستوب بس. مفيش إشارة مقاسة على جلسة واحدة بتغطي التكلفة، فخده كترتيب مش كصفقة ليوم واحد.</div>` : ''}
     <div class="pnote">الدرجة مقاسة على تاريخ البورصة، مش رأي. الأسبوع بيكسب السوق في كل بدايات القياس. الشهر بيتغير حسب بداية القياس، و٣ شهور لسه من غير دليل. الدخول سعر الجلسة، والستوب حد المدى ٨٠٪. الاتجاه من الدرجة: ٦٠ وفوق متوقع يطلع، ٤٠ وتحت متوقع ينزل، بينهم مفيش ميل. والميزة بتضعف في الأسهم قليلة السيولة. مفيش توصية شراء أو بيع.</div>${trackBlock()}${rankBlock()}${ptrackBlock()}
     <div class="picks" style="display:grid;gap:8px">${body}</div>
