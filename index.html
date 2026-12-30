@@ -668,6 +668,8 @@ html[data-theme="light"] .hero{background:#0B0C0E;box-shadow:0 20px 40px -30px r
 .tile .tv small{font-size:10px;font-weight:500;color:var(--mut2);letter-spacing:0;margin-inline-start:4px}
 .tile .td{font-size:12px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums}
 a.tile:hover{background:var(--card2)}
+.tilego{cursor:pointer}
+.tilego .tv small{display:block;font-size:10px;color:var(--mut2);font-weight:600;margin-top:2px}
 @media (min-width:1024px){
   .tiles{grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch}
   .tile{padding:18px 20px}
@@ -2742,7 +2744,7 @@ const FRAMES = [
 const W_KEY = 'egx_watch_v1';
 
 /* ================== الحالة ================== */
-const S = { d: null, byT: {}, ask: { step: 0 }, askMed: null, sort: { k: 'overall', dir: -1 }, q: '', scrHor: 'all', scrSec: 'all', scrMin: 0, scrFc: 'all', homeSec: null, editPos: null, mvMode: 'up', mvMin: 1, secBy: {}, mktVol: null, goldTried: false };
+const S = { d: null, byT: {}, df: null, ask: { step: 0 }, askMed: null, sort: { k: 'overall', dir: -1 }, q: '', scrHor: 'all', scrSec: 'all', scrMin: 0, scrFc: 'all', homeSec: null, editPos: null, mvMode: 'up', mvMin: 1, secBy: {}, mktVol: null, goldTried: false };
 
 /* ================== الهيدر ================== */
 function head() {
@@ -2905,20 +2907,10 @@ function viewHome() {
             <div class="tv">${g21 ? nf(g21.buy, 0) : '—'}<small>ج.م/جرام</small></div>
             <div class="td ${cls(gCh)}">${gCh == null ? '—' : pct(gCh, 2)}</div>
           </a>
-          <div class="tile">
-            <div class="tk">EGX 30</div>
-            <div class="tv">${nf(idxBy('EGX 30').v, 0)}</div>
-            <div class="td ${cls(idxBy('EGX 30').ch)}">${pct(idxBy('EGX 30').ch, 2)}</div>
-          </div>
-          <div class="tile">
-            <div class="tk">EGX 70</div>
-            <div class="tv">${nf(idxBy('EGX 70').v, 0)}</div>
-            <div class="td ${cls(idxBy('EGX 70').ch)}">${pct(idxBy('EGX 70').ch, 2)}</div>
-          </div>
-          <div class="tile tile-usd">
-            <div class="tk">الدولار / جنيه</div>
-            <div class="tv">${FX ? nf(FX.usdEgp, 2) : '—'}</div>
-            <div class="td muted">سعر يومي</div>
+          <div class="tile tilego" data-sec="${esc(best.k)}" role="link" tabindex="0">
+            <div class="tk">أقوى قطاع — ${esc(best.ar)}</div>
+            <div class="tv ${cls(best.avgch)}">${pct(best.avgch)}<small>متوسط القطاع</small></div>
+            <div class="td">${bidi(best.n)} سهم · تداول ${mil(best.turn)}م · افتح فلتر القطاع ›</div>
           </div>
         </div>
       </div>
@@ -3515,39 +3507,6 @@ function viewWatch() {
 
 
 /* ================== محفظتي ================== */
-function posBox(o) {
-  const p = posOf(o.t);
-  const editing = S.editPos === o.t;
-  if (p && !editing) {
-    const cost = p.q * p.c, val = p.q * o.p, pl = val - cost, plp = cost ? (pl / cost) * 100 : null;
-    return `<div class="card posbox">
-      <div class="ph"><b>مركزك في ${esc(o.t)}</b><span class="pill ${pl >= 0 ? 'g' : 'r'}">${pl >= 0 ? 'ربح' : 'خسارة'} ${pct(plp)}</span></div>
-      <div class="stats" style="margin-top:0">
-        <div class="stat"><div class="k">الكمية</div><div class="v">${nf(p.q, 0)}</div></div>
-        <div class="stat"><div class="k">متوسط التكلفة</div><div class="v">${nf(p.c)}</div></div>
-        <div class="stat"><div class="k">التكلفة</div><div class="v">${nf(cost, 0)}</div></div>
-        <div class="stat"><div class="k">القيمة دلوقتي</div><div class="v">${nf(val, 0)}</div></div>
-        <div class="stat"><div class="k">الربح / الخسارة</div><div class="v ${cls(pl)}">${num0(pl, 0)}</div></div>
-      </div>
-      <div class="ctrl" style="margin:11px 0 0">
-        <button class="btn" id="posedit">عدّل الكمية</button>
-        <button class="btn" id="posdel">امسح المركز</button>
-        <span class="count">محسوبة على سعر جلسة ${esc(fmtBuilt(S.d.built))}</span>
-      </div>
-    </div>`;
-  }
-  return `<div class="card posbox">
-    <div class="ph"><b>${p ? 'عدّل مركزك في ' : 'ضيف '}${esc(o.t)}${p ? '' : ' لمحفظتك'}</b><span class="muted">${p ? 'الكمية الجديدة' : 'محفوظة على جهازك بس'}</span></div>
-    <div class="ctrl" style="margin:11px 0 0">
-      <input class="inp" id="pq" type="number" min="1" step="1" inputmode="numeric" placeholder="الكمية" value="${p ? p.q : ''}" style="max-width:120px">
-      <input class="inp" id="pc" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="متوسط التكلفة ج.م" value="${p ? p.c : nf(o.p)}" style="max-width:180px">
-      <button class="btn gold" id="posadd">${p ? 'حفظ' : 'أضف للمحفظة'}</button>
-      ${p ? '<button class="btn" id="poscancel">إلغاء</button>' : ''}
-      <span class="count">آخر سعر ${nf(o.p)} ج.م</span>
-    </div>
-  </div>`;
-}
-
 function alertsBox(o) {
   const mine = alerts().filter((a) => a.t === o.t);
   const rows = mine.map((a) => {
@@ -3572,71 +3531,6 @@ function alertsBox(o) {
       <button class="btn" id="aadd">ضيف تنبيه</button>
     </div>
     ${rows ? `<div class="alist">${rows}</div>` : `<div class="muted" style="margin-top:4px">مفيش تنبيهات على السهم ده. مثال: السعر يطلع فوق ${nf(o.p * 1.05)} (5% فوق السعر الحالي).</div>`}
-  </div>`;
-}
-
-function viewPort() {
-  const T = portTotals();
-  const list = T.rows.slice().sort((a, b) => (b.val || 0) - (a.val || 0));
-  const best = list.slice().sort((a, b) => (b.plp == null ? -1e9 : b.plp) - (a.plp == null ? -1e9 : a.plp))[0];
-  const worst = list.slice().sort((a, b) => (a.plp == null ? 1e9 : a.plp) - (b.plp == null ? 1e9 : b.plp))[0];
-  const body = list.map((r) => {
-    const o = r.o || { t: r.p.t, ar: r.p.t, secur: '' };
-    const w = T.val ? ((r.val || 0) / T.val) * 100 : null;
-    return `<tr data-t="${esc(r.p.t)}">
-      <td><div class="stk"><b>${esc(o.ar || r.p.t)}</b><span class="mono">${esc(r.p.t)}</span></div></td>
-      <td class="num mono">${nf(r.p.q, 0)}</td>
-      <td class="num mono">${nf(r.p.c)}</td>
-      <td class="num mono">${r.price == null ? '—' : nf(r.price)}</td>
-      <td class="num mono">${r.val == null ? '—' : nf(r.val, 0)}</td>
-      <td class="num mono ${cls(r.pl)}" style="font-weight:700">${r.pl == null ? '—' : num0(r.pl, 0)}</td>
-      <td class="num mono ${cls(r.plp)}" style="font-weight:700">${pct(r.plp)}</td>
-      <td class="num mono ${cls(r.day)}">${r.day == null ? '—' : num0(r.day, 0)}</td>
-      <td class="num mono">${w == null ? '—' : nf(w, 1) + '%'}</td>
-    </tr>`;
-  }).join('');
-
-  const tk = S.d.stocks.map((o) => `<option value="${esc(o.t)}">${esc(o.ar)}</option>`).join('');
-
-  return `<div class="sec" style="margin-top:20px">
-    <div class="sechd"><h1>محفظتي</h1><span class="hint">محفوظة على جهازك — أرقام ${esc(fmtBuilt(S.d.built))}</span></div>
-    ${T.n ? `<div class="grid g4">
-      <div class="kpi"><div class="k">إجمالي التكلفة</div><div class="v">${nf(T.cost, 0)}</div><div class="s">جنيه — ${T.n} مركز</div></div>
-      <div class="kpi"><div class="k">القيمة الحالية</div><div class="v">${nf(T.val, 0)}</div><div class="s">جنيه بأسعار آخر جلسة</div></div>
-      <div class="kpi"><div class="k">الربح / الخسارة</div><div class="v ${cls(T.pl)}">${num0(T.pl, 0)}</div><div class="s">${pct(T.plp)} على التكلفة</div></div>
-      <div class="kpi"><div class="k">تغير اليوم</div><div class="v ${cls(T.day)}">${num0(T.day, 0)}</div><div class="s">جنيه على كل المراكز</div></div>
-    </div>
-    ${best && worst && T.n > 1 ? `<div class="muted bestworst" style="margin-top:8px"><span>أفضل مركز: <b class="up">${esc((best.o || {}).ar || best.p.t)}</b> ${pct(best.plp)}</span><span>أضعف مركز: <b class="dn">${esc((worst.o || {}).ar || worst.p.t)}</b> ${pct(worst.plp)}</span></div>` : ''}
-    <div class="poscards">${list.map((r) => {
-      const o = r.o || { t: r.p.t, ar: r.p.t };
-      return `<div class="pcard" data-t="${esc(r.p.t)}">
-        <div class="pc1"><b>${esc(o.ar || r.p.t)}</b><span class="mono muted">${esc(r.p.t)}</span>
-          <span class="pill ${r.pl == null ? 'n' : r.pl >= 0 ? 'g' : 'r'}">${pct(r.plp)}</span></div>
-        <div class="pc2"><span>${bidi(nf(r.p.q, 0))} × ${nf(r.p.c)}</span><span>${r.val == null ? '—' : nf(r.val, 0)} ج.م</span></div>
-        <div class="pc3"><span class="muted">ربح/خسارة</span><span class="${cls(r.pl)}">${r.pl == null ? '—' : num0(r.pl, 0)} ج.م</span></div>
-      </div>`;
-    }).join('')}</div>
-    <div class="sec" style="margin-top:16px">
-      <div class="tablewrap tbl-pos"><table><thead><tr>
-        <th>السهم</th><th>الكمية</th><th>متوسط التكلفة</th><th>السعر</th><th>القيمة</th>
-        <th>ربح/خسارة</th><th>النسبة</th><th>تغير اليوم</th><th>الوزن</th>
-      </tr></thead><tbody>${body}</tbody></table></div>
-    </div>` : `<div class="card empty">محفظتك فاضية. ضيف مركز من تحت أو من صفحة أي سهم.</div>`}
-
-    <div class="sec">
-      <div class="sechd"><h2>ضيف مركز</h2><span class="hint">اكتب كود السهم أو اختاره من القائمة</span></div>
-      <div class="card">
-        <div class="ctrl" style="margin:0">
-          <input class="inp" id="np_t" list="tklist" placeholder="كود السهم (مثال COMI)" style="max-width:220px" autocomplete="off">
-          <datalist id="tklist">${tk}</datalist>
-          <input class="inp" id="np_q" type="number" min="1" step="1" inputmode="numeric" placeholder="الكمية" style="max-width:120px">
-          <input class="inp" id="np_c" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="متوسط التكلفة ج.م" style="max-width:180px">
-          <button class="btn gold" id="np_add">أضف</button>
-          ${T.n ? '<button class="btn" id="np_clear" style="margin-inline-start:auto">امسح المحفظة</button>' : ''}
-        </div>
-        <div class="muted" style="margin-top:9px">الربح/الخسارة = (السعر الحالي − متوسط تكلفتك) × الكمية. مش بتحسب عمولات ولا ضرائب.</div>
-      </div>
-    </div>
   </div>`;
 }
 
@@ -3838,7 +3732,9 @@ function decideStyle() {
   return `<style>
   .dx{margin-top:18px}
   .dxchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-  .dxchip{border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--card);font-size:12px;color:var(--mut)}
+  .dxchip{border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--card);font-size:12px;color:var(--mut);cursor:pointer;transition:.15s var(--ease)}
+  .dxchip:hover{border-color:var(--gold)}
+  .dxchip.on{border-color:var(--gold);color:var(--txt);background:var(--card2)}
   .dxchip b{font-size:16px;color:var(--txt);margin-inline-start:6px}
   .dxwrap{overflow-x:auto;max-width:100%;border-radius:12px;margin-top:10px}
   .dxtab{width:100%;border-collapse:collapse;font-size:12px;background:var(--card);border:1px solid var(--line);min-width:640px}
@@ -3846,7 +3742,8 @@ function decideStyle() {
   .dxtab th{color:var(--mut2);font-weight:600;font-size:11px}
   .dxtab tr:last-child td{border-bottom:0}
   .dxgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-  .dxc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;border-top:3px solid var(--line);min-width:0}
+  .dxc{display:block;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;border-top:3px solid var(--line);min-width:0;cursor:pointer;transition:.15s var(--ease)}
+  .dxc:hover{background:var(--card2);transform:translateY(-1px)}
   .dxc.buy{border-top-color:var(--up)} .dxc.wait{border-top-color:var(--warn)}
   .dxc.no{border-top-color:var(--dn)} .dxc.thin{border-top-color:var(--mut2)}
   .dxh{display:flex;align-items:center;gap:8px}
@@ -3893,18 +3790,23 @@ function viewDecide() {
       <td class="c8">${bidi(nf(r.diffPhaseMedian, 2))}</td>
       <td class="${st[1] === 'warn' ? '' : st[1]}" style="${st[1] === 'warn' ? 'color:var(--warn)' : st[1] === 'bad' ? 'color:var(--dn)' : st[1] === 'ok' ? 'color:var(--up)' : 'color:var(--mut2)'}">${st[0]}</td></tr>`;
   }).join('');
-  const cards = (D.cards || []).map((c) => {
+  const DF = S.df || null;
+  const shownCards = (D.cards || []).filter((c) => !DF ? true
+    : DF === 'skeptic' ? !!(c.vetoes && c.vetoes.length)
+    : DF === 'thin' ? c.call === 'خارج الفلتر'
+    : (DCALL[c.call] || 'no') === DF);
+  const cards = shownCards.map((c) => {
     const k = DCALL[c.call] || 'no';
     if (c.call === 'خارج الفلتر') {
       const adv = (typeof c.advCap === 'number' && isFinite(c.advCap)) ? bidi(nf(c.advCap, 0)) + ' ج.م' : 'مفيش بيانات';
-      return `<div class="dxc thin">
+      return `<a class="dxc thin" href="#/s/${esc(c.sym)}">
         <div class="dxh"><span class="dxsym">${esc(c.sym)}</span><span class="dxpx">${num(c.price) ? bidi(nf(c.price, 2)) + ' ج.م' : ''}</span><span class="dxb thin">خارج الفلتر</span></div>
         <div class="dxn">${esc(c.ar || '')}</div>
         <div class="dxs">${esc(c.secur || c.sec || '')}</div>
         <div class="dxrow"><b>السيولة</b>متوسط التداول ${adv} في اليوم · سقف الشاشة ${bidi(nf(2, 0))} مليون</div>
-        <div class="dxwhy">${esc(c.why || '')}</div></div>`;
+        <div class="dxwhy">${esc(c.why || '')}</div></a>`;
     }
-    return `<div class="dxc ${k}">
+    return `<a class="dxc ${k}" href="#/s/${esc(c.sym)}">
       <div class="dxh"><span class="dxsym">${esc(c.sym)}</span>${c.inBasket ? '<span class="dxinb">في السلة</span>' : ''}<span class="dxpx">${bidi(nf(c.price, 2))} ج.م</span><span class="dxb ${k}">${esc(c.call)}</span></div>
       <div class="dxn">${esc(c.ar || '')}</div>
       <div class="dxs">${esc(c.secur || c.sec || '')}</div>
@@ -3912,22 +3814,22 @@ function viewDecide() {
       <div class="dxrow"><b>الزخم</b>ترتيب ${bidi(nf(c.pct, 0))} من ${bidi(100)} · قوة نسبية ${bidi(nf(c.rs, 0))} نقطة · RSI ${bidi(nf(c.rsi, 0))} · عائد ٥ جلسات ${bidi(nf(c.ret5, 1))}%</div>
       <div class="dxrow"><b>المخاطر</b>ATR ${bidi(nf(c.atr, 2))} · الوقف ${bidi(nf(c.stop, 2))} على بعد ${bidi(nf(c.riskPct, 1))}% تحت · حجم المركز ${bidi(nf(c.sizePct, 1))}% من رأس المال · سقف السيولة ${bidi(nf(c.advCap, 0))} ج.م في اليوم</div>
       <div class="dxrow"><b>المشكك</b>${(c.vetoes && c.vetoes.length) ? 'رفض' : (c.flags && c.flags.length) ? 'تنبيه بس' : 'مفيش اعتراض'}</div>
-      <div class="dxwhy">${esc(c.why || '')}</div></div>`;
+      <div class="dxwhy">${esc(c.why || '')}</div></a>`;
   }).join('');
   return `<div class="sec dx">${decideStyle()}${head}
     <div class="pabout">جلسة ${bidi(fcd(D.date))} · كل قاعدة هنا مقيسة على نفس التاريخ المعدّل (١٢ سنة)، أفق ٥ جلسات، فلتر ٢ مليون جنيه، تكلفة ٠.٣٪، ووسيط على كل بدايات القياس بدل رقم واحد. السقف ${bidi('|t| ≥ 3.0')} — ومفيش قاعدة عدّته.</div>
     <div class="dxchips">
-      <div class="dxchip">شراء<b style="color:var(--up)">${bidi(K.buy || 0)}</b></div>
-      <div class="dxchip">استنى<b style="color:var(--warn)">${bidi(K.wait || 0)}</b></div>
-      <div class="dxchip">لا<b style="color:var(--dn)">${bidi(K.no || 0)}</b></div>
-      <div class="dxchip">رفضهم المشكك<b>${bidi(K.killedBySkeptic || 0)}</b></div>
-      <div class="dxchip">خارج فلتر السيولة<b>${bidi(K.outsideFilter || 0)}</b></div>
-      <div class="dxchip">أسماء على الشاشة<b>${bidi((D.cards || []).length)}</b></div>
+      <div class="dxchip${DF === 'buy' ? ' on' : ''}" data-df="buy" role="button" tabindex="0">شراء<b style="color:var(--up)">${bidi(K.buy || 0)}</b></div>
+      <div class="dxchip${DF === 'wait' ? ' on' : ''}" data-df="wait" role="button" tabindex="0">استنى<b style="color:var(--warn)">${bidi(K.wait || 0)}</b></div>
+      <div class="dxchip${DF === 'no' ? ' on' : ''}" data-df="no" role="button" tabindex="0">لا<b style="color:var(--dn)">${bidi(K.no || 0)}</b></div>
+      <div class="dxchip${DF === 'skeptic' ? ' on' : ''}" data-df="skeptic" role="button" tabindex="0">رفضهم المشكك<b>${bidi(K.killedBySkeptic || 0)}</b></div>
+      <div class="dxchip${DF === 'thin' ? ' on' : ''}" data-df="thin" role="button" tabindex="0">خارج فلتر السيولة<b>${bidi(K.outsideFilter || 0)}</b></div>
+      <div class="dxchip${DF === 'all' ? ' on' : ''}" data-df="all" role="button" tabindex="0">كل الأسهم<b>${bidi((D.cards || []).length)}</b></div>
     </div>
     <div class="sechd" style="margin-top:18px"><h2>سجل القواعد</h2><span class="hint">اللي عدّى واللي ما عدّاش</span></div>
     <div class="dxwrap"><table class="dxtab"><tr><th>القاعدة</th><th class="c2">البلوك</th><th class="c3">بتقتل/يوم</th><th class="c4">اللي عدّى</th><th class="c5">اللي اتقتل</th><th>الفرق</th><th>t</th><th class="c8">وسيط الأطوار</th><th>الحالة</th></tr>${rows}</table></div>
     <div class="pnote">الفرق = متوسط عائد الخمس جلسات للأسهم اللي عدّت ناقص اللي اتقتلت، بالنقاط المئوية وبعد التكلفة. القواعد اللي طلعت بالعكس (تحت ٢٠٠ يوم نازل، وتقلب شاذ) اتقفلت ومش بتدخل القرار — وسايبينها معروضة لأنها اتقاست وطلعت غلط. المشكك شغال بقاعدة واحدة، ولسه تحت السقف، ومكتوب جنبها إنها تحته.</div>
-    <div class="sechd" style="margin-top:18px"><h2>القرار والسبب لكل سهم</h2><span class="hint">${bidi((D.cards || []).length)} سهم</span></div>
+    <div class="sechd" style="margin-top:18px"><h2>القرار والسبب لكل سهم</h2><span class="hint">${bidi(shownCards.length)} سهم${DF ? ' · مقفول على ' + (DF === 'skeptic' ? 'رفض المشكك' : DF === 'thin' ? 'خارج الفلتر' : DF === 'buy' ? 'شراء' : DF === 'wait' ? 'استنى' : 'لا') : ''}</span></div>
     <div class="dxgrid">${cards}</div>
     <div class="pnote">شراء = اتجاه يومي فوق متوسط ٥٠ ومكان في أعلى ٢٠٪ من درجة الأسبوع، والمشكك مااعترضش. استنى = في القايمة بس شرط ناقص. لا = المشكك رفض أو الزخم ضعيف. خارج الفلتر = متوسط تداوله تحت ٢ مليون جنيه في اليوم، فمفيش حجم مركز محسوب عليه. كل الأرقام من إغلاق الجلسة، والوقف من ATR14 × ٢.</div>
   </div>`;
@@ -5191,6 +5093,7 @@ function render() {
   }; });
   document.querySelectorAll('[data-sec]').forEach((el) => { el.onclick = () => { S.scrSec = el.dataset.sec; S.scrMin = 0; S.scrHor = 'all'; location.hash = '#/screen'; }; });
   document.querySelectorAll('[data-logk]').forEach((el) => { el.onclick = () => { LOGF = el.dataset.logk; render(); }; });
+  document.querySelectorAll('[data-df]').forEach((el) => { el.onclick = () => { const v = el.dataset.df; S.df = (v === 'all' || S.df === v) ? null : v; render(); }; });
   const lgc = document.getElementById('logclear');
   if (lgc) lgc.onclick = () => {
     if (!confirm('هيتشال كل القرارات المسجلة على الجهاز نهائي. متأكد؟')) return;
@@ -5255,20 +5158,6 @@ function render() {
   document.querySelectorAll('[data-adel]').forEach((b) => {
     b.onclick = (ev) => { ev.stopPropagation(); ev.preventDefault(); setAlerts(alerts().filter((a) => a.id !== b.dataset.adel)); toast('اتمسح التنبيه'); render(); };
   });
-
-  // إضافة مركز من صفحة المحفظة
-  const npa = $('#np_add');
-  if (npa) npa.onclick = () => {
-    const t = ($('#np_t').value || '').trim().toUpperCase();
-    const q = parseFloat($('#np_q').value), c = parseFloat($('#np_c').value);
-    if (!S.byT[t]) { toast('الكود ده مش موجود — اكتبه صح'); return; }
-    if (!num(q) || q <= 0) { toast('اكتب كمية صحيحة'); return; }
-    if (!num(c) || c <= 0) { toast('اكتب متوسط تكلفة صحيح'); return; }
-    const l = port().filter((x) => x.t !== t); l.push({ t: t, q: q, c: c });
-    if (setPort(l)) { toast('اتضاف ' + t); render(); }
-  };
-  const npc = $('#np_clear');
-  if (npc) npc.onclick = () => { if (setPort([])) { toast('اتمسحت المحفظة'); render(); } };
 
   const wb = $('#watchbtn');
   if (wb) {
