@@ -1505,12 +1505,12 @@ function ptrackLoad() {
 function ptrackBlock() {
   const D = PTRACK.d;
   if (!D || !(D.sessions > 0)) return '';
-  const lab = { d: 'جلسة', w: 'أسبوع', m: 'شهر', l: '٣ شهور' };
-  const need = { d: 1, w: 5, m: 21, l: 63 };
+  const lab = { d: 'جلسة', w: 'أسبوع', m: 'شهر', l: '٣ شهور', b: 'السلة' };
+  const need = { d: 1, w: 5, m: 21, l: 63, b: 5 };
   const by = {};
   (D.rows || []).forEach((r) => { (by[r.h] = by[r.h] || []).push(r.edge); });
   const sg = (x) => (x > 0 ? '+' : '−') + nf(Math.abs(x), 2) + '%';
-  const bits = ['w', 'm'].map((k) => {
+  const bits = ['w', 'b', 'm'].map((k) => {
     const a = by[k];
     if (!a || !a.length) return `${bidi(lab[k])}: لسه (محتاج ${bidi(need[k])} جلسة)`;
     const m = a.reduce((x, y) => x + y, 0) / a.length;
