@@ -4212,6 +4212,8 @@ function decideStyle() {
   .dxrow{font-size:11px;color:var(--mut);border-top:1px dashed var(--line);padding:4px 0;line-height:1.65}
   .dxrow b{color:var(--txt);font-weight:600;margin-inline-end:5px}
   .dxwhy{font-size:11.5px;color:var(--txt);background:var(--bluesoft);border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.65}
+  .dxhist{font-size:10.5px;color:var(--mut);border-top:1px dashed var(--line);margin-top:5px;padding-top:5px;line-height:1.6}
+  .dxhist b{color:var(--txt)}
   .dxflip{font-size:10.5px;color:var(--gold2);border-top:1px dashed rgba(212,175,55,.35);margin-top:6px;padding-top:5px;line-height:1.6}
   .dxinb{font-size:9.5px;color:var(--gold2);border:1px solid rgba(212,175,55,.35);border-radius:5px;padding:0 5px;white-space:nowrap}
   @media(max-width:900px){ .dxgrid{grid-template-columns:repeat(2,1fr)} }
@@ -4239,6 +4241,37 @@ function flipLine(c) {
   const b = cand[0];
   if (b[3] > 12) return `<div class="dxflip">أقرب شرط: بعيد</div>`;
   return `<div class="dxflip">أقرب شرط: ${b[0]} ${bidi(nf(b[1], 1))} · الحد ${bidi(nf(b[2], 0))} · باقي ${bidi(nf(b[3], 1))} ${b[4]}</div>`;
+}
+
+
+/* سجل الإشارة على السهم نفسه: كل مرة كانت فيها شروط الشراء الأربعة صحيحة على السلسلة،
+   ونتيجة الخمس والعشرين والعشرين جلسة بعدها. محسوب بره الصفحة (tools/buylog) من نفس السلاسل،
+   ومكتوب في fc/buylog.json — مفيش رقم بيتحسب في المتصفح. */
+const BUYL = { st: 'idle', d: null };
+function buyLogLoad() {
+  if (BUYL.st !== 'idle') return;
+  BUYL.st = 'load';
+  fetch('fc/buylog.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
+    .then((j) => { BUYL.st = 'ok'; BUYL.d = j && j.items ? j : null; })
+    .catch(() => { BUYL.st = 'none'; BUYL.d = null; })
+    .then(() => { if (((location.hash || '').replace(/^#\/?/, '').split('/')[0]) === 'decide') render(); });
+}
+function buyHist(c) {
+  if (!c || c.call !== 'شراء') return '';
+  if (BUYL.st === 'load') return `<div class="dxhist">بنجيب سجل الإشارة على السهم ده…</div>`;
+  const r = BUYL.d && BUYL.d.items ? BUYL.d.items[c.sym] : null;
+  if (!r) return `<div class="dxhist">سجل الإشارة على السهم ده مش محسوب.</div>`;
+  if (!r.n) return `<div class="dxhist">نفس الإشارة على السهم ده: مفيش مرة سابقة.</div>`;
+  const yrs = r.from && r.to ? Math.max(1, Math.round((Math.floor(r.to / 10000) - Math.floor(r.from / 10000)))) : null;
+  if (r.n < 5) return `<div class="dxhist">نفس الإشارة على السهم ده: ${bidi(r.n)} مرات — مرات قليلة، مفيش نسبة.</div>`;
+  const one = (h) => {
+    const x = r.h && r.h[h];
+    if (!x) return '';
+    return `بعد ${bidi(h)}: ${x.med > 0 ? '+' : ''}${bidi(nf(x.med, 1))}% (${bidi(nf(x.pos, 0))}% موجبة)`;
+  };
+  const parts = [5, 10, 20].map(one).filter(Boolean).join(' · ');
+  return `<div class="dxhist">نفس الإشارة على السهم ده: ${bidi(r.n)} مرة${yrs ? ' في ' + bidi(yrs) + (yrs >= 11 ? ' سنة' : ' سنين') : ''} · ${parts}</div>`;
 }
 
 function viewDecide() {
@@ -4288,7 +4321,7 @@ function viewDecide() {
       <div class="dxrow"><b>الزخم</b>ترتيب ${bidi(nf(c.pct, 0))} من ${bidi(100)} · قوة نسبية ${bidi(nf(c.rs, 0))} نقطة · RSI ${bidi(nf(c.rsi, 0))} · عائد ٥ جلسات ${bidi(nf(c.ret5, 1))}%</div>
       <div class="dxrow"><b>المخاطر</b>ATR ${bidi(nf(c.atr, 2))} · الوقف ${bidi(nf(c.stop, 2))} على بعد ${bidi(nf(c.riskPct, 1))}% تحت · حجم المركز ${bidi(nf(c.sizePct, 1))}% من رأس المال · سقف السيولة ${bidi(nf(c.advCap, 0))} ج.م في اليوم</div>
       <div class="dxrow"><b>المشكك</b>${(c.vetoes && c.vetoes.length) ? 'رفض' : (c.flags && c.flags.length) ? 'تنبيه بس' : 'مفيش اعتراض'}</div>
-      <div class="dxwhy">${dxWhy(c)}</div>${flipLine(c)}</a>`;
+      <div class="dxwhy">${dxWhy(c)}</div>${flipLine(c)}${buyHist(c)}</a>`;
   }).join('');
   return `<div class="sec dx">${decideStyle()}${head}
     <div class="pabout">جلسة ${bidi(fcd(D.date))} · كل قاعدة هنا مقيسة على نفس التاريخ المعدّل (١٢ سنة)، أفق ٥ جلسات، فلتر ٢ مليون جنيه، تكلفة ٠.٣٪، ووسيط على كل بدايات القياس بدل رقم واحد. السقف ${bidi('|t| ≥ 3.0')} — ومفيش قاعدة عدّته.</div>
@@ -4305,6 +4338,7 @@ function viewDecide() {
     <div class="pnote">الفرق = عائد ٥ جلسات للأسهم اللي عدّت ناقص اللي اتقتلت، بعد التكلفة. اللي تحت الصفر مقفولة.</div>
     <div class="sechd" style="margin-top:18px"><h2>القرار والسبب لكل سهم</h2><span class="hint">${bidi(shownCards.length)} سهم${DF ? ' · مقفول على ' + (DF === 'skeptic' ? 'رفض المشكك' : DF === 'thin' ? 'خارج الفلتر' : DF === 'buy' ? 'شراء' : DF === 'wait' ? 'استنى' : 'لا') : ''}</span></div>
     <div class="dxgrid">${cards}</div>
+    <div class="pnote">سطر «نفس الإشارة» محسوب من سلسلة السهم نفسه: كل مرة تحققت فيها شروط الشراء الأربعة قبل كده، وعائد ٥ و١٠ و٢٠ جلسة بعدها، بعد ٠.٣٪ تكلفة. الشروط ثابتة، ومفيش ضبط عليها.</div>
     <div class="pnote">شراء = فوق متوسط ٥٠ يومي + أعلى ٢٠٪ من درجة الأسبوع + مفيش رفض. استنى = شرط ناقص. لا = رفض أو زخم ضعيف. خارج الفلتر = تداول تحت ٢ مليون/يوم. الوقف = ATR14 × ٢.</div>
   </div>`;
 }
@@ -5512,6 +5546,7 @@ function render() {
   fcSumLoad();                      // ملخص التوقع: طلب واحد للصفحة، وبيرسم تاني لما يوصل
   callsLoad();                      // قراءات الموديل: ملف بيتكتب كل ليلة، ومفيش ملف = مفيش قراية
   decideLoad();                     // شاشة القرار: قرار وسبب لكل سهم
+  buyLogLoad();                     // سجل الإشارة على كل سهم شراء
   chgBuild();                       // قرار كل سهم مقابل آخر قرار مسجل
   const app = $('#app');
   const h = location.hash.replace(/^#\/?/, '');
