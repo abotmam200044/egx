@@ -65,12 +65,17 @@ for (const [sym, A] of data) {
 }
 const dates = [...byDate.keys()].sort((a, b) => a - b);
 
-const out = {};
-for (const TOPN of NS) {
-out[TOPN] = {};
-for (const H of HS) {
+/* خريطة تاريخ -> ترتيب الجلسة في سلسلة السهم، بدل indexOf في كل مرة */
+for (const [, A] of data) {
+  const m = new Map();
+  for (let i = 0; i < A.n; i++) m.set(A.D[i], i);
+  A.ix = m;
+}
+
+/* كل H جلسات = فترة مستقلة، بداية من الجلسة phase */
+function periodsFor(TOPN, H, phase) {
   const periods = [];
-  for (let k = 0; k + H < dates.length; k += H) {   /* كل H جلسات = فترة مستقلة */
+  for (let k = phase; k + H < dates.length; k += H) {
     const d0 = dates[k], d1 = dates[k + H];
     const day = byDate.get(d0).filter((r) => r.zs[H] != null);
     if (day.length < 40) continue;
@@ -79,8 +84,8 @@ for (const H of HS) {
     let sumP = 0, nP = 0, sumM = 0, nM = 0;
     for (const r of day) {
       const A = data.get(r.sym);
-      const j = A.D.indexOf(d1);
-      if (j < 0) continue;
+      const j = A.ix.get(d1);
+      if (j == null) continue;
       const ret = (A.C[j] / A.C[r.i] - 1) * 100;
       sumM += ret; nM++;
       if (pick.indexOf(r) >= 0) { sumP += ret; nP++; }
@@ -88,25 +93,67 @@ for (const H of HS) {
     if (nP < 5 || nM < 40) continue;
     periods.push({ d0, d1, ret: +(sumP / nP).toFixed(2), mkt: +(sumM / nM).toFixed(2), n: nP });
   }
-  const withEdge = periods.map((p) => p.ret - p.mkt);
-  const n = withEdge.length;
-  const mean = n ? withEdge.reduce((a, b) => a + b, 0) / n : null;
-  const se = n > 1 ? Math.sqrt(withEdge.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1) / n) : null;
-  const win = n ? withEdge.filter((x) => x > 0).length / n * 100 : null;
+  return periods;
+}
+
+function statsOf(periods) {
+  const ex = periods.map((p) => p.ret - p.mkt);
+  const n = ex.length;
+  if (!n) return { n: 0, mean: null, se: null, win: null, best: null, worst: null };
+  const mean = ex.reduce((a, b) => a + b, 0) / n;
+  const se = n > 1 ? Math.sqrt(ex.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1) / n) : null;
+  return {
+    n, mean, se,
+    win: ex.filter((x) => x > 0).length / n * 100,
+    best: Math.max.apply(null, ex),
+    worst: Math.min.apply(null, ex)
+  };
+}
+
+const out = {};
+for (const TOPN of NS) {
+out[TOPN] = {};
+for (const H of HS) {
+  const periods = periodsFor(TOPN, H, 0);
+  const st = statsOf(periods);
+  const n = st.n;
+  const edge = st.mean;
+  const t = st.se ? edge / st.se : null;
+  const rets = periods.map((p) => p.ret);
+  const mkts = periods.map((p) => p.mkt);
+
+  /* مسح كل أطوار التقسيم: الرقم الواحد بيعتمد على أي جلسة بدأنا العد منها،
+     فبنطلع المدى كله ونخلي الصفحة تعرضه بدل رقم واحد محظوظ */
+  const phases = [];
+  for (let ph = 0; ph < H; ph++) {
+    const s2 = statsOf(periodsFor(TOPN, H, ph));
+    if (s2.mean == null) continue;
+    phases.push({ phase: ph, periods: s2.n, edge: +s2.mean.toFixed(2), t: s2.se ? +(s2.mean / s2.se).toFixed(2) : null });
+  }
+  const edges = phases.map((x) => x.edge).sort((a, b) => a - b);
+  const phase = edges.length ? {
+    min: edges[0],
+    median: edges.length % 2 ? edges[(edges.length - 1) / 2] : +((edges[edges.length / 2 - 1] + edges[edges.length / 2]) / 2).toFixed(2),
+    max: edges[edges.length - 1],
+    count: edges.length,
+    phases
+  } : null;
+
   out[TOPN][H] = {
     topN: TOPN, periods: n,
-    meanRet: n ? +(periods.reduce((a, p) => a + p.ret, 0) / n).toFixed(2) : null,
-    meanMkt: n ? +(periods.reduce((a, p) => a + p.mkt, 0) / n).toFixed(2) : null,
-    edge: mean != null ? +mean.toFixed(2) : null,
-    t: se ? +(mean / se).toFixed(2) : null,
-    winRate: win != null ? +win.toFixed(1) : null,
-    best: n ? +Math.max.apply(null, withEdge).toFixed(2) : null,
-    worst: n ? +Math.min.apply(null, withEdge).toFixed(2) : null,
+    meanRet: n ? +(rets.reduce((a, b) => a + b, 0) / n).toFixed(2) : null,
+    meanMkt: n ? +(mkts.reduce((a, b) => a + b, 0) / n).toFixed(2) : null,
+    edge: edge != null ? +edge.toFixed(2) : null,
+    t: t != null ? +t.toFixed(2) : null,
+    winRate: st.win != null ? +st.win.toFixed(1) : null,
+    best: st.best != null ? +st.best.toFixed(2) : null,
+    worst: st.worst != null ? +st.worst.toFixed(2) : null,
+    phase,
     last12: periods.slice(-12).map((p) => ({ d: p.d0, ret: p.ret, mkt: p.mkt }))
   };
-  console.error(`top${TOPN} H=${H} periods=${n} top=${out[TOPN][H].meanRet}% mkt=${out[TOPN][H].meanMkt}% edge=${out[TOPN][H].edge}% t=${out[TOPN][H].t} win=${out[TOPN][H].winRate}%`);
+  console.error(`top${TOPN} H=${H} periods=${n} top=${out[TOPN][H].meanRet}% mkt=${out[TOPN][H].meanMkt}% edge=${out[TOPN][H].edge}% t=${out[TOPN][H].t} win=${out[TOPN][H].winRate}% phase=${phase ? phase.min + '/' + phase.median + '/' + phase.max : '-'}`);
 }
 }
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-fs.writeFileSync(OUT, JSON.stringify({ built: today, method: 'top 10 by the measured composite each period, equal weight, held H sessions, vs equal-weight market; no costs or liquidity filter', hs: out }));
+fs.writeFileSync(OUT, JSON.stringify({ built: today, method: 'top 10 by the measured composite each period, equal weight, held H sessions, vs equal-weight market; no costs or liquidity filter; edge/t are the stride that starts at the first session, phase.min/median/max is the same measurement over every stride phase', hs: out }));
 console.log('wrote', OUT, fs.statSync(OUT).size);
