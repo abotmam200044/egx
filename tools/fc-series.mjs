@@ -41,6 +41,11 @@ function arg(name, dflt) {
 }
 
 const YEARS = Number(arg('years', '3'));
+/* --from YYYY-MM-DD بياخد أطول سلسلة عند Yahoo من التاريخ ده (period1/period2)
+   بدل range=Ny، وبيسيب كل سهم باللي عنده فعلاً */
+const FROM = arg('from', '');
+const P1 = FROM ? Math.floor(Date.parse(FROM + 'T00:00:00Z') / 1000) : null;
+const P2 = Math.floor(Date.now() / 1000) + 86400;
 const CONC = Number(arg('concurrency', '6'));
 const ONLY = arg('only', '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
 
@@ -79,7 +84,7 @@ const ymd = (ts) => {
 
 async function fetchSeries(sym) {
   const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym + '.CA') +
-    '?range=' + YEARS + 'y&interval=1d&events=none';
+    (P1 ? '?period1=' + P1 + '&period2=' + P2 : '?range=' + YEARS + 'y') + '&interval=1d&events=none';
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(25000) });
@@ -157,7 +162,7 @@ async function main() {
   const all = tickers();
   const want = ONLY.length ? all.filter((t) => ONLY.includes(t)) : all;
 
-  const stats = { at: new Date().toISOString(), years: YEARS, expected: all.length, tried: want.length,
+  const stats = { at: new Date().toISOString(), years: YEARS, from: FROM || null, expected: all.length, tried: want.length,
     ok: 0, unchanged: 0, written: 0, failed: [] };
   const actions = [];
   let cursor = 0;

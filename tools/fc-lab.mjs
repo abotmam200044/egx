@@ -58,6 +58,7 @@ const CFG = {
   minBreadth: 40,     /* same floor fc-track uses */
   clean: !has('raw'),
   exactTarget: has('exact-target'),
+  listedFrom: Number(arg('listed-from', 0)),
   breakMove: 0.45,    /* |one-day return| beyond any EGX limit = corporate action */
 };
 const OUT = path.resolve(ROOT, arg('out', 'fc/lab/results.json'));
@@ -150,6 +151,7 @@ for (const f of FILES) {
     dateSet.add(d);
   }
   if (D.length < 60) continue;
+  if (CFG.listedFrom && D[0] > CFG.listedFrom) continue;   /* السلسلة لازم تبدأ قبل التاريخ ده */
 
   if (CFG.clean) {
     /* back-adjust every unadjusted split / bonus issue */
