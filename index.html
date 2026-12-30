@@ -4189,7 +4189,8 @@ function decideStyle() {
   .sp-h{font-size:11.5px;font-weight:800;color:var(--gold2);margin-bottom:9px;line-height:1.6}
   .sp-g{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
   .sp-g>div{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
-  .sp-g b{display:block;font-size:15px;font-weight:800;color:var(--txt);unicode-bidi:plaintext;text-align:start}
+  .sp-g b{display:block;font-size:15px;font-weight:800;color:var(--txt);text-align:start;white-space:nowrap}
+  .spv{direction:ltr;unicode-bidi:isolate;white-space:nowrap;display:inline-block}
   .sp-g b.up{color:var(--up)} .sp-g b.dn{color:var(--dn)}
   .sp-g span{display:block;font-size:10px;color:var(--mut2);margin-top:2px}
   .sp-n{font-size:10px;color:var(--mut2);margin-top:9px;line-height:1.65}
@@ -4300,16 +4301,16 @@ function sigPerfHTML() {
   if (SIGP.st === 'load') return `<div class="sperf"><div class="sp-h">سجل الصفحة على إشاراتها</div><div class="sp-n">بنجيب السجل…</div></div>`;
   const d = SIGP.d;
   if (!d) return `<div class="sperf"><div class="sp-h">سجل الصفحة على إشاراتها</div><div class="sp-n">السجل مش محسوب على السيرفر — مفيش رقم بديل.</div></div>`;
-  const cell = (v, k, c) => `<div><b class="${c || ''}">${v}</b><span>${k}</span></div>`;
-  const sign = (x) => (x > 0 ? '+' : '') + bidi(nf(x, 1)) + '%';
+  const cell = (v, k, c) => `<div><b class="${c || ''}"><span class="spv">${v}</span></b><span>${k}</span></div>`;
+  const sign = (x) => (x > 0 ? '+' : '') + nf(x, 1) + '%';
   return `<div class="sperf">
     <div class="sp-h">سجل الصفحة على إشاراتها — كل صفقة شراء، ٢٠ جلسة، بعد ${bidi(nf(d.rules.cost, 1))}٪ تكلفة</div>
     <div class="sp-g">
-      ${cell(bidi(nf(d.n, 0)), 'صفقة')}
+      ${cell(nf(d.n, 0), 'صفقة')}
       ${cell(sign(d.med), 'وسيط', d.med > 0 ? 'up' : d.med < 0 ? 'dn' : '')}
       ${cell(sign(d.mean), 'متوسط', d.mean > 0 ? 'up' : 'dn')}
-      ${cell(bidi(nf(d.sd, 1)) + '%', 'انحراف معياري')}
-      ${cell(bidi(nf(d.beat, 0)) + '%', 'كسبوا السوق')}
+      ${cell(nf(d.sd, 1) + '%', 'انحراف معياري')}
+      ${cell(nf(d.beat, 0) + '%', 'كسبوا السوق')}
       ${cell(sign(d.benchMean), 'السوق في نفس الفترات', d.benchMean > 0 ? 'up' : 'dn')}
       ${cell(sign(d.worst.v), 'أسوأ صفقة · ' + esc(d.worst.sym), 'dn')}
       ${cell(sign(d.best.v), 'أفضل صفقة · ' + esc(d.best.sym), 'up')}
