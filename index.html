@@ -1625,7 +1625,7 @@ function planSumLoad() {
     .then(() => {
       const hs = (location.hash || '');
       const h = hs.replace(/^#\/?/, '').split('/')[0];
-      if (h === 'picks' || hs.indexOf('#/s/') === 0) render();
+      if (h === 'picks' || hs.indexOf('#/s/') === 0 || h === '') render();
     });
 }
 /* قراءات الموديل: ملف واحد بيتكتب كل ليلة بعد الإغلاق + سجل تراكمي للقياس.
@@ -2833,6 +2833,7 @@ function gainerPages(){
 }
 
 function viewHome() {
+  planSumLoad();
   const D = S.d, b = D.breadth;
   const upPct = (b.up / b.n) * 100;
   const best = D.sectors.slice().sort((x, y) => y.avgch - x.avgch)[0];
@@ -2892,6 +2893,8 @@ function viewHome() {
           </div>
         </div>
       </div>
+
+      <div class="sec" style="margin-top:18px">${homeBasket()}</div>
 
       <div class="sec" style="margin-top:18px">
         <div class="tiles">
@@ -3820,6 +3823,18 @@ function evidenceHTML() {
     <div style="margin-top:8px">${L.map(([k, v]) => `<div style="margin-top:6px"><b>${bidi(k)}:</b> ${v}</div>`).join('')}</div>
     <div class="allocnote" style="margin-top:8px">كل رقم هنا مقاس على تاريخ البورصة من ٢٠١٥، بعد تعديل الانقسامات والبونص، وبعد تكلفة ٠.٣٪ للصفقة. واللي مات اتشال من الصفحة، مش اتساب عشان يبان أحسن.</div>
   </details>`;
+}
+/* نفس السلة على الصفحة الرئيسية — أول حاجة المستخدم بيشوفها */
+function homeBasket() {
+  if (!PLANSUM.d || !PLANSUM.d.stocks) return '';
+  const list = basketPicks(PICK_HZ.w);
+  if (list.length < 3) return '';
+  const rows = list.map((r) => `<a href="#/s/${esc(r.o.t)}" style="display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none">
+      <span>${esc(r.o.ar)} <i style="font-style:normal;font-size:10px;color:var(--mut2)">${esc(r.o.t)}</i></span>
+      <span style="font-size:11px;color:var(--mut2)">${esc(secAr(r.o.sec))} · ${bidi(nf(r.score, 0))} من ${bidi(100)}</span></a>`).join('');
+  return `<div class="sechd"><h2>سلة الأسبوع</h2><a class="hint" href="#/picks/trd" style="text-decoration:none">كل الصفقات ›</a></div>
+    <div class="card" style="padding:2px 4px">${rows}</div>
+    <div class="allocnote" style="margin-top:6px">${bidi(list.length)} أسهم، واحد لكل قطاع، من قايمة الأسبوع. مقاس على ١٢ سنة: +١.٠٣٪ فوق السوق كل ٥ جلسات، وأكبر هبوط -٢٩.١٪.</div>`;
 }
 function basketHTML(hz) {
   if (!hz || hz.h > 5) return '';
