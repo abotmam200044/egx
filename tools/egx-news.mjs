@@ -55,6 +55,7 @@
    ============================================================ */
 
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
@@ -70,6 +71,28 @@ const CONC = 6;         /* أكواد في نفس الوقت */
 const TIMEOUT = 8000;   /* مهلة الطلب الواحد */
 
 const die = (msg) => { console.error('✗ ' + msg); process.exit(1); };
+
+/* ---------- أساس البناء: كوميت index.html اللي بنقرا منه ---------- */
+function gitInfo() {
+  const run = (a) => {
+    try { return execFileSync('git', a, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || null; }
+    catch (e) { return null; }
+  };
+  return {
+    head: run(['rev-parse', '--short', 'HEAD']),
+    full: run(['rev-parse', 'HEAD']),
+    subject: run(['log', '-1', '--pretty=%s']),
+    remote: run(['rev-parse', '--short', 'origin/main']),
+    dirty: run(['-c', 'core.filemode=false', 'status', '--porcelain', '--', 'index.html'])
+  };
+}
+const BASE = gitInfo();
+function printBase() {
+  if (!BASE.head) { console.log('الأساس: مش نسخة git — مفيش كوميت يتسجل.'); return; }
+  console.log(`الأساس: ${BASE.head} · ${BASE.subject || ''}`);
+  if (BASE.dirty) console.log('  ⚠ index.html فيه تعديلات مش متكومتة — الأساس مش حالة كوميت.');
+  if (BASE.remote && BASE.head !== BASE.remote) console.log(`  ⚠ الأساس مش origin/main (الريموت عند ${BASE.remote}) — نزّل نسخة جديدة قبل البناء وإلا هترجّع شغل تاني لورا.`);
+}
 
 /* ---------- 1. المصنّف: إنجليزي (regex) وعربي (جذور) ---------- */
 const K_RULES = [
@@ -440,6 +463,7 @@ const allAfter = Object.keys(newsOld).flatMap((k) => newsOld[k] || []);
 const pct = (a, b) => (b ? ((a / b) * 100).toFixed(1) : '0.0') + '%';
 
 console.log('== egx-news — TradingView + Google News RSS ==');
+printBase();
 console.log(`أكواد في اللقطة: ${tickers.length} · اتخطّت (كل المصادر فشلت): ${badTickers.length}` +
   (badTickers.length ? ` (${badTickers.slice(0, 8).join(', ')})` : ''));
 console.log(`TradingView: نجح ${S.tv.ok} · فشل ${S.tv.fail} · أخبار راجعة ${S.tv.items}`);
@@ -552,5 +576,5 @@ for (const c of changes) {
 }
 
 console.log(`\n✓ اتكتب index.html — ${changes.length} كود في بلوك الأخبار، ${added.length} خبر جديد (Google ${addG} · TradingView ${addTV})`);
-console.log(`  الحجم: ${sizeBefore} → ${sizeAfter} بايت (${sizeAfter - sizeBefore >= 0 ? '+' : ''}${sizeAfter - sizeBefore})`);
+console.log(`  الحجم: ${sizeBefore} → ${sizeAfter} بايت (${sizeAfter - sizeBefore >= 0 ? '+' : ''}${sizeAfter - sizeBefore}) · الأساس ${BASE.head || '—'}`);
 console.log('  إعادة القراءة: عدد الأسهم والمفاتيح والقيم التانية زي ما هي، وكل سهم بايت ببايت، وشكل البلوك سليم.');

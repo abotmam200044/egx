@@ -27,6 +27,7 @@
    ============================================================ */
 
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
@@ -60,6 +61,28 @@ const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const rd = (v, d) => Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
 const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
 const die = (msg) => { console.error('✗ ' + msg); process.exit(1); };
+
+/* ---------- أساس البناء: كوميت index.html اللي بنقرا منه ---------- */
+function gitInfo() {
+  const run = (a) => {
+    try { return execFileSync('git', a, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || null; }
+    catch (e) { return null; }
+  };
+  return {
+    head: run(['rev-parse', '--short', 'HEAD']),
+    full: run(['rev-parse', 'HEAD']),
+    subject: run(['log', '-1', '--pretty=%s']),
+    remote: run(['rev-parse', '--short', 'origin/main']),
+    dirty: run(['-c', 'core.filemode=false', 'status', '--porcelain', '--', 'index.html'])
+  };
+}
+const BASE = gitInfo();
+function printBase() {
+  if (!BASE.head) { console.log('الأساس: مش نسخة git — مفيش كوميت يتسجل.'); return; }
+  console.log(`الأساس: ${BASE.head} · ${BASE.subject || ''}`);
+  if (BASE.dirty) console.log('  ⚠ index.html فيه تعديلات مش متكومتة — الأساس مش حالة كوميت.');
+  if (BASE.remote && BASE.head !== BASE.remote) console.log(`  ⚠ الأساس مش origin/main (الريموت عند ${BASE.remote}) — نزّل نسخة جديدة قبل البناء وإلا هترجّع شغل تاني لورا.`);
+}
 
 /* ---------- 1. الجلب: نفس جسم وترويسات livePull ---------- */
 async function scan() {
@@ -106,6 +129,11 @@ const keysOld = Object.keys(data);
 const nStocks = stocks.length;
 /* نسخة من القيم القديمة للطباعة قبل أي تعديل */
 const before = new Map(stocks.map((o) => [o.t, FIELDS.map(([, f]) => o[f])]));
+/* بصمة الأصل قبل أي تعديل. الحرس بيقارن بيها، مش بالكائن بعد ما اتعدّل:
+   مقارنة المكتوب بالكائن المعدّل بتثبت إن الكتابة رجعت زي ما هي، بس مش
+   بتكشف تعديل حصل في حقل مش مستهدف. */
+const origTop = new Map(keysOld.map((k) => [k, JSON.stringify(data[k])]));
+const stocksOrigArr = JSON.parse(JSON.stringify(stocks));
 
 /* ---------- 3. المطابقة والتحديث ---------- */
 const rows = (await scan()).data;
@@ -189,6 +217,7 @@ const touched = new Set(changes.map((c) => c.t)).size;
 /* ---------- 4. الطباعة ---------- */
 const fv = (v) => (v === null || v === undefined ? '—' : String(v));
 console.log('== egx-fund — أساسيات من سكانر TradingView ==');
+printBase();
 console.log(`صفوف السكانر: ${rows.length} · أسهم اللقطة: ${nStocks} · اتطابقوا: ${matched.length}` +
   (unmatched.length ? ` · مش موجودين في السكانر: ${unmatched.length} (${unmatched.slice(0, 8).join(', ')}${unmatched.length > 8 ? '…' : ''})` : ''));
 console.log('\nفحص الوحدة (وسيط |اللقطة| ÷ |السكانر بعد التحويل| — لازم يقرب من 1):');
@@ -253,20 +282,20 @@ if (keysNew.join(',') !== keysOld.join(',')) fail('مفاتيح المستوى �
 if (data2.stocks.length !== nStocks) fail('عدد الأسهم اتغير');
 for (const k of keysOld) {
   if (k === 'stocks' || k === 'built' || k === 'builtUTC') continue;
-  if (JSON.stringify(data2[k]) !== JSON.stringify(data[k])) fail('القيمة ' + k + ' اتغيرت');
+  if (JSON.stringify(data2[k]) !== origTop.get(k)) fail('القيمة ' + k + ' اتغيرت');
 }
 const CHANGED = new Set([...FIELDS.map(([, f]) => f), 'graham', 'mos']);
 for (let i = 0; i < nStocks; i++) {
-  const a = data.stocks[i], b = data2.stocks[i];
-  if (a.t !== b.t) fail('ترتيب الأسهم اتغير عند ' + a.t);
+  const a = data.stocks[i], b = data2.stocks[i], o = stocksOrigArr[i];
+  if (a.t !== b.t || o.t !== b.t) fail('ترتيب الأسهم اتغير عند ' + a.t);
   for (const k of Object.keys(a)) {
     if (CHANGED.has(k)) continue;
-    if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) fail('حقل مش مستهدف اتغير: ' + a.t + '.' + k);
+    if (JSON.stringify(o[k]) !== JSON.stringify(b[k])) fail('حقل مش مستهدف اتغير: ' + a.t + '.' + k);
   }
   for (const k of CHANGED) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) fail('قيمة مش زي ما خططنا: ' + a.t + '.' + k);
 }
 for (const k of keysNew) if (!keysOld.includes(k)) fail('مفتاح جديد ظهر: ' + k);
 
 console.log(`\n✓ اتكتب index.html — ${changes.length} حقل في ${touched} سهم`);
-console.log(`  الحجم: ${sizeBefore} → ${sizeAfter} بايت (${sizeAfter - sizeBefore >= 0 ? '+' : ''}${sizeAfter - sizeBefore})`);
+console.log(`  الحجم: ${sizeBefore} → ${sizeAfter} بايت (${sizeAfter - sizeBefore >= 0 ? '+' : ''}${sizeAfter - sizeBefore}) · الأساس ${BASE.head || '—'}`);
 console.log('  إعادة القراءة: عدد الأسهم والمفاتيح التانية زي ما هي، وباقي الملف بايت ببايت.');
