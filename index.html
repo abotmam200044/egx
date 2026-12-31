@@ -4914,6 +4914,7 @@ const G_LOOK = 252;      /* جلسات نافذة التقلب */
 const G_H = 21;          /* أفق التوقع بالجلسات */
 const G_Z = 1.2816;      /* معامل المدى 80% للتوزيع الطبيعي */
 function goldBacktest() {
+  if (GARCH.bt) return GARCH.bt;
   const A = goldArch();
   const n = A.C.length;
   let hits = 0, tot = 0, excl = 0, first = null, lastD = null;
@@ -4932,7 +4933,8 @@ function goldBacktest() {
     if (first == null) first = A.D[i];
     lastD = A.D[i + G_H];
   }
-  return { hits: hits, tot: tot, excl: excl, first: first, last: lastD, rate: tot ? (hits / tot) * 100 : null };
+  GARCH.bt = { hits: hits, tot: tot, excl: excl, first: first, last: lastD, rate: tot ? (hits / tot) * 100 : null };
+  return GARCH.bt;
 }
 function goldBlocks() {
   const A = goldArch();
@@ -5053,7 +5055,7 @@ function viewGold() {
     <div id="goldstatus">${goldStatusHTML()}</div>
     <div class="goldfoot">التغير اليومي معروض لعيار ${bidi('21')} بس — ده العيار اللي المصدر بينشر إغلاق اليوم اللي قبله له. باقي العيارات بنعرض سعرها من المصدر من غير تغير محسوب، ومش بنحسبه بنسبة العيار.</div>
   </div>
-  ${goldBlocks()}`;
+  <div id="goldblocks">${goldBlocks()}</div>`;
 }
 
 /* ===== تحديث حي لسعر الذهب ===== */
@@ -5064,6 +5066,14 @@ function goldPaint() {
   box.innerHTML = goldTilesHTML();
   const st = document.getElementById('goldstatus');
   if (st) st.innerHTML = goldStatusHTML();
+  /* البلوكات بتحسب من نفس السعر اللي فوق — لو السعر اتحرك بترسم، ولو مااتحركش مابنلمسهاش */
+  const bk = document.getElementById('goldblocks');
+  if (bk && GOLD.state === 'ok') {
+    const g = (S.d && S.d.gold) || {};
+    const x = (g.grams || []).find((y) => y.k === GOLD.k) || (g.grams || []).find((y) => y.k === '21');
+    const sig = (x && num(x.buy) ? String(x.buy) : '') + '|' + GOLD.k;
+    if (sig !== GOLD.bsig) { GOLD.bsig = sig; bk.innerHTML = goldBlocks(); }
+  }
 }
 function goldPaintOld() {
   const gp = document.getElementById('gp');
@@ -5122,7 +5132,7 @@ async function goldTick() {
 function goldLiveStart() {
   goldLiveStop();
   if (!S.d || !S.d.gold) return;
-  GOLD.at = null; GOLD.err = false; GOLD.state = 'loading';
+  GOLD.at = null; GOLD.err = false; GOLD.state = 'loading'; GOLD.bsig = null;
   goldPaint();
   goldTick();
   GOLD.timer = setInterval(goldTick, 60000);
@@ -5520,6 +5530,25 @@ function liveStamp() {
   const tp = $('.top');
   document.documentElement.style.setProperty('--stickytop', ((tp && tp.offsetHeight) || 64) + 'px');
 }
+/* أول سحب بعد التحميل مش بيعيد الرسم (عشان مايقاطعش المستخدم)، لكن أرقام الجلسة في
+   تحليل السهم بتتغيّر معاه — فبنرسم بلوكاتها بس، من غير ما نلمس الشارت ولا مدى الرسم. */
+function livePatchAnalysis() {
+  const m = /^#\/s\/([^/]+)\/analysis/.exec(location.hash || '');
+  if (!m) return;
+  const o = S.byT[decodeURIComponent(m[1]).toUpperCase()];
+  const w = document.getElementById('anwrap');
+  if (!o || !w) return;
+  const st = fcGet(o.t);
+  if (!st || st.st !== 'ok') return;
+  const A = fcParse(st.j);
+  if (!A || A.n < 60) return;
+  const grid = w.querySelector('.angrid');
+  if (!grid) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = anBlocksHTML(o, A, anStats(A));
+  const ng = tmp.querySelector('.angrid');
+  if (ng) grid.replaceWith(ng);
+}
 function liveRefreshView() {
   if (!LIVE.ok || !S.d) return;
   const ae = document.activeElement;
@@ -5558,6 +5587,7 @@ async function livePull() {
   }
   LIVE.busy = false;
   liveStamp();
+  if (LIVE.ok && LIVE.tries === 1) livePatchAnalysis();
   /* أول سحب بعد التحميل مش بيعيد الرسم — البيانات لسه طازة، ومش عايزين نقاطع المستخدم */
   if (LIVE.ok && (LIVE.tries > 1 || (location.hash || '').indexOf('health') >= 0)) liveRefreshView();
 }
