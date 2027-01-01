@@ -2,7 +2,7 @@
    Service worker — Scope
    القاعدة: ارفع VERSION مع كل نشر، وإلا النسخة القديمة تفضل معلّقة.
    ============================================================ */
-const VERSION = 'scope-v107-2026-12-31';
+const VERSION = 'scope-v108-2027-01-01';
 const SHELL_CACHE = 'shell-' + VERSION;
 const DATA_CACHE = 'data-' + VERSION;
 
